@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 
 pytest.importorskip("sklearn")
+pytest.importorskip("xgboost")
 
 from basira.anomaly.outliers import (  # noqa: E402
     apply_outlier_policy,
