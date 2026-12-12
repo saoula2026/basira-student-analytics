@@ -1,0 +1,24 @@
+"""Pydantic request/response schemas for the Basira API."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+
+class HealthResponse(BaseModel):
+    status: str
+    selected_model: str
+    prediction_ready: bool
+
+
+class PredictRequest(BaseModel):
+    features: dict[str, Any]
+
+
+class PredictResponse(BaseModel):
+    dropout_probability: float = Field(ge=0.0, le=1.0)
+    predicted_label: int
+    threshold: float = 0.5
+    model: str

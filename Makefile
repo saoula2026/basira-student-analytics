@@ -102,8 +102,8 @@ train:
 	@exit 0
 
 api:
-	@echo "FastAPI service lands in Phase 4"
-	@exit 0
+	@$(PY) -c "import fastapi" 2>/dev/null || (echo "FastAPI extra missing. Run: uv pip install -e '.[dev,ml,api]'"; exit 1)
+	$(PY) -m uvicorn basira.api.app:app --host 127.0.0.1 --port 8000
 
 dashboard:
 	@echo "React dashboard lands in Phase 4"

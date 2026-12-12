@@ -1,0 +1,182 @@
+"""Report-table reader and train-only predictor for the Phase 4 API.
+
+The report service only reads committed CSV summaries, so every read endpoint
+works from a clean clone. The predictor lazily trains the RQ3-selected
+Logistic Regression pipeline on the locked **training** split when the raw UCI
+CSV is present locally; it never fits on test rows.
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+
+from basira.config import ROOT, SEED
+from basira.features.prediction_point import (
+    NUMERIC_FEATURES,
+    PREDICTION_POINT_FEATURES,
+    assert_prediction_point_cutoff,
+)
+
+SELECTED_MODEL = "logistic_regression"
+
+
+class PredictorUnavailable(RuntimeError):
+    """Raised when the predictor cannot be trained from local inputs."""
+
+
+def default_reports_dir() -> Path:
+    return Path(os.environ.get("BASIRA_REPORTS_DIR", ROOT / "reports" / "tables"))
+
+
+def default_data_path() -> Path:
+    return Path(os.environ.get("BASIRA_DATA_PATH", ROOT / "data" / "raw" / "uci_697" / "data.csv"))
+
+
+class ReportService:
+    """Read committed Phase 2–4 report tables as JSON-ready rows."""
+
+    def __init__(self, reports_dir: str | Path) -> None:
+        self.reports_dir = Path(reports_dir)
+
+    def rows(self, name: str) -> list[dict[str, Any]]:
+        path = self.reports_dir / name
+        if not path.is_file():
+            return []
+        frame = pd.read_csv(path)
+        return frame.where(pd.notna(frame), None).to_dict(orient="records")
+
+    def performance_models(self) -> list[dict[str, Any]]:
+        return self.rows("phase2_model_summary.csv")
+
+    def costs(self) -> list[dict[str, Any]]:
+        return self.rows("phase2_costs.csv")
+
+    def frontier(self) -> list[dict[str, Any]]:
+        return self.rows("rq3_cost_frontier.csv")
+
+    def outliers(self) -> list[dict[str, Any]]:
+        return self.rows("rq1_outliers.csv")
+
+    def transfer(self) -> list[dict[str, Any]]:
+        return self.rows("rq2_transfer.csv")
+
+    def shap_importance(self, model: str | None = None) -> list[dict[str, Any]]:
+        rows = self.rows("rq4_shap_importance.csv")
+        if model is None:
+            return rows
+        return [row for row in rows if str(row.get("model")) == model]
+
+    def shap_stability(self) -> list[dict[str, Any]]:
+        return self.rows("rq4_shap_stability.csv")
+
+    def local_cases(self) -> list[dict[str, Any]]:
+        return self.rows("rq4_local_cases.csv")
+
+    def fairness(self) -> list[dict[str, Any]]:
+        return self.rows("phase4_fairness.csv")
+
+    def selected_row(self) -> dict[str, Any]:
+        for row in self.frontier():
+            if row.get("variant") == "baseline" and str(row.get("selected")).lower() == "true":
+                return row
+        return {}
+
+    def summary(self, *, prediction_ready: bool) -> dict[str, Any]:
+        selected = self.selected_row()
+        return {
+            "selected_model": str(selected.get("model", SELECTED_MODEL)),
+            "cv_macro_f1_mean": selected.get("cv_macro_f1_mean"),
+            "test_macro_f1": selected.get("test_macro_f1"),
+            "fit_seconds": selected.get("fit_seconds"),
+            "model_size": selected.get("model_size"),
+            "prediction_ready": prediction_ready,
+            "positioning": "production-oriented research prototype",
+        }
+
+    def model_info(self, *, prediction_ready: bool) -> dict[str, Any]:
+        selected = self.selected_row()
+        return {
+            "model": str(selected.get("model", SELECTED_MODEL)),
+            "variant": selected.get("variant", "baseline"),
+            "cv_macro_f1_mean": selected.get("cv_macro_f1_mean"),
+            "cv_macro_f1_std": selected.get("cv_macro_f1_std"),
+            "cv_pr_auc_mean": selected.get("cv_pr_auc_mean"),
+            "fit_seconds": selected.get("fit_seconds"),
+            "model_size": selected.get("model_size"),
+            "test_macro_f1": selected.get("test_macro_f1"),
+            "test_pr_auc": selected.get("test_pr_auc"),
+            "cost_1": selected.get("cost_1"),
+            "cost_3": selected.get("cost_3"),
+            "cost_5": selected.get("cost_5"),
+            "cost_10": selected.get("cost_10"),
+            "prediction_ready": prediction_ready,
+            "trained_on": "locked UCI train split only (seed 42)",
+        }
+
+
+class Predictor:
+    """Lazy Logistic Regression predictor fitted on train rows only."""
+
+    def __init__(self, data_path: str | Path) -> None:
+        self.data_path = Path(data_path)
+        self._pipeline: Any | None = None
+
+    def ready(self) -> bool:
+        try:
+            self._ensure_pipeline()
+            return True
+        except PredictorUnavailable:
+            return False
+
+    def _ensure_pipeline(self) -> Any:
+        if self._pipeline is not None:
+            return self._pipeline
+        if not self.data_path.is_file():
+            raise PredictorUnavailable(
+                f"training data not found: {self.data_path}. "
+                "Place the UCI #697 CSV there or set BASIRA_DATA_PATH."
+            )
+        try:
+            from basira.data.loaders import load_uci697_dropout
+            from basira.models.baselines import build_model
+            from basira.pipelines.splitting import stratified_split
+        except ImportError as exc:  # pragma: no cover - exercised only without ml extra
+            raise PredictorUnavailable(
+                'the ml extra is not installed; run: uv pip install -e ".[dev,ml,api]"'
+            ) from exc
+
+        features, target = load_uci697_dropout(self.data_path, apply_cutoff=True)
+        split = stratified_split(features, target, test_size=0.2, seed=SEED)
+        self._pipeline = build_model(SELECTED_MODEL).fit(split.X_train, split.y_train)
+        return self._pipeline
+
+    @staticmethod
+    def _validate_features(features: dict[str, Any]) -> None:
+        assert_prediction_point_cutoff(features.keys())
+        expected = set(PREDICTION_POINT_FEATURES)
+        provided = set(features.keys())
+        missing = sorted(expected - provided)
+        extra = sorted(provided - expected)
+        if missing:
+            raise ValueError(f"missing required features: {missing}")
+        if extra:
+            raise ValueError(f"unexpected features: {extra}")
+
+    def predict(self, features: dict[str, Any]) -> float:
+        self._validate_features(features)
+        pipeline = self._ensure_pipeline()
+        row = {column: features[column] for column in PREDICTION_POINT_FEATURES}
+        frame = pd.DataFrame([row], columns=list(PREDICTION_POINT_FEATURES))
+        for column in NUMERIC_FEATURES:
+            try:
+                frame[column] = pd.to_numeric(frame[column], errors="raise")
+            except (TypeError, ValueError) as exc:
+                raise ValueError(
+                    f"feature {column!r} must be numeric: {features[column]!r}"
+                ) from exc
+        scores = pipeline.predict_proba(frame)
+        return float(scores[0, 1])
