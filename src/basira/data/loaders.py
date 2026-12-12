@@ -21,13 +21,8 @@ EXCLUDED_LABEL = "Enrolled"
 KNOWN_LABELS = {POSITIVE_LABEL, NEGATIVE_LABEL, EXCLUDED_LABEL}
 
 
-def load_uci697_dropout(path: str | Path) -> tuple[pd.DataFrame, pd.Series]:
-    """Load UCI #697 and return binary dropout features and target.
-
-    Positive class (1) is ``Dropout``; negative class (0) is ``Graduate``.
-    ``Enrolled`` rows are excluded because their final outcome is ambiguous.
-    No feature engineering or scaling is performed.
-    """
+def read_uci697(path: str | Path) -> pd.DataFrame:
+    """Read UCI #697, normalizing delimiters, BOM, and header whitespace."""
     csv_path = Path(path)
     if not csv_path.is_file():
         raise FileNotFoundError(f"UCI #697 CSV not found: {csv_path}")
@@ -43,6 +38,17 @@ def load_uci697_dropout(path: str | Path) -> tuple[pd.DataFrame, pd.Series]:
     if unknown:
         raise ValueError(f"unknown target labels: {sorted(unknown)}")
 
+    return frame
+
+
+def load_uci697_dropout(path: str | Path) -> tuple[pd.DataFrame, pd.Series]:
+    """Load UCI #697 and return binary dropout features and target.
+
+    Positive class (1) is ``Dropout``; negative class (0) is ``Graduate``.
+    ``Enrolled`` rows are excluded because their final outcome is ambiguous.
+    No feature engineering or scaling is performed.
+    """
+    frame = read_uci697(path)
     frame = frame[frame[TARGET_COLUMN] != EXCLUDED_LABEL]
     target = (frame[TARGET_COLUMN] == POSITIVE_LABEL).astype("int8")
     features = frame.drop(columns=[TARGET_COLUMN])
