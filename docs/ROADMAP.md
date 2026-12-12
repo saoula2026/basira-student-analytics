@@ -17,8 +17,9 @@
 ## Phase 1 — Dataset strategy (week 1)
 - [x] Select primary dataset, check license, document provenance (D-009).
 - [x] Data audit + schema validation.
-- [ ] Shortlist secondary dataset and draft mapping (no merge yet).
-- **Done when:** `DATASET_STRATEGY.md` is complete and loaders are tested.
+- [x] Shortlist secondary dataset and draft mapping (no merge yet).
+- [ ] Phase 1 gate approved (`reports/gate_phase_1.md`).
+- **Done when:** `DATASET_STRATEGY.md` is complete, loaders are tested, and the gate is approved.
 
 ## Phase 2 — Methodology core (weeks 2–3)
 - [ ] EDA notebook; leakage review.

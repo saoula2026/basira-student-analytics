@@ -1,6 +1,6 @@
 # PROJECT MEMORY — Basira
 
-_Last updated: 2026-12-12 by agent (Phase 0 bootstrap)._
+_Last updated: 2026-12-12 by agent (Phase 1 complete; gate pending approval)._
 
 ## 1. Identity
 - Name: Basira (بصيرة) — Cost-Aware, Explainable Student Analytics Framework
@@ -17,11 +17,13 @@ _Last updated: 2026-12-12 by agent (Phase 0 bootstrap)._
 - Model-agnostic: OpenCode is the only LLM gateway; no provider/model dependency in code.
 
 ## 3. Current state
-- Phase: 0 (Bootstrap) — docs, scaffold, OpenCode config and checks; gate pending.
-- Done: repo + Git Flow, scaffold + `make verify`, brief split into docs, AGENTS.md,
-  OpenCode config design validated against the official schema, credentials policy, memory files.
-- In progress: final gate verification and Phase 0 gate report.
-- Next: Phase 1 — dataset strategy, data audit, loader tests.
+- Phase: 1 (Dataset strategy) — T-101..T-105 done; gate report written, awaiting human approval.
+- Done: UCI #697 selected (D-009), audit + strict pandera schema, unified loader/mapping/
+  validation APIs with leakage-safety tests, OULAD mapping draft (no merge), consolidated QA
+  report (`reports/qa/qa_report.json` + HTML), clean-clone `make verify`.
+- In progress: Phase 1 gate approval (`reports/gate_phase_1.md`).
+- Next: Phase 2 (EDA/leakage review, preprocessing + splits, baselines, metrics/cost) only after
+  approval.
 
 ## 4. Locked decisions
 - D-001: Project name = Basira
@@ -64,6 +66,8 @@ _Last updated: 2026-12-12 by agent (Phase 0 bootstrap)._
   Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-12 — T-105: Phase 1 gate report (clean clone at eebcfe8: 43 passed / 1 skipped;
+  QA T-101..T-104 all PASS); awaiting owner approval before Phase 2.
 - 2026-12-12 — T-104: OULAD shortlisted for cross-evaluation only; target/feature mapping draft
   and leakage red-flag review in DATASET_STRATEGY.md §5.8; raw data not downloaded.
 - 2026-12-12 — T-103: mapping/validation modules; loader refactor; leakage-safety and

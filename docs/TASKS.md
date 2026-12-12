@@ -80,3 +80,8 @@ explicitly approved).
 - Phase: 1 — Status: done
 - Goal: Shortlist OULAD or compatible dataset; draft mapping (no merge yet).
 - Acceptance: mapping table + red-flag review in `DATASET_STRATEGY.md`.
+
+### T-105 Phase 1 gate report
+- Phase: 1 — Status: done (awaiting human approval)
+- Goal: Fresh `make verify` and clean-clone evidence, limitations, and a Phase 2 proposal.
+- Acceptance: `reports/gate_phase_1.md` committed; owner approval requested before Phase 2.
