@@ -1,6 +1,6 @@
 # PROJECT MEMORY — Basira
 
-_Last updated: 2026-12-12 by agent (Phase 2 Task 5 complete; baselines factory + config)._
+_Last updated: 2026-12-12 by agent (Phase 2 Task 6 complete; EDA notebook + leakage review)._
 
 ## 1. Identity
 - Name: Basira (بصيرة) — Cost-Aware, Explainable Student Analytics Framework
@@ -31,8 +31,10 @@ _Last updated: 2026-12-12 by agent (Phase 2 Task 5 complete; baselines factory +
   table done with unit tests.
 - Task 5 baseline factory (LogReg/RF/XGBoost) + `experiments/configs/phase2_baselines.yaml`
   done with guarded fit/predict tests.
-- In progress: Task 6 (Seaborn reporting + EDA notebook).
-- Next: Task 6, orchestrator (Task 7), real-data run (Task 8).
+- Task 6 Seaborn EDA reporting + executed notebook + `reports/phase2_eda.md` done (T-201);
+  `ipykernel` added to `dev` for nbconvert execution (D-015).
+- In progress: Task 7 (orchestrator `run_phase2.py` + `make phase2` + synthetic integration test).
+- Next: Task 7, real-data run + Phase 2 closeout (Task 8).
 
 ## 4. Locked decisions
 - D-001: Project name = Basira
@@ -70,11 +72,17 @@ _Last updated: 2026-12-12 by agent (Phase 2 Task 5 complete; baselines factory +
 - `make swap-up | swap-down | bench-local` (optional local inference)
 - Seeds in `src/basira/config.py` (`SEED = 42`)
 - Experiments: `experiments/configs/*.yaml` → `experiments/runs/` (runs not committed)
+- Notebooks: `JUPYTER_PATH="$PWD/.venv/share/jupyter" .venv/bin/python -m jupyter nbconvert
+  --to notebook --execute notebooks/01_eda.ipynb --output 01_eda.ipynb --output-dir notebooks`
+  (D-015; the env var selects the project kernel)
 - OpenCode: `/models` (session model), Tab (agents), `@review`/`@research`, `opencode -m`
 - Infra: OpenCode 2.5.1 (v1 `provider`/`agent` config accepted; D-014), llama-swap v282 installed
   user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-12 — Task 6: Seaborn EDA figures + summary table, executed `notebooks/01_eda.ipynb`
+  on the real CSV (3,630×30, 0 missing, label counts match D-009), leakage review
+  `reports/phase2_eda.md`; added `ipykernel` to dev (D-015); `make verify` 74 passed / 1 skipped.
 - 2026-12-12 — Task 5: LogReg/RF/XGBoost baseline factory + Phase 2 experiment config; guarded
   fit/predict tests; `make verify` 67 passed / 1 skipped.
 - 2026-12-12 — Task 4: numpy-only metrics (macro-F1, PR/ROC-AUC, balanced accuracy, per-class,

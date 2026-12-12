@@ -89,10 +89,13 @@ explicitly approved).
 ## Phase 2 — Methodology core (in progress)
 
 ### T-201 EDA + leakage review
-- Phase: 2 — Status: todo
+- Phase: 2 — Status: done
 - Goal: EDA notebook at the end-of-1st-semester prediction point; written leakage review.
 - Acceptance: executed `notebooks/01_eda.ipynb`; `reports/phase2_eda.md`; cutoff guard tests.
 - Spec: `docs/superpowers/specs/2026-12-12-phase2-methodology-design.md` §4.
+- Implemented: `src/basira/reporting/{plots,eda}.py`; executed notebook writes
+  `reports/figures/eda_*.png` + `reports/tables/phase2_eda_summary.csv`; report
+  `reports/phase2_eda.md`; tests in `tests/unit/test_reporting_eda.py`.
 
 ### T-202 Preprocessing pipeline + splits
 - Phase: 2 — Status: done

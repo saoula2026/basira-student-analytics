@@ -1,0 +1,170 @@
+"""Seaborn figures for EDA and model comparison (spec §4 T-201/T-204).
+
+Every figure is written as a PNG at 150 dpi. Titles name the
+end-of-1st-semester prediction point so figures are never read out of context.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+import seaborn as sns  # noqa: E402
+from sklearn.metrics import (  # noqa: E402
+    auc,
+    average_precision_score,
+    confusion_matrix,
+    precision_recall_curve,
+    roc_curve,
+)
+
+PREDICTION_POINT_LABEL = "end of 1st semester"
+sns.set_theme(style="whitegrid", context="notebook")
+MODEL_LABELS = {
+    "logistic_regression": "Logistic Regression",
+    "random_forest": "Random Forest",
+    "xgboost": "XGBoost",
+}
+
+
+def _clean_label(name: str) -> str:
+    return MODEL_LABELS.get(name, name.replace("_", " ").title())
+
+
+def _save(fig: plt.Figure, path: str | Path) -> Path:
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(target, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    return target
+
+
+def _model_subplots(count: int, *, height: float = 4.0) -> tuple[plt.Figure, np.ndarray]:
+    fig, axes = plt.subplots(1, count, figsize=(height * count, height), squeeze=False)
+    return fig, axes.ravel()
+
+
+def plot_roc_curves(y_true: np.ndarray, scores: Mapping[str, np.ndarray], path: str | Path) -> Path:
+    """One ROC curve per model score vector."""
+    true = np.asarray(y_true).astype(int)
+    fig, axis = plt.subplots(figsize=(6, 5))
+    for name, values in scores.items():
+        false_positive_rate, true_positive_rate, _ = roc_curve(true, np.asarray(values))
+        axis.plot(
+            false_positive_rate,
+            true_positive_rate,
+            label=f"{_clean_label(name)} (AUC {auc(false_positive_rate, true_positive_rate):.3f})",
+        )
+    axis.plot([0, 1], [0, 1], linestyle="--", color="grey", label="Chance")
+    axis.set_xlabel("False positive rate")
+    axis.set_ylabel("True positive rate")
+    axis.set_title(f"ROC curves — prediction point: {PREDICTION_POINT_LABEL}")
+    axis.legend(loc="lower right", fontsize=8)
+    return _save(fig, path)
+
+
+def plot_precision_recall_curves(
+    y_true: np.ndarray, scores: Mapping[str, np.ndarray], path: str | Path
+) -> Path:
+    """One precision-recall curve per model score vector."""
+    true = np.asarray(y_true).astype(int)
+    fig, axis = plt.subplots(figsize=(6, 5))
+    baseline = float(true.mean()) if len(true) else 0.0
+    for name, values in scores.items():
+        precision, recall, _ = precision_recall_curve(true, np.asarray(values))
+        average_precision = average_precision_score(true, np.asarray(values))
+        axis.plot(
+            recall,
+            precision,
+            label=f"{_clean_label(name)} (AP {average_precision:.3f})",
+        )
+    axis.axhline(baseline, linestyle="--", color="grey", label=f"Chance ({baseline:.3f})")
+    axis.set_xlabel("Recall")
+    axis.set_ylabel("Precision")
+    axis.set_title(f"Precision-recall curves — prediction point: {PREDICTION_POINT_LABEL}")
+    axis.legend(loc="lower left", fontsize=8)
+    return _save(fig, path)
+
+
+def plot_confusion_matrices(
+    y_true: np.ndarray, preds: Mapping[str, np.ndarray], path: str | Path
+) -> Path:
+    """Confusion-matrix heatmaps, one panel per model."""
+    true = np.asarray(y_true).astype(int)
+    fig, axes = _model_subplots(len(preds))
+    for axis, (name, values) in zip(axes, preds.items(), strict=True):
+        matrix = confusion_matrix(true, np.asarray(values).astype(int), labels=[0, 1])
+        sns.heatmap(
+            matrix,
+            annot=True,
+            fmt="d",
+            cmap="Blues",
+            cbar=False,
+            xticklabels=["Graduate", "Dropout"],
+            yticklabels=["Graduate", "Dropout"],
+            ax=axis,
+        )
+        axis.set_xlabel("Predicted")
+        axis.set_ylabel("Actual")
+        axis.set_title(_clean_label(name))
+    fig.suptitle(f"Confusion matrices — prediction point: {PREDICTION_POINT_LABEL}")
+    fig.tight_layout()
+    return _save(fig, path)
+
+
+def plot_metric_bars(summary: pd.DataFrame, path: str | Path) -> Path:
+    """Macro-F1 and PR-AUC per model with bootstrap-CI whiskers."""
+    frame = summary.set_index("model")
+    labels = [_clean_label(name) for name in frame.index]
+    positions = np.arange(len(frame))
+    width = 0.38
+
+    fig, axis = plt.subplots(figsize=(8, 5))
+    metric_style = {"macro_f1": ("Macro-F1", -width / 2), "pr_auc": ("PR-AUC", width / 2)}
+    for metric, (label, offset) in metric_style.items():
+        values = frame[metric].to_numpy()
+        lower = np.clip(values - frame[f"{metric}_low"].to_numpy(), 0.0, None)
+        upper = np.clip(frame[f"{metric}_high"].to_numpy() - values, 0.0, None)
+        axis.bar(
+            positions + offset,
+            values,
+            width,
+            yerr=np.vstack([lower, upper]),
+            capsize=4,
+            label=label,
+        )
+    axis.set_xticks(positions, labels)
+    axis.set_ylim(0.0, 1.05)
+    axis.set_ylabel("Score (95% bootstrap CI)")
+    axis.set_title(f"Test metrics — prediction point: {PREDICTION_POINT_LABEL}")
+    axis.legend(loc="lower right")
+    return _save(fig, path)
+
+
+def plot_cost_frontier(costs: pd.DataFrame, path: str | Path) -> Path:
+    """Cost per 1,000 students for each FN:FP ratio, one line per model."""
+    frame = costs.copy()
+    frame["model_label"] = frame["model"].map(_clean_label)
+    fig, axis = plt.subplots(figsize=(7, 5))
+    sns.lineplot(
+        data=frame,
+        x="ratio",
+        y="cost_per_1000",
+        hue="model_label",
+        marker="o",
+        ax=axis,
+    )
+    ratios = sorted(frame["ratio"].unique())
+    axis.set_xticks(ratios, [f"{ratio}:1" for ratio in ratios])
+    axis.set_xlabel("FN:FP cost ratio")
+    axis.set_ylabel("Cost per 1,000 students (FP=1)")
+    axis.set_title(f"Cost frontier — prediction point: {PREDICTION_POINT_LABEL}")
+    axis.legend(title="Model", fontsize=8)
+    return _save(fig, path)
