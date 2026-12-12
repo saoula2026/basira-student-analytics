@@ -22,7 +22,6 @@ from basira.data.mapping import (
     POSITIVE_LABEL,
     binary_dropout_target,
 )
-from basira.features.prediction_point import select_prediction_point_features
 
 TARGET_COLUMN = DEFAULT_TARGET_COLUMN
 KNOWN_LABELS = {POSITIVE_LABEL, NEGATIVE_LABEL} | set(EXCLUDED_LABELS)
@@ -69,6 +68,10 @@ def load_uci697_dropout(
         excluded_labels=EXCLUDED_LABELS,
     )
     if apply_cutoff:
+        # Local import avoids a package cycle:
+        # data/__init__ -> loaders -> features.prediction_point -> data.schema.
+        from basira.features.prediction_point import select_prediction_point_features
+
         features = select_prediction_point_features(features)
     return features, target
 
