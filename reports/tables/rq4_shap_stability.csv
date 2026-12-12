@@ -1,0 +1,10 @@
+model,seed_a,seed_b,spearman
+logistic_regression,42,43,1.0
+logistic_regression,42,44,1.0
+logistic_regression,43,44,1.0
+random_forest,42,43,0.9933259176863181
+random_forest,42,44,0.9906562847608454
+random_forest,43,44,0.9937708565072303
+xgboost,42,43,1.0
+xgboost,42,44,1.0
+xgboost,43,44,1.0

@@ -255,3 +255,39 @@ def plot_distribution_shift(shift: pd.DataFrame, path: str | Path) -> Path:
     axis.set_title(f"Distribution shift — prediction point: {PREDICTION_POINT_LABEL}")
     axis.legend(title="", fontsize=8, loc="lower right")
     return _save(fig, path)
+
+
+def plot_shap_importance(table: pd.DataFrame, path: str | Path, *, top_n: int = 12) -> Path:
+    """Top original-feature SHAP importances, one panel per model."""
+    models = list(table["model"].drop_duplicates())
+    fig, axes = plt.subplots(len(models), 1, figsize=(9, 3.2 * len(models)), squeeze=False)
+    for axis, model in zip(axes.ravel(), models, strict=True):
+        subset = (
+            table[table["model"] == model].sort_values("mean_abs_shap", ascending=True).tail(top_n)
+        )
+        axis.barh(subset["feature"], subset["mean_abs_shap"])
+        axis.set_xlabel("Mean absolute SHAP (summed over one-hot columns)")
+        axis.set_title(_clean_label(model))
+    fig.suptitle(f"Global SHAP importance — prediction point: {PREDICTION_POINT_LABEL}")
+    fig.tight_layout()
+    return _save(fig, path)
+
+
+def plot_shap_local(cases: pd.DataFrame, path: str | Path) -> Path:
+    """Signed local drivers for selected cases, one panel per case."""
+    labels = list(cases["case_label"].drop_duplicates())
+    fig, axes = plt.subplots(len(labels), 1, figsize=(9, 3.0 * len(labels)), squeeze=False)
+    positive_color = "#b85450"
+    negative_color = "#4f81bd"
+    for axis, label in zip(axes.ravel(), labels, strict=True):
+        subset = cases[cases["case_label"] == label].copy()
+        subset["_abs"] = subset["contribution"].abs()
+        subset = subset.sort_values("_abs", ascending=True)
+        colors = np.where(subset["contribution"] >= 0, positive_color, negative_color)
+        axis.barh(subset["feature"], subset["contribution"], color=colors)
+        axis.axvline(0.0, color="black", linewidth=0.8)
+        axis.set_xlabel("Signed SHAP contribution to dropout score")
+        axis.set_title(label)
+    fig.suptitle(f"Local SHAP drivers — prediction point: {PREDICTION_POINT_LABEL}")
+    fig.tight_layout()
+    return _save(fig, path)

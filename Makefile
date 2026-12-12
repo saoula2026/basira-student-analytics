@@ -6,11 +6,12 @@ PHASE2_RUN ?= experiments/runs/phase2_baselines_v1-seed42
 RQ1_RUN ?= experiments/runs/rq1_outliers_v1-seed42
 RQ2_RUN ?= experiments/runs/rq2_cross_dataset_v1-seed42
 RQ3_RUN ?= experiments/runs/rq3_cost_frontier_v1-seed42
+RQ4_RUN ?= experiments/runs/rq4_shap_v1-seed42
 
 .PHONY: setup test lint format format-check typecheck verify verify-fast \
         check-structure check-docs check-secrets check-repro check-config \
         hooks train api dashboard swap-up swap-down bench-local clean \
-        audit-data qa-render phase2 rq1 rq2 rq3
+        audit-data qa-render phase2 rq1 rq2 rq3 rq4
 
 setup:
 	@command -v $(UV) >/dev/null 2>&1 || curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -85,6 +86,13 @@ rq3:
 	$(PY) scripts/run_rq3_cost.py --config experiments/configs/phase3_rq3.yaml
 	cp $(RQ3_RUN)/frontier.csv reports/tables/rq3_cost_frontier.csv
 	cp $(RQ3_RUN)/figures/rq3_cost_frontier.png reports/figures/
+
+rq4:
+	$(PY) scripts/run_rq4_shap.py --config experiments/configs/phase3_rq4.yaml
+	cp $(RQ4_RUN)/importance.csv reports/tables/rq4_shap_importance.csv
+	cp $(RQ4_RUN)/stability.csv reports/tables/rq4_shap_stability.csv
+	cp $(RQ4_RUN)/figures/rq4_shap_global.png reports/figures/
+	cp $(RQ4_RUN)/figures/rq4_shap_local.png reports/figures/
 
 train:
 	@echo "train pipeline lands in Phase 2"

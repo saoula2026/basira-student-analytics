@@ -1,0 +1,9 @@
+experiment_id: rq4_shap_v1
+seed: 42
+data_path: data/raw/uci_697/data.csv
+phase2_run: experiments/runs/phase2_baselines_v1-seed42
+models: [logistic_regression, random_forest, xgboost]
+stability_seeds: [42, 43, 44]
+local_model: logistic_regression
+local_top_k: 6
+background_rows: 100
