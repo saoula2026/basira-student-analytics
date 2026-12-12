@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-12T14:22:26Z",
+  "generated_at_utc": "2026-12-12T14:27:10Z",
   "reports": [
     {
       "id": "T-101",
@@ -184,6 +184,57 @@
       ],
       "next_steps": [
         "Phase 1 gate review; future OULAD audit/loader requires approval and a defined prediction cutoff."
+      ]
+    },
+    {
+      "id": "T-105",
+      "title": "Phase 1 gate verification",
+      "date": "2026-12-12T14:27:10Z",
+      "branch": "develop",
+      "commit": "d30b57a",
+      "status": "PASS",
+      "summary": "Fresh verification for the Phase 1 gate: full verify, consolidated QA integrity, and a clean-clone setup/verify run.",
+      "checks": [
+        {
+          "label": "full verify",
+          "command": "make verify",
+          "result": "PASS",
+          "exit_code": 0,
+          "output": ".venv/bin/python -m ruff check src tests scripts\nAll checks passed!\n.venv/bin/python -m ruff format --check src tests scripts\n39 files already formatted\n.venv/bin/python -m mypy src\nSuccess: no issues found in 17 source files\n.venv/bin/python scripts/check_structure.py\nSTRUCTURE CHECK PASSED\n.venv/bin/python scripts/check_docs.py\nDOC CHECK PASSED\n.venv/bin/python scripts/check_no_secrets.py\nSECRET CHECK PASSED\n.venv/bin/python scripts/check_repro.py\nREPRO CHECK PASSED (seed=42, deterministic RNG)\n.venv/bin/python scripts/check_opencode_config.py\nOPENCODE CONFIG CHECK PASSED\n.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api\n...........................................s                             [100%]\n43 passed, 1 skipped in 1.06s\nVERIFY: all checks passed"
+        },
+        {
+          "label": "consolidated QA integrity",
+          "command": ".venv/bin/python -c \"import json; from basira.reporting.qa import validate_collection; c = json.loads(open('reports/qa/qa_report.json').read()); validate_collection(c); print([(r['id'], r['status']) for r in c['reports']])\"",
+          "result": "PASS",
+          "exit_code": 0,
+          "output": "[('T-101', 'PASS'), ('T-102', 'PASS'), ('T-103', 'PASS'), ('T-104', 'PASS'), ('T-105', 'FAIL')]"
+        },
+        {
+          "label": "clean-clone setup and verify",
+          "command": "bash -c 'tmp=$(mktemp -d /tmp/basira-gate-XXXXXX); git clone -q --branch develop . \"$tmp\"; make -C \"$tmp\" setup >/dev/null; make -C \"$tmp\" verify'",
+          "result": "PASS",
+          "exit_code": 0,
+          "output": "make: Entering directory '/tmp/basira-gate-AG6xif'\n.venv/bin/python -m ruff check src tests scripts\nAll checks passed!\n.venv/bin/python -m ruff format --check src tests scripts\n39 files already formatted\n.venv/bin/python -m mypy src\nSuccess: no issues found in 17 source files\n.venv/bin/python scripts/check_structure.py\nSTRUCTURE CHECK PASSED\n.venv/bin/python scripts/check_docs.py\nDOC CHECK PASSED\n.venv/bin/python scripts/check_no_secrets.py\nSECRET CHECK PASSED\n.venv/bin/python scripts/check_repro.py\nREPRO CHECK PASSED (seed=42, deterministic RNG)\n.venv/bin/python scripts/check_opencode_config.py\nOPENCODE CONFIG CHECK PASSED\n.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api\n...........................................s                             [100%]\n43 passed, 1 skipped in 2.91s\nVERIFY: all checks passed\nmake: Leaving directory '/tmp/basira-gate-AG6xif'\nPython 3.12 is already installed\nUsing CPython 3.12.16\nCreating virtual environment at: .venv\nActivate with: source .venv/bin/activate\nResolved 41 packages in 29ms\n   Building basira @ file:///tmp/basira-gate-AG6xif\n      Built basira @ file:///tmp/basira-gate-AG6xif\nPrepared 1 package in 515ms\nwarning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.\n         If the cache and target directories are on different filesystems, hardlinking may not be supported.\n         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.\nInstalled 41 packages in 472ms\n + annotated-types==0.8.0\n + ast-serialize==0.13.1\n + attrs==26.1.0\n + basira==0.1.0.dev0 (from file:///tmp/basira-gate-AG6xif)\n + cfgv==3.5.0\n + coverage==7.18.0\n + distlib==0.4.5\n + filelock==4.5.1\n + identify==2.6.20\n + iniconfig==2.3.1\n + jsonschema==4.26.0\n + jsonschema-specifications==2025.9.1\n + librt==0.17.0\n + mypy==2.4.1\n + mypy-extensions==1.2.0\n + nodeenv==1.12.0\n + numpy==2.5.5\n + packaging==26.4\n + pandas==3.1.2\n + pandera==0.36.0\n + pathspec==1.1.1\n + platformdirs==4.14.10\n + pluggy==1.7.0\n + pre-commit==4.7.0\n + pydantic==2.14.4\n + pydantic-core==2.50.5\n + pygments==2.21.0\n + pytest==9.2.0\n + pytest-cov==7.1.0\n + python-dateutil==4.0.0\n + python-discovery==1.9.11\n + pyyaml==6.0.4\n + referencing==0.37.0\n + rpds-py==2026.9.1\n + ruff==0.17.7\n + typeguard==4.7.0\n + typing-extensions==4.16.0\n + typing-inspect==0.9.0\n + typing-inspection==0.4.5\n + tzdata==2026.6\n + virtualenv==21.17.4"
+        },
+        {
+          "label": "gate report present",
+          "command": ".venv/bin/python -c \"from pathlib import Path; text = Path('reports/gate_phase_1.md').read_text(); required = ['Phase 1 Gate Report', 'awaiting human approval', 'Phase 2 proposal', 'Honest limitations']; missing = [item for item in required if item not in text]; assert not missing, missing; print('gate report sections present')\"",
+          "result": "PASS",
+          "exit_code": 0,
+          "output": "gate report sections present"
+        }
+      ],
+      "findings": [
+        "Phase 1 QA records T-101..T-104 are all PASS in the consolidated collection; T-105 adds this gate verification record.",
+        "A fresh clone of develop at eebcfe8 completed make setup and make verify with 43 passed and 1 skipped (FastAPI placeholder, Phase 4).",
+        "The first T-105 attempt failed because the shell expanded the clean-clone temp path before capture; the corrected command passes and replaces that record."
+      ],
+      "limitations": [
+        "Clean-clone verification excludes gitignored raw data; real-data schema/audit checks were run only in the working repository.",
+        "Phase 1 is not approved yet; no Phase 2 work has started."
+      ],
+      "next_steps": [
+        "Owner decision on reports/gate_phase_1.md before Phase 2."
       ]
     }
   ]

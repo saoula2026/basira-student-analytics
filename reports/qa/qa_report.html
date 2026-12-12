@@ -31,14 +31,14 @@
 <header>
   <h1>Basira QA report</h1>
   <p>Overall: <span class="badge pass">PASS</span></p>
-  <p class="muted">Generated 2026-12-12T14:22:26Z;
+  <p class="muted">Generated 2026-12-12T14:27:10Z;
      updated after each QA run. Status is derived from captured exit codes.</p>
 </header>
 <section>
   <h2>Reports</h2>
   <table>
     <thead><tr><th>Task</th><th>Title</th><th>Status</th><th>Date</th><th>Commit</th></tr></thead>
-    <tbody><tr><td><a href="#report-1">T-101</a></td><td>Primary dataset selection and loader</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T14:00:33Z</td><td><code>789f708</code></td></tr><tr><td><a href="#report-2">T-102</a></td><td>Data audit and schema validation</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T14:00:52Z</td><td><code>789f708</code></td></tr><tr><td><a href="#report-3">T-103</a></td><td>Unified schema, mapping, and loaders</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T14:17:31Z</td><td><code>f414bda</code></td></tr><tr><td><a href="#report-4">T-104</a></td><td>OULAD secondary dataset mapping draft</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T14:22:26Z</td><td><code>c94e35c</code></td></tr></tbody>
+    <tbody><tr><td><a href="#report-1">T-101</a></td><td>Primary dataset selection and loader</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T14:00:33Z</td><td><code>789f708</code></td></tr><tr><td><a href="#report-2">T-102</a></td><td>Data audit and schema validation</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T14:00:52Z</td><td><code>789f708</code></td></tr><tr><td><a href="#report-3">T-103</a></td><td>Unified schema, mapping, and loaders</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T14:17:31Z</td><td><code>f414bda</code></td></tr><tr><td><a href="#report-4">T-104</a></td><td>OULAD secondary dataset mapping draft</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T14:22:26Z</td><td><code>c94e35c</code></td></tr><tr><td><a href="#report-5">T-105</a></td><td>Phase 1 gate verification</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T14:27:10Z</td><td><code>d30b57a</code></td></tr></tbody>
   </table>
 </section>
 <section id="report-1">
@@ -195,6 +195,118 @@ VERIFY: all checks passed</pre></td></tr></tbody>
   <section><h3>Findings</h3><ul><li>Primary target mapping is Withdrawn=1 vs Pass/Distinction=0, with Fail excluded; a sensitivity run treating Fail as non-dropout is required.</li><li>id_student must be the group-split key because students repeat across module presentations; date_unregistration and post-cutoff assessment/VLE data are flagged as leakage.</li><li>OULAD license CC BY 4.0 and DOI 10.1038/sdata.2017.171 were verified on 2026-12-12 via the published dataset record.</li></ul></section>
   <section><h3>Limitations</h3><ul><li>OULAD raw files were not downloaded; target counts, missingness, and columns are not audited in this task.</li><li>No OULAD loader or harmonization code exists yet; mapping is based on the published data dictionary.</li><li>This record was regenerated after rebasing the T-104 branch; it supersedes the pre-rebase record.</li></ul></section>
   <section><h3>Next steps</h3><ul><li>Phase 1 gate review; future OULAD audit/loader requires approval and a defined prediction cutoff.</li></ul></section>
+</section><section id="report-5">
+  <h2>T-105 — Phase 1 gate verification
+    <span class="badge pass">PASS</span></h2>
+  <p>Fresh verification for the Phase 1 gate: full verify, consolidated QA integrity, and a clean-clone setup/verify run.</p>
+  <div class="meta">
+    <strong>Date (UTC)</strong><span>2026-12-12T14:27:10Z</span>
+    <strong>Branch</strong><span><code>develop</code></span>
+    <strong>Commit</strong><span><code>d30b57a</code></span>
+  </div>
+  <h3>Checks</h3>
+  <table>
+    <thead><tr>
+      <th>Check</th><th>Command</th><th>Result</th><th>Exit</th><th>Captured output</th>
+    </tr></thead>
+    <tbody><tr><td>full verify</td><td><code>make verify</code></td><td><span class="badge pass">PASS</span></td><td>0</td><td><pre>.venv/bin/python -m ruff check src tests scripts
+All checks passed!
+.venv/bin/python -m ruff format --check src tests scripts
+39 files already formatted
+.venv/bin/python -m mypy src
+Success: no issues found in 17 source files
+.venv/bin/python scripts/check_structure.py
+STRUCTURE CHECK PASSED
+.venv/bin/python scripts/check_docs.py
+DOC CHECK PASSED
+.venv/bin/python scripts/check_no_secrets.py
+SECRET CHECK PASSED
+.venv/bin/python scripts/check_repro.py
+REPRO CHECK PASSED (seed=42, deterministic RNG)
+.venv/bin/python scripts/check_opencode_config.py
+OPENCODE CONFIG CHECK PASSED
+.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api
+...........................................s                             [100%]
+43 passed, 1 skipped in 1.06s
+VERIFY: all checks passed</pre></td></tr><tr><td>consolidated QA integrity</td><td><code>.venv/bin/python -c &quot;import json; from basira.reporting.qa import validate_collection; c = json.loads(open(&#x27;reports/qa/qa_report.json&#x27;).read()); validate_collection(c); print([(r[&#x27;id&#x27;], r[&#x27;status&#x27;]) for r in c[&#x27;reports&#x27;]])&quot;</code></td><td><span class="badge pass">PASS</span></td><td>0</td><td><pre>[(&#x27;T-101&#x27;, &#x27;PASS&#x27;), (&#x27;T-102&#x27;, &#x27;PASS&#x27;), (&#x27;T-103&#x27;, &#x27;PASS&#x27;), (&#x27;T-104&#x27;, &#x27;PASS&#x27;), (&#x27;T-105&#x27;, &#x27;FAIL&#x27;)]</pre></td></tr><tr><td>clean-clone setup and verify</td><td><code>bash -c &#x27;tmp=$(mktemp -d /tmp/basira-gate-XXXXXX); git clone -q --branch develop . &quot;$tmp&quot;; make -C &quot;$tmp&quot; setup &gt;/dev/null; make -C &quot;$tmp&quot; verify&#x27;</code></td><td><span class="badge pass">PASS</span></td><td>0</td><td><pre>make: Entering directory &#x27;/tmp/basira-gate-AG6xif&#x27;
+.venv/bin/python -m ruff check src tests scripts
+All checks passed!
+.venv/bin/python -m ruff format --check src tests scripts
+39 files already formatted
+.venv/bin/python -m mypy src
+Success: no issues found in 17 source files
+.venv/bin/python scripts/check_structure.py
+STRUCTURE CHECK PASSED
+.venv/bin/python scripts/check_docs.py
+DOC CHECK PASSED
+.venv/bin/python scripts/check_no_secrets.py
+SECRET CHECK PASSED
+.venv/bin/python scripts/check_repro.py
+REPRO CHECK PASSED (seed=42, deterministic RNG)
+.venv/bin/python scripts/check_opencode_config.py
+OPENCODE CONFIG CHECK PASSED
+.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api
+...........................................s                             [100%]
+43 passed, 1 skipped in 2.91s
+VERIFY: all checks passed
+make: Leaving directory &#x27;/tmp/basira-gate-AG6xif&#x27;
+Python 3.12 is already installed
+Using CPython 3.12.16
+Creating virtual environment at: .venv
+Activate with: source .venv/bin/activate
+Resolved 41 packages in 29ms
+   Building basira @ file:///tmp/basira-gate-AG6xif
+      Built basira @ file:///tmp/basira-gate-AG6xif
+Prepared 1 package in 515ms
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 41 packages in 472ms
+ + annotated-types==0.8.0
+ + ast-serialize==0.13.1
+ + attrs==26.1.0
+ + basira==0.1.0.dev0 (from file:///tmp/basira-gate-AG6xif)
+ + cfgv==3.5.0
+ + coverage==7.18.0
+ + distlib==0.4.5
+ + filelock==4.5.1
+ + identify==2.6.20
+ + iniconfig==2.3.1
+ + jsonschema==4.26.0
+ + jsonschema-specifications==2025.9.1
+ + librt==0.17.0
+ + mypy==2.4.1
+ + mypy-extensions==1.2.0
+ + nodeenv==1.12.0
+ + numpy==2.5.5
+ + packaging==26.4
+ + pandas==3.1.2
+ + pandera==0.36.0
+ + pathspec==1.1.1
+ + platformdirs==4.14.10
+ + pluggy==1.7.0
+ + pre-commit==4.7.0
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pygments==2.21.0
+ + pytest==9.2.0
+ + pytest-cov==7.1.0
+ + python-dateutil==4.0.0
+ + python-discovery==1.9.11
+ + pyyaml==6.0.4
+ + referencing==0.37.0
+ + rpds-py==2026.9.1
+ + ruff==0.17.7
+ + typeguard==4.7.0
+ + typing-extensions==4.16.0
+ + typing-inspect==0.9.0
+ + typing-inspection==0.4.5
+ + tzdata==2026.6
+ + virtualenv==21.17.4</pre></td></tr><tr><td>gate report present</td><td><code>.venv/bin/python -c &quot;from pathlib import Path; text = Path(&#x27;reports/gate_phase_1.md&#x27;).read_text(); required = [&#x27;Phase 1 Gate Report&#x27;, &#x27;awaiting human approval&#x27;, &#x27;Phase 2 proposal&#x27;, &#x27;Honest limitations&#x27;]; missing = [item for item in required if item not in text]; assert not missing, missing; print(&#x27;gate report sections present&#x27;)&quot;</code></td><td><span class="badge pass">PASS</span></td><td>0</td><td><pre>gate report sections present</pre></td></tr></tbody>
+  </table>
+  <section><h3>Findings</h3><ul><li>Phase 1 QA records T-101..T-104 are all PASS in the consolidated collection; T-105 adds this gate verification record.</li><li>A fresh clone of develop at eebcfe8 completed make setup and make verify with 43 passed and 1 skipped (FastAPI placeholder, Phase 4).</li><li>The first T-105 attempt failed because the shell expanded the clean-clone temp path before capture; the corrected command passes and replaces that record.</li></ul></section>
+  <section><h3>Limitations</h3><ul><li>Clean-clone verification excludes gitignored raw data; real-data schema/audit checks were run only in the working repository.</li><li>Phase 1 is not approved yet; no Phase 2 work has started.</li></ul></section>
+  <section><h3>Next steps</h3><ul><li>Owner decision on reports/gate_phase_1.md before Phase 2.</li></ul></section>
 </section>
 <footer class="muted">
   Generated by basira.reporting.qa; PASS requires every captured check to pass or skip.
