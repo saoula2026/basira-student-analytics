@@ -123,3 +123,47 @@
 - Consequences: Model IDs appear only in OpenCode config and dated documentation; they are
   expected to change and require no code changes.
 - Revisit when: provider catalogs change or a stronger free-tier model becomes available.
+
+## D-009 Primary dataset and target definition
+- Date: 2026-12-12
+- Status: accepted (Phase 1)
+- Context: Phase 1 must select one dropout dataset with a verified license and a defensible
+  target before any pipeline work.
+- Options considered:
+  1. UCI #697 Predict Students' Dropout and Academic Success (selected).
+  2. OULAD (rejected as primary: relational VLE logs, different target semantics, much larger
+     preprocessing surface; retained for cross-dataset evaluation).
+  3. UCI #320 Student Performance (rejected: predicts grades, not dropout).
+  4. Kaggle engagement/dropout sets (rejected: inconsistent provenance and licenses).
+- Decision:
+  - Primary dataset: UCI #697, DOI 10.24432/C5MC89, **CC BY 4.0**, 4,424 rows x 36 columns,
+    no missing values (verified 2026-12-12).
+  - Published target counts: Dropout 1,421; Enrolled 794; Graduate 2,209.
+  - Primary binary target: **Dropout (1) vs Graduate (0), n=3,630**; `Enrolled` rows are
+    excluded because their final outcome is ambiguous. Report the 3-class view and a
+    sensitivity run counting `Enrolled` as non-dropout.
+  - Secondary dataset: OULAD (CC BY 4.0) for cross-dataset evaluation only; **no merge**
+    (D-004). Mapping draft is T-104.
+  - Raw file checksum at selection time: SHA-256
+    `3ef126de5cefff26eb11fbb4237f1a1401cb64b488e2f1d598c23cedeb4c45ae`.
+- Consequences: Smaller n (3,630) than the full dataset; results must disclose the exclusion.
+  No merged-dataset claims. The loader normalizes the published `;` separator, BOM, and a
+  stray header tab.
+- Revisit when: the data audit (T-102) finds label/leakage problems, or a newer licensed
+  dataset with a cleaner early-warning target is approved.
+
+## D-010 Core data dependencies: numpy + pandas
+- Date: 2026-12-12
+- Status: accepted (Phase 1)
+- Context: Dataset loading and audit are core Phase 1 work; both packages were already declared
+  under the optional `ml` extra but not installed by `make setup`, so loaders could not run in
+  dev or CI.
+- Options considered:
+  1. Move `numpy` and `pandas` to core dependencies (selected).
+  2. Install the whole `ml` extra (rejected: pulls xgboost/shap before modeling starts).
+  3. Stdlib-only loader (rejected: not the project's data stack; would be rewritten in T-103).
+- Decision: `numpy>=2.0` and `pandas>=2.2` are core dependencies; modeling-only packages stay
+  in `ml`.
+- Consequences: `make setup` and CI now install pandas/numpy; no new package family is
+  introduced. ML libs remain opt-in via `.[ml]`.
+- Revisit when: the project standardizes on a different DataFrame backend.

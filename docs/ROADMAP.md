@@ -15,7 +15,7 @@
   Phase 0 gate report is approved (`reports/gate_phase_0.md`).
 
 ## Phase 1 — Dataset strategy (week 1)
-- [ ] Select primary dataset, check license, document provenance.
+- [x] Select primary dataset, check license, document provenance (D-009).
 - [ ] Data audit + schema validation.
 - [ ] Shortlist secondary dataset and draft mapping (no merge yet).
 - **Done when:** `DATASET_STRATEGY.md` is complete and loaders are tested.

@@ -40,3 +40,32 @@
 - Sensitive attributes (gender, nationality, etc.): handle under the ethics section, do not silently drop or silently use.
 
 ---
+
+## 5.5 Phase 1 selection (2026-12-12)
+
+**Selected primary dataset:** UCI #697, *Predict Students' Dropout and Academic Success*.
+
+| Field | Value |
+|---|---|
+| Creators | Realinho, Vieira Martins, Machado, Baptista (2021) |
+| Repository / DOI | <https://archive.ics.uci.edu/dataset/697> / 10.24432/C5MC89 |
+| License | **CC BY 4.0** (verified on the UCI page and DOI record, 2026-12-12) |
+| Shape | 4,424 rows x 36 columns, no missing values |
+| Target counts | Dropout 1,421; Enrolled 794; Graduate 2,209 |
+| Primary binary target | Dropout (1) vs Graduate (0), n=3,630; `Enrolled` excluded (D-009) |
+| Raw checksum | SHA-256 `3ef126de5cefff26eb11fbb4237f1a1401cb64b488e2f1d598c23cedeb4c45ae` |
+| Loader | `basira.data.load_uci697_dropout` (normalizes `;`, BOM, stray header tab) |
+
+Reporting rules: the 3-class view and a sensitivity run counting `Enrolled` as non-dropout are
+reported alongside the primary binary results. The exclusion must be disclosed in every result
+table.
+
+**Secondary dataset (shortlist):** OULAD, CC BY 4.0, DOI 10.1038/sdata.2017.171, relational
+VLE/assessment tables. Different structure and target semantics (`final_result`); use for
+**cross-dataset evaluation only**, never merged (D-004). Mapping draft: T-104.
+
+**Rejected:** UCI #320 (grade prediction, not dropout), Kaggle engagement/dropout sets
+(unstable provenance/licenses).
+
+**Data governance:** raw files live in `data/raw/` (gitignored); provenance and checksums are
+recorded here. Attribution is required by CC BY 4.0 in reports and any redistribution.
