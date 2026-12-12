@@ -102,6 +102,7 @@ reports/           figures, tables, gate reports
 | [Credentials](docs/CREDENTIALS.md) | env/file secrets, multi-key, rotation |
 | [Ethics](docs/ETHICS.md) | privacy, fairness, intended use |
 | [Plan margin notes](docs/PLAN_MARGIN_NOTES.md) | corrections and caveats on the plan |
+| [QA reports](docs/QA_REPORTS.md) | evidence-backed JSON + HTML verification reports |
 
 ## Limitations
 

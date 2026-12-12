@@ -5,7 +5,8 @@ OPENCODE ?= $(shell command -v opencode 2>/dev/null)
 
 .PHONY: setup test lint format format-check typecheck verify verify-fast \
         check-structure check-docs check-secrets check-repro check-config \
-        hooks train api dashboard swap-up swap-down bench-local clean
+        hooks train api dashboard swap-up swap-down bench-local clean \
+        audit-data qa-render
 
 setup:
 	@command -v $(UV) >/dev/null 2>&1 || curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -51,6 +52,12 @@ verify: lint format-check typecheck check-structure check-docs check-secrets che
 
 verify-fast: lint check-secrets test
 	@echo "VERIFY-FAST: all checks passed"
+
+audit-data:
+	$(PY) scripts/audit_dataset.py --raw data/raw/uci_697/data.csv --out reports/data_audit_uci697.json
+
+qa-render:
+	$(PY) scripts/render_qa_reports.py
 
 train:
 	@echo "train pipeline lands in Phase 2"

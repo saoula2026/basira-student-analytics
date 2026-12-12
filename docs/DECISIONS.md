@@ -167,3 +167,37 @@
 - Consequences: `make setup` and CI now install pandas/numpy; no new package family is
   introduced. ML libs remain opt-in via `.[ml]`.
 - Revisit when: the project standardizes on a different DataFrame backend.
+
+## D-011 Validation dependency: pandera
+- Date: 2026-12-12
+- Status: accepted (Phase 1, approved by owner)
+- Context: T-102 requires schema validation for the raw dataset with typed, testable checks;
+  manual assertions alone do not scale to later datasets.
+- Options considered:
+  1. `pandera` DataFrameSchema (selected).
+  2. Hand-written validation functions (rejected: duplicated checks, weaker integration).
+  3. Great Expectations (rejected: heavyweight for a small research prototype).
+- Decision: add `pandera>=0.20` as a core dependency; schema lives in
+  `src/basira/data/schema.py`; columns, dtypes, nullability, and target labels are checked
+  strictly.
+- Consequences: pandas validation is declarative and testable; pandera becomes part of the core
+  install. Version 0.36.0 installed on the lab.
+- Revisit when: pandera's pandas API changes or a second backend is needed.
+
+## D-012 Evidence-backed QA reports (JSON + HTML)
+- Date: 2026-12-12
+- Status: accepted (Phase 1, owner requirement)
+- Context: QA claims must not be false or unverifiable; markdown-only reports cannot be checked
+  mechanically, and manual "PASS" labels can drift from reality.
+- Decision:
+  - Every task QA report is written as JSON under `reports/qa/` and rendered to a separate,
+    self-contained HTML file.
+  - Status is derived from captured command exit codes (PASS only if every check passes/skips);
+    no manual PASS override exists.
+  - Command, exit code, and output are recorded verbatim (truncated output is labeled).
+  - Manual source checks (licenses, URLs) are findings with sources, never substituted for
+    command evidence; limitations and unverified items must be listed.
+- Consequences: `make audit-data` and `scripts/qa_report.py` become the standard evidence path;
+  reports are reproducible and auditable. Reports are committed, but not pushed without owner
+  approval.
+- Revisit when: CI needs signed/provenance-attested reports.

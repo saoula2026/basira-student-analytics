@@ -21,6 +21,7 @@ classifiers = [
 dependencies = [
     "numpy>=2.0",
     "pandas>=2.2",
+    "pandera>=0.20",
 ]
 
 [project.optional-dependencies]

@@ -67,7 +67,7 @@ explicitly approved).
 - Acceptance: decision entry + loader smoke test.
 
 ### T-102 Data audit + schema validation
-- Phase: 1 — Status: proposed
+- Phase: 1 — Status: done
 - Goal: Types, missingness, duplicates, class balance, leakage candidates; pandera schema.
 - Acceptance: audit report + tests.
 

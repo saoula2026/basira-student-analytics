@@ -53,3 +53,18 @@ def test_loader_requires_target_column(tmp_path: Path) -> None:
 def test_loader_requires_existing_file(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError, match="UCI #697 CSV not found"):
         load_uci697_dropout(tmp_path / "absent.csv")
+
+
+def test_read_uci697_keeps_all_classes_and_normalizes_columns(tmp_path: Path) -> None:
+    from basira.data.loaders import read_uci697
+
+    path = write_csv(
+        tmp_path,
+        "\ufeffAge\t;Target\n20;Dropout\n21;Enrolled\n19;Graduate\n",
+    )
+
+    frame = read_uci697(path)
+
+    assert list(frame.columns) == ["Age", "Target"]
+    assert len(frame) == 3
+    assert set(frame["Target"]) == {"Dropout", "Enrolled", "Graduate"}
