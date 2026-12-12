@@ -27,8 +27,10 @@ _Last updated: 2026-12-12 by agent (Phase 2 Task 3 complete; ml extra installed 
   cutoff API + loader `apply_cutoff=True` (30 features) done with unit/leakage tests.
 - Task 3 stratified splits + train-only preprocessing done (T-202) with leakage tests; `ml`
   extra installed (scikit-learn 1.10.0, xgboost 3.4.1, seaborn 0.13.2, shap 0.54.1).
-- In progress: Task 4 (numpy-only metrics + costs).
-- Next: Task 4, then baselines/config (Task 5), EDA (Task 6), orchestrator (Task 7).
+- Task 4 numpy-only metrics (all §2 metrics, threshold selection, bootstrap CIs) + FN:FP cost
+  table done with unit tests.
+- In progress: Task 5 (baseline factory + experiment config).
+- Next: Task 5, EDA (Task 6), orchestrator (Task 7), real-data run (Task 8).
 
 ## 4. Locked decisions
 - D-001: Project name = Basira
@@ -71,6 +73,8 @@ _Last updated: 2026-12-12 by agent (Phase 2 Task 3 complete; ml extra installed 
   user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-12 — Task 4: numpy-only metrics (macro-F1, PR/ROC-AUC, balanced accuracy, per-class,
+  recall@precision, bootstrap CIs) + FN:FP cost module; `make verify` 64 passed / 1 skipped.
 - 2026-12-12 — Task 3: stratified split + repeated CV (seeds 42/43/44), train-only
   ColumnTransformer preprocessing; fixed loaders/prediction-point import cycle; `ml` extra
   installed via Aliyun mirror (PyPI was ~0.5 KB/s); `make verify` 56 passed / 1 skipped.

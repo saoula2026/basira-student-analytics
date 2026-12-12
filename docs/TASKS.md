@@ -107,6 +107,8 @@ explicitly approved).
 - Acceptance: each model fits via shared pipeline API; no tuning on test.
 
 ### T-204 Metrics + stability + cost module
-- Phase: 2 — Status: todo
+- Phase: 2 — Status: doing
 - Goal: All imbalance-aware metrics, repeated-CV stability, bootstrap CIs, FN:FP ratios 1/3/5/10.
 - Acceptance: `make phase2` regenerates summary tables + Seaborn figures in one command.
+- Progress: numpy-only `evaluation/{metrics,costs}.py` + unit tests done; repeated-CV stability
+  and `make phase2` wiring pending (Task 7).
