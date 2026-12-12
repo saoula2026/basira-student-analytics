@@ -95,9 +95,11 @@ explicitly approved).
 - Spec: `docs/superpowers/specs/2026-12-12-phase2-methodology-design.md` §4.
 
 ### T-202 Preprocessing pipeline + splits
-- Phase: 2 — Status: todo
+- Phase: 2 — Status: done
 - Goal: Train-only ColumnTransformer preprocessing; stratified 80/20 split (seed 42, test locked).
 - Acceptance: leakage tests prove train-only fitting; splits deterministic.
+- Implemented: `src/basira/pipelines/{splitting,preprocessing}.py`; tests in
+  `tests/unit/test_splitting.py` and `tests/leakage/test_preprocessing_train_only.py`.
 
 ### T-203 Baselines LogReg → RF → XGBoost
 - Phase: 2 — Status: todo
