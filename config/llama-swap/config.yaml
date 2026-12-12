@@ -1,0 +1,26 @@
+# llama-swap — optional local inference for Basira/OpenCode.
+# Nothing here is required for normal Basira operation.
+# Prerequisites (both deferred until approved): llama.cpp's `llama-server`
+# on PATH, and a GGUF model at the path below.
+healthCheckTimeout: 180
+logLevel: info
+startPort: 9292
+
+macros:
+  llama_server: "llama-server"
+  llama_server_flags: "--host 127.0.0.1 --threads 6 --ctx-size 4096 --n-gpu-layers 0"
+
+models:
+  "qwen-coder-1.5b":
+    name: "Qwen3 Coder 1.5B (local, deferred)"
+    cmd: |
+      ${llama_server} --port ${PORT} ${llama_server_flags} \
+        --model /path/to/models/qwen3-coder-1.5b-instruct-q4_k_m.gguf
+    ttl: 300
+
+groups:
+  local:
+    swap: true
+    exclusive: false
+    members:
+      - "qwen-coder-1.5b"
