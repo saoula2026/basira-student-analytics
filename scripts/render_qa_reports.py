@@ -1,28 +1,34 @@
 #!/usr/bin/env python3
-"""Render every JSON QA report in a directory to a sibling HTML file."""
+"""Validate and render the consolidated QA JSON report to its HTML sibling."""
 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
-from basira.reporting.qa import render_reports
+from basira.reporting.qa import validate_collection, write_collection
 
 ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_FILE = ROOT / "reports" / "qa" / "qa_report.json"
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dir", type=Path, default=ROOT / "reports" / "qa")
+    parser.add_argument("--file", type=Path, default=DEFAULT_FILE)
     args = parser.parse_args()
 
-    rendered = render_reports(args.dir)
-    if not rendered:
-        print(f"no JSON reports found in {args.dir}")
+    if not args.file.exists():
+        print(f"no consolidated QA report found at {args.file}")
         return 1
-    for path in rendered:
-        print(f"rendered {path}")
+
+    collection = json.loads(args.file.read_text(encoding="utf-8"))
+    validate_collection(collection)
+    json_path, html_path = write_collection(collection, args.file)
+    print(f"reports: {len(collection['reports'])}")
+    print(f"json: {json_path}")
+    print(f"html: {html_path}")
     return 0
 
 

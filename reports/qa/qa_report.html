@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basira QA report</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; max-width: 1100px; margin: 2rem auto;
+         padding: 0 1rem; line-height: 1.5; }
+  header { border-bottom: 3px solid
+           #1a7f37; padding-bottom: 1rem; }
+  .badge { display: inline-block; padding: .1rem .5rem; border-radius: 4px;
+           font-weight: 600; font-size: .9em; }
+  .badge.pass { background: #1a7f37; color: white; }
+  .badge.fail { background: #c62828; color: white; }
+  .badge.skip { background: #6c757d; color: white; }
+  .badge.blocked { background: #9c6500; color: white; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+  th, td { border: 1px solid #8884; padding: .5rem; text-align: left;
+           vertical-align: top; }
+  pre { white-space: pre-wrap; word-break: break-word; margin: 0;
+         max-height: 18rem; overflow: auto; }
+  .meta { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; }
+  .muted { color: #6c757d; }
+  section { margin-top: 2rem; }
+  footer { margin-top: 2rem; border-top: 1px solid #8884; padding-top: 1rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Basira QA report</h1>
+  <p>Overall: <span class="badge pass">PASS</span></p>
+  <p class="muted">Generated 2026-12-12T14:10:57Z;
+     updated after each QA run. Status is derived from captured exit codes.</p>
+</header>
+<section>
+  <h2>Reports</h2>
+  <table>
+    <thead><tr><th>Task</th><th>Title</th><th>Status</th><th>Date</th><th>Commit</th></tr></thead>
+    <tbody><tr><td><a href="#report-1">T-101</a></td><td>Primary dataset selection and loader</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T14:00:33Z</td><td><code>789f708</code></td></tr><tr><td><a href="#report-2">T-102</a></td><td>Data audit and schema validation</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T14:00:52Z</td><td><code>789f708</code></td></tr></tbody>
+  </table>
+</section>
+<section id="report-1">
+  <h2>T-101 — Primary dataset selection and loader
+    <span class="badge pass">PASS</span></h2>
+  <p>Retrospective re-verification of T-101 artifacts at the current commit (original merge was e51a0be).</p>
+  <div class="meta">
+    <strong>Date (UTC)</strong><span>2026-12-12T14:00:33Z</span>
+    <strong>Branch</strong><span><code>feature/p1-data-audit</code></span>
+    <strong>Commit</strong><span><code>789f708</code></span>
+  </div>
+  <h3>Checks</h3>
+  <table>
+    <thead><tr>
+      <th>Check</th><th>Command</th><th>Result</th><th>Exit</th><th>Captured output</th>
+    </tr></thead>
+    <tbody><tr><td>loader unit tests</td><td><code>.venv/bin/python -m pytest tests/unit/test_loaders_uci697.py -q</code></td><td><span class="badge pass">PASS</span></td><td>0</td><td><pre>......                                                                   [100%]</pre></td></tr><tr><td>real-data loader smoke</td><td><code>.venv/bin/python -c &quot;from basira.data import load_uci697_dropout; X, y = load_uci697_dropout(&#x27;data/raw/uci_697/data.csv&#x27;); print(&#x27;shape&#x27;, X.shape, &#x27;positive&#x27;, int(y.sum()), &#x27;negative&#x27;, int((y == 0).sum()))&quot;</code></td><td><span class="badge pass">PASS</span></td><td>0</td><td><pre>shape (3630, 36) positive 1421 negative 2209</pre></td></tr><tr><td>full verify</td><td><code>make verify</code></td><td><span class="badge pass">PASS</span></td><td>0</td><td><pre>.venv/bin/python -m ruff check src tests scripts
+All checks passed!
+.venv/bin/python -m ruff format --check src tests scripts
+35 files already formatted
+.venv/bin/python -m mypy src
+Success: no issues found in 15 source files
+.venv/bin/python scripts/check_structure.py
+STRUCTURE CHECK PASSED
+.venv/bin/python scripts/check_docs.py
+DOC CHECK PASSED
+.venv/bin/python scripts/check_no_secrets.py
+SECRET CHECK PASSED
+.venv/bin/python scripts/check_repro.py
+REPRO CHECK PASSED (seed=42, deterministic RNG)
+.venv/bin/python scripts/check_opencode_config.py
+OPENCODE CONFIG CHECK PASSED
+.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api
+...........................s                                             [100%]
+27 passed, 1 skipped in 0.76s
+VERIFY: all checks passed</pre></td></tr></tbody>
+  </table>
+  <section><h3>Findings</h3><ul><li>License CC BY 4.0 and DOI 10.24432/C5MC89 verified on 2026-12-12 at https://archive.ics.uci.edu/dataset/697 and https://doi.org/10.24432/C5MC89.</li><li>Raw file SHA-256 is 3ef126de5cefff26eb11fbb4237f1a1401cb64b488e2f1d598c23cedeb4c45ae; binary target n=3630 (1421 Dropout / 2209 Graduate), Enrolled excluded (D-009).</li></ul></section>
+  <section><h3>Limitations</h3><ul><li>This is a re-run on feature/p1-data-audit, not the original T-101 commit; evidence reflects the current tree.</li><li>Clean-clone setup/verify was previously run for T-101; it was not re-run here.</li></ul></section>
+  <section><h3>Next steps</h3><ul><li>T-102 audit and schema validation (see the T-102 report).</li></ul></section>
+</section><section id="report-2">
+  <h2>T-102 — Data audit and schema validation
+    <span class="badge pass">PASS</span></h2>
+  <p>Descriptive audit of the full UCI #697 raw dataset and strict pandera schema validation, including the QA report pipeline&#x27;s own tests.</p>
+  <div class="meta">
+    <strong>Date (UTC)</strong><span>2026-12-12T14:00:52Z</span>
+    <strong>Branch</strong><span><code>feature/p1-data-audit</code></span>
+    <strong>Commit</strong><span><code>789f708</code></span>
+  </div>
+  <h3>Checks</h3>
+  <table>
+    <thead><tr>
+      <th>Check</th><th>Command</th><th>Result</th><th>Exit</th><th>Captured output</th>
+    </tr></thead>
+    <tbody><tr><td>new unit tests</td><td><code>.venv/bin/python -m pytest tests/unit/test_uci697_schema.py tests/unit/test_dataset_audit.py tests/unit/test_qa_report.py -q</code></td><td><span class="badge pass">PASS</span></td><td>0</td><td><pre>...............                                                          [100%]</pre></td></tr><tr><td>audit generation</td><td><code>make audit-data</code></td><td><span class="badge pass">PASS</span></td><td>0</td><td><pre>.venv/bin/python scripts/audit_dataset.py --raw data/raw/uci_697/data.csv --out reports/data_audit_uci697.json
+wrote reports/data_audit_uci697.json (4424 rows)</pre></td></tr><tr><td>real-data schema validation</td><td><code>.venv/bin/python -c &quot;from basira.data.loaders import read_uci697; from basira.data.schema import build_uci697_schema; frame = read_uci697(&#x27;data/raw/uci_697/data.csv&#x27;); print(&#x27;validated&#x27;, build_uci697_schema().validate(frame).shape)&quot;</code></td><td><span class="badge pass">PASS</span></td><td>0</td><td><pre>validated (4424, 37)</pre></td></tr><tr><td>full verify</td><td><code>make verify</code></td><td><span class="badge pass">PASS</span></td><td>0</td><td><pre>.venv/bin/python -m ruff check src tests scripts
+All checks passed!
+.venv/bin/python -m ruff format --check src tests scripts
+35 files already formatted
+.venv/bin/python -m mypy src
+Success: no issues found in 15 source files
+.venv/bin/python scripts/check_structure.py
+STRUCTURE CHECK PASSED
+.venv/bin/python scripts/check_docs.py
+DOC CHECK PASSED
+.venv/bin/python scripts/check_no_secrets.py
+SECRET CHECK PASSED
+.venv/bin/python scripts/check_repro.py
+REPRO CHECK PASSED (seed=42, deterministic RNG)
+.venv/bin/python scripts/check_opencode_config.py
+OPENCODE CONFIG CHECK PASSED
+.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api
+...........................s                                             [100%]
+27 passed, 1 skipped in 0.76s
+VERIFY: all checks passed</pre></td></tr></tbody>
+  </table>
+  <section><h3>Findings</h3><ul><li>Audit: 4,424 rows x 37 columns (36 features + Target), 0 missing values, 0 duplicate rows, no constant columns.</li><li>Target counts: Graduate 2,209; Dropout 1,421; Enrolled 794. Binary target n=3,630 (1,421 positive / 2,209 negative).</li><li>12 curricular-unit columns are timing-sensitive (1st/2nd semester), not enrollment-time features; reported in reports/data_audit_uci697.json.</li><li>PASS status policy is enforced in code: a report cannot claim PASS when any captured check fails; verified by unit tests.</li></ul></section>
+  <section><h3>Limitations</h3><ul><li>Real-data checks need data/raw/uci_697/data.csv, which is gitignored; CI exercises synthetic fixtures only.</li><li>No clean-clone re-run on this branch; the previous clean clone covered the pre-audit tree.</li><li>The audit is descriptive; it does not establish causality or prove the absence of leakage.</li></ul></section>
+  <section><h3>Next steps</h3><ul><li>T-103 unified schema/loaders; T-104 OULAD mapping draft (cross-dataset only).</li></ul></section>
+</section>
+<footer class="muted">
+  Generated by basira.reporting.qa; PASS requires every captured check to pass or skip.
+  No manual PASS override exists.
+</footer>
+</body>
+</html>

@@ -1,19 +1,30 @@
 #!/usr/bin/env python3
-"""Create an evidence-backed QA report (JSON + HTML) from captured checks.
+"""Add or replace one evidence-backed QA record in the consolidated report.
 
-Status is derived from command exit codes. There is no manual PASS override.
+The single ``reports/qa/qa_report.json`` file is updated in place and its
+``reports/qa/qa_report.html`` sibling is re-rendered. Status is derived from
+command exit codes. There is no manual PASS override.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import subprocess
 import sys
 from pathlib import Path
 
-from basira.reporting.qa import capture_check, make_report, write_report
+from basira.reporting.qa import (
+    capture_check,
+    empty_collection,
+    make_report,
+    upsert_report,
+    validate_collection,
+    write_collection,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_FILE = ROOT / "reports" / "qa" / "qa_report.json"
 
 
 def git_output(*args: str) -> str:
@@ -45,8 +56,19 @@ def main() -> int:
     parser.add_argument("--finding", action="append", default=[])
     parser.add_argument("--limitation", action="append", default=[])
     parser.add_argument("--next", action="append", default=[], dest="next_steps")
-    parser.add_argument("--out", type=Path, required=True, help="Base path (no suffix)")
+    parser.add_argument(
+        "--file",
+        type=Path,
+        default=DEFAULT_FILE,
+        help="Consolidated JSON report to update (default: reports/qa/qa_report.json)",
+    )
     args = parser.parse_args()
+
+    if args.file.exists():
+        collection = json.loads(args.file.read_text(encoding="utf-8"))
+        validate_collection(collection)
+    else:
+        collection = empty_collection()
 
     checks = [capture_check(label, command, cwd=ROOT) for label, command in args.check]
     report = make_report(
@@ -60,7 +82,8 @@ def main() -> int:
         limitations=args.limitation,
         next_steps=args.next_steps,
     )
-    json_path, html_path = write_report(report, args.out)
+    collection = upsert_report(collection, report)
+    json_path, html_path = write_collection(collection, args.file)
 
     print(f"status: {report['status']}")
     print(f"json: {json_path}")

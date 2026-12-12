@@ -1,0 +1,101 @@
+{
+  "generated_at_utc": "2026-12-12T14:10:57Z",
+  "reports": [
+    {
+      "id": "T-101",
+      "title": "Primary dataset selection and loader",
+      "date": "2026-12-12T14:00:33Z",
+      "branch": "feature/p1-data-audit",
+      "commit": "789f708",
+      "status": "PASS",
+      "summary": "Retrospective re-verification of T-101 artifacts at the current commit (original merge was e51a0be).",
+      "checks": [
+        {
+          "label": "loader unit tests",
+          "command": ".venv/bin/python -m pytest tests/unit/test_loaders_uci697.py -q",
+          "result": "PASS",
+          "exit_code": 0,
+          "output": "......                                                                   [100%]"
+        },
+        {
+          "label": "real-data loader smoke",
+          "command": ".venv/bin/python -c \"from basira.data import load_uci697_dropout; X, y = load_uci697_dropout('data/raw/uci_697/data.csv'); print('shape', X.shape, 'positive', int(y.sum()), 'negative', int((y == 0).sum()))\"",
+          "result": "PASS",
+          "exit_code": 0,
+          "output": "shape (3630, 36) positive 1421 negative 2209"
+        },
+        {
+          "label": "full verify",
+          "command": "make verify",
+          "result": "PASS",
+          "exit_code": 0,
+          "output": ".venv/bin/python -m ruff check src tests scripts\nAll checks passed!\n.venv/bin/python -m ruff format --check src tests scripts\n35 files already formatted\n.venv/bin/python -m mypy src\nSuccess: no issues found in 15 source files\n.venv/bin/python scripts/check_structure.py\nSTRUCTURE CHECK PASSED\n.venv/bin/python scripts/check_docs.py\nDOC CHECK PASSED\n.venv/bin/python scripts/check_no_secrets.py\nSECRET CHECK PASSED\n.venv/bin/python scripts/check_repro.py\nREPRO CHECK PASSED (seed=42, deterministic RNG)\n.venv/bin/python scripts/check_opencode_config.py\nOPENCODE CONFIG CHECK PASSED\n.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api\n...........................s                                             [100%]\n27 passed, 1 skipped in 0.76s\nVERIFY: all checks passed"
+        }
+      ],
+      "findings": [
+        "License CC BY 4.0 and DOI 10.24432/C5MC89 verified on 2026-12-12 at https://archive.ics.uci.edu/dataset/697 and https://doi.org/10.24432/C5MC89.",
+        "Raw file SHA-256 is 3ef126de5cefff26eb11fbb4237f1a1401cb64b488e2f1d598c23cedeb4c45ae; binary target n=3630 (1421 Dropout / 2209 Graduate), Enrolled excluded (D-009)."
+      ],
+      "limitations": [
+        "This is a re-run on feature/p1-data-audit, not the original T-101 commit; evidence reflects the current tree.",
+        "Clean-clone setup/verify was previously run for T-101; it was not re-run here."
+      ],
+      "next_steps": [
+        "T-102 audit and schema validation (see the T-102 report)."
+      ]
+    },
+    {
+      "id": "T-102",
+      "title": "Data audit and schema validation",
+      "date": "2026-12-12T14:00:52Z",
+      "branch": "feature/p1-data-audit",
+      "commit": "789f708",
+      "status": "PASS",
+      "summary": "Descriptive audit of the full UCI #697 raw dataset and strict pandera schema validation, including the QA report pipeline's own tests.",
+      "checks": [
+        {
+          "label": "new unit tests",
+          "command": ".venv/bin/python -m pytest tests/unit/test_uci697_schema.py tests/unit/test_dataset_audit.py tests/unit/test_qa_report.py -q",
+          "result": "PASS",
+          "exit_code": 0,
+          "output": "...............                                                          [100%]"
+        },
+        {
+          "label": "audit generation",
+          "command": "make audit-data",
+          "result": "PASS",
+          "exit_code": 0,
+          "output": ".venv/bin/python scripts/audit_dataset.py --raw data/raw/uci_697/data.csv --out reports/data_audit_uci697.json\nwrote reports/data_audit_uci697.json (4424 rows)"
+        },
+        {
+          "label": "real-data schema validation",
+          "command": ".venv/bin/python -c \"from basira.data.loaders import read_uci697; from basira.data.schema import build_uci697_schema; frame = read_uci697('data/raw/uci_697/data.csv'); print('validated', build_uci697_schema().validate(frame).shape)\"",
+          "result": "PASS",
+          "exit_code": 0,
+          "output": "validated (4424, 37)"
+        },
+        {
+          "label": "full verify",
+          "command": "make verify",
+          "result": "PASS",
+          "exit_code": 0,
+          "output": ".venv/bin/python -m ruff check src tests scripts\nAll checks passed!\n.venv/bin/python -m ruff format --check src tests scripts\n35 files already formatted\n.venv/bin/python -m mypy src\nSuccess: no issues found in 15 source files\n.venv/bin/python scripts/check_structure.py\nSTRUCTURE CHECK PASSED\n.venv/bin/python scripts/check_docs.py\nDOC CHECK PASSED\n.venv/bin/python scripts/check_no_secrets.py\nSECRET CHECK PASSED\n.venv/bin/python scripts/check_repro.py\nREPRO CHECK PASSED (seed=42, deterministic RNG)\n.venv/bin/python scripts/check_opencode_config.py\nOPENCODE CONFIG CHECK PASSED\n.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api\n...........................s                                             [100%]\n27 passed, 1 skipped in 0.76s\nVERIFY: all checks passed"
+        }
+      ],
+      "findings": [
+        "Audit: 4,424 rows x 37 columns (36 features + Target), 0 missing values, 0 duplicate rows, no constant columns.",
+        "Target counts: Graduate 2,209; Dropout 1,421; Enrolled 794. Binary target n=3,630 (1,421 positive / 2,209 negative).",
+        "12 curricular-unit columns are timing-sensitive (1st/2nd semester), not enrollment-time features; reported in reports/data_audit_uci697.json.",
+        "PASS status policy is enforced in code: a report cannot claim PASS when any captured check fails; verified by unit tests."
+      ],
+      "limitations": [
+        "Real-data checks need data/raw/uci_697/data.csv, which is gitignored; CI exercises synthetic fixtures only.",
+        "No clean-clone re-run on this branch; the previous clean clone covered the pre-audit tree.",
+        "The audit is descriptive; it does not establish causality or prove the absence of leakage."
+      ],
+      "next_steps": [
+        "T-103 unified schema/loaders; T-104 OULAD mapping draft (cross-dataset only)."
+      ]
+    }
+  ]
+}

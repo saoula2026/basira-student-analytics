@@ -190,8 +190,9 @@
 - Context: QA claims must not be false or unverifiable; markdown-only reports cannot be checked
   mechanically, and manual "PASS" labels can drift from reality.
 - Decision:
-  - Every task QA report is written as JSON under `reports/qa/` and rendered to a separate,
-    self-contained HTML file.
+  - Every task QA report is upserted into the consolidated `reports/qa/qa_report.json` and
+    rendered to `reports/qa/qa_report.html` (owner update 2026-12-12: one file for all reports,
+    updated after each finished QA run).
   - Status is derived from captured command exit codes (PASS only if every check passes/skips);
     no manual PASS override exists.
   - Command, exit code, and output are recorded verbatim (truncated output is labeled).

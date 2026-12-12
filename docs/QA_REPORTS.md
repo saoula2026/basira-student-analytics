@@ -1,7 +1,9 @@
 # QA Reports
 
-QA evidence is stored as **JSON** (machine-readable) and **HTML** (human-readable) under
-`reports/qa/`. Each report is self-contained; HTML is generated from the JSON.
+QA evidence is stored in **one consolidated JSON collection** (machine-readable) and **one
+HTML file** (human-readable): `reports/qa/qa_report.json` and `reports/qa/qa_report.html`.
+The collection is updated after each finished QA run; a record with the same task `id` is
+replaced, so there is exactly one current record per task.
 
 ## Honesty rules
 
@@ -15,7 +17,9 @@ QA evidence is stored as **JSON** (machine-readable) and **HTML** (human-readabl
 - Limitations (skipped checks, deferred work, re-runs) must be listed; silent omissions are not
   allowed.
 
-## Format (`reports/qa/<task>.json`)
+## Format (`reports/qa/qa_report.json`)
+
+The top level is `{generated_at_utc, reports[]}`; each report has:
 
 | Field | Meaning |
 |---|---|
@@ -43,12 +47,13 @@ make audit-data
   --check "full verify::make verify" \
   --finding "Observed fact with evidence." \
   --limitation "Not verified: clean clone." \
-  --next "Next task." \
-  --out reports/qa/t102-data-audit
+  --next "Next task."
+# default --file reports/qa/qa_report.json; replaces the T-102 record if it exists
 
-# Re-render all JSON reports to HTML
+# Validate the collection and re-render the single HTML file
 make qa-render
 ```
 
-The JSON report is committed alongside its HTML. Raw data, secrets, and machine-specific paths
-must not appear in reports.
+The consolidated JSON and its HTML are committed together. Raw data, secrets, and
+machine-specific paths must not appear in reports. Do not create per-task JSON/HTML files;
+`scripts/qa_report.py` upserts into the single collection.
