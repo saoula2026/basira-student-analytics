@@ -10,15 +10,21 @@ in one header; the loader normalizes those artifacts.
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 
 import pandas as pd
 
-TARGET_COLUMN = "Target"
-POSITIVE_LABEL = "Dropout"
-NEGATIVE_LABEL = "Graduate"
-EXCLUDED_LABEL = "Enrolled"
-KNOWN_LABELS = {POSITIVE_LABEL, NEGATIVE_LABEL, EXCLUDED_LABEL}
+from basira.data.mapping import (
+    DEFAULT_TARGET_COLUMN,
+    EXCLUDED_LABELS,
+    NEGATIVE_LABEL,
+    POSITIVE_LABEL,
+    binary_dropout_target,
+)
+
+TARGET_COLUMN = DEFAULT_TARGET_COLUMN
+KNOWN_LABELS = {POSITIVE_LABEL, NEGATIVE_LABEL} | set(EXCLUDED_LABELS)
 
 
 def read_uci697(path: str | Path) -> pd.DataFrame:
@@ -49,9 +55,23 @@ def load_uci697_dropout(path: str | Path) -> tuple[pd.DataFrame, pd.Series]:
     No feature engineering or scaling is performed.
     """
     frame = read_uci697(path)
-    frame = frame[frame[TARGET_COLUMN] != EXCLUDED_LABEL]
-    target = (frame[TARGET_COLUMN] == POSITIVE_LABEL).astype("int8")
-    features = frame.drop(columns=[TARGET_COLUMN])
-    target = target.rename("dropout").reset_index(drop=True)
-    features = features.reset_index(drop=True)
-    return features, target
+    return binary_dropout_target(
+        frame,
+        target_column=TARGET_COLUMN,
+        positive_label=POSITIVE_LABEL,
+        negative_label=NEGATIVE_LABEL,
+        excluded_labels=EXCLUDED_LABELS,
+    )
+
+
+def frame_hash(frame: pd.DataFrame) -> str:
+    """Return a deterministic SHA-256 of a frame's values and column order."""
+    payload = frame.to_csv(index=False, lineterminator="\n").encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def sample_hash(features: pd.DataFrame, target: pd.Series, rows: int = 8) -> str:
+    """Hash the first ``rows`` aligned feature/target rows for reproducibility checks."""
+    sample = features.head(rows).copy()
+    sample[target.name or "target"] = target.head(rows).to_numpy()
+    return frame_hash(sample)
