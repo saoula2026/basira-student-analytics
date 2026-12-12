@@ -64,6 +64,8 @@ _Last updated: 2026-12-12 by agent (Phase 0 bootstrap)._
   Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-12 — T-104: OULAD shortlisted for cross-evaluation only; target/feature mapping draft
+  and leakage red-flag review in DATASET_STRATEGY.md §5.8; raw data not downloaded.
 - 2026-12-12 — T-103: mapping/validation modules; loader refactor; leakage-safety and
   deterministic sample-hash tests (43 passed); T-102 QA reports consolidated into one
   `reports/qa/qa_report.json` + HTML updated per QA.

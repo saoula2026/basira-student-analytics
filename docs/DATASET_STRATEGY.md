@@ -107,3 +107,68 @@ Schema: `src/basira/data/schema.py` (pandera, strict); validates the full raw fr
 
 Leakage-safety tests assert that the target column is absent from features, `Enrolled` rows are
 removed from both outputs, values are not transformed, and repeated loads are deterministic.
+
+## 5.8 OULAD mapping draft (T-104, no merge)
+
+Secondary dataset: OULAD (Open University Learning Analytics Dataset), CC BY 4.0,
+DOI `10.1038/sdata.2017.171`. Intended use is **cross-dataset evaluation only** (D-004);
+no merged training set. The raw files have **not** been downloaded or audited yet; the mapping
+below is based on the published data dictionary and must be re-checked during a future audit.
+
+### Target mapping
+
+| OULAD `final_result` | Primary binary target | Sensitivity |
+|---|---|---|
+| `Withdrawn` | 1 (dropout) | 1 |
+| `Pass` | 0 | 0 |
+| `Distinction` | 0 | 0 |
+| `Fail` | excluded (ambiguous/completed attempt) | 0 (completed, not dropout) |
+
+Primary mapping intentionally mirrors excluding UCI `Enrolled`: an ambiguous middle outcome is
+not silently forced into either class. A sensitivity run must report the `Fail`-as-non-dropout
+variant because excluding `Fail` changes class balance and the target meaning.
+
+### Feature mapping (UCI #697 ↔ OULAD)
+
+| OULAD field | Basira role | UCI #697 counterpart | Status / caveat |
+|---|---|---|---|
+| `id_student` | identifier | none | Excluded from features; **group-split key** (students repeat across presentations) |
+| `code_module`, `code_presentation` | context | none | Exclude from features; stratify/check shift |
+| `gender` | demographic | `Gender` | Partial: OULAD `M`/`F`; UCI `0`/`1` coding is undocumented — recode explicitly, never assume |
+| `region` | demographic | none | No counterpart; drop or use as auxiliary only |
+| `highest_education` | prior education | `Previous qualification` | Partial: own qualification vs prior qualification; category sets differ |
+| `imd_band` | socioeconomic | none (UCI has macro rates only) | Not equivalent to unemployment/inflation/GDP; ordinal bin |
+| `age_band` | age | `Age at enrollment` | Partial: band vs exact years |
+| `num_of_prev_attempts` | engagement history | none | New feature; available at registration |
+| `studied_credits` | study load | `Curricular units ... (enrolled)` | Partial: credits vs course units |
+| `disability` | support need | `Educational special needs` | Partial: disability declaration vs special-needs flag |
+| `final_result` | target | `Target` | See target mapping above |
+| `date_registration` | timing | none | New early feature (days relative to presentation start) |
+| `date_unregistration` | outcome timing | none | **Leakage** for early warning; exclude |
+| Assessment scores (`studentAssessment`) | performance | `Curricular units ... (grade)` | Partial; restrict to assessments before the prediction cutoff |
+| VLE clicks (`studentVle`) | behavior | none | New features; must be windowed before the cutoff |
+| Module length (`courses`) | context | none | Context/stratification only |
+
+### Red-flag review (must be resolved before any OULAD experiment)
+
+1. **Temporal leakage:** final assessment scores, full-course VLE totals, and
+   `date_unregistration` are post-outcome. Define one prediction cutoff and aggregate only data
+   strictly before it; document the window in the experiment config.
+2. **Group leakage:** one student can appear in multiple module presentations. Split by
+   `id_student`, never by row, so the same student cannot be in train and test.
+3. **Label semantics:** OULAD `Fail` is a completed attempt, not a withdrawal; excluding it
+   changes balance. Report primary and sensitivity results; never merge the labels with UCI.
+4. **Domain shift:** UK Open University adult learners vs Portuguese higher-education students.
+   Expect demographic, assessment, and VLE differences; cross-dataset results may be weak or
+   negative, and that is an acceptable finding.
+5. **Context leakage:** `code_module`/`code_presentation` may proxy module difficulty or term
+   effects. Keep them out of features; use them for stratification/sensitivity only.
+6. **Missingness:** `imd_band` and assessment scores can be missing; scores also encode
+   non-submission. Do not mean-impute silently; report rates and choose an explicit policy.
+7. **Harmonization:** only a reduced common feature subset can be compared across datasets.
+   Report feature coverage and harmonization rules; do not claim equivalence for partial fields.
+8. **License:** CC BY 4.0 attribution required; keep raw data out of git.
+
+**Status:** mapping draft only. Next step (future phase): download with approval, verify file
+hashes and columns, audit missingness/target counts, then implement `read_oulad_*` loaders with
+the same T-103 leakage-safety tests.

@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-12T14:17:31Z",
+  "generated_at_utc": "2026-12-12T14:22:26Z",
   "reports": [
     {
       "id": "T-101",
@@ -139,6 +139,51 @@
       ],
       "next_steps": [
         "T-104 OULAD mapping draft (cross-dataset only; no merge)."
+      ]
+    },
+    {
+      "id": "T-104",
+      "title": "OULAD secondary dataset mapping draft",
+      "date": "2026-12-12T14:22:26Z",
+      "branch": "feature/p1-oulad-draft",
+      "commit": "c94e35c",
+      "status": "PASS",
+      "summary": "Docs-only mapping draft and leakage review for OULAD; no merge, no raw-data download, no loader.",
+      "checks": [
+        {
+          "label": "required mapping sections present",
+          "command": ".venv/bin/python -c \"from pathlib import Path; text = Path('docs/DATASET_STRATEGY.md').read_text(); required = ['## 5.8 OULAD mapping draft', 'Group leakage', 'date_unregistration', 'Fail']; missing = [item for item in required if item not in text]; assert not missing, missing; print('mapping sections present')\"",
+          "result": "PASS",
+          "exit_code": 0,
+          "output": "mapping sections present"
+        },
+        {
+          "label": "docs checks",
+          "command": "make check-docs",
+          "result": "PASS",
+          "exit_code": 0,
+          "output": ".venv/bin/python scripts/check_docs.py\nDOC CHECK PASSED"
+        },
+        {
+          "label": "full verify",
+          "command": "make verify",
+          "result": "PASS",
+          "exit_code": 0,
+          "output": ".venv/bin/python -m ruff check src tests scripts\nAll checks passed!\n.venv/bin/python -m ruff format --check src tests scripts\n39 files already formatted\n.venv/bin/python -m mypy src\nSuccess: no issues found in 17 source files\n.venv/bin/python scripts/check_structure.py\nSTRUCTURE CHECK PASSED\n.venv/bin/python scripts/check_docs.py\nDOC CHECK PASSED\n.venv/bin/python scripts/check_no_secrets.py\nSECRET CHECK PASSED\n.venv/bin/python scripts/check_repro.py\nREPRO CHECK PASSED (seed=42, deterministic RNG)\n.venv/bin/python scripts/check_opencode_config.py\nOPENCODE CONFIG CHECK PASSED\n.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api\n...........................................s                             [100%]\n43 passed, 1 skipped in 1.02s\nVERIFY: all checks passed"
+        }
+      ],
+      "findings": [
+        "Primary target mapping is Withdrawn=1 vs Pass/Distinction=0, with Fail excluded; a sensitivity run treating Fail as non-dropout is required.",
+        "id_student must be the group-split key because students repeat across module presentations; date_unregistration and post-cutoff assessment/VLE data are flagged as leakage.",
+        "OULAD license CC BY 4.0 and DOI 10.1038/sdata.2017.171 were verified on 2026-12-12 via the published dataset record."
+      ],
+      "limitations": [
+        "OULAD raw files were not downloaded; target counts, missingness, and columns are not audited in this task.",
+        "No OULAD loader or harmonization code exists yet; mapping is based on the published data dictionary.",
+        "This record was regenerated after rebasing the T-104 branch; it supersedes the pre-rebase record."
+      ],
+      "next_steps": [
+        "Phase 1 gate review; future OULAD audit/loader requires approval and a defined prediction cutoff."
       ]
     }
   ]

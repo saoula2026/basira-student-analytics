@@ -31,14 +31,14 @@
 <header>
   <h1>Basira QA report</h1>
   <p>Overall: <span class="badge pass">PASS</span></p>
-  <p class="muted">Generated 2026-12-12T14:17:31Z;
+  <p class="muted">Generated 2026-12-12T14:22:26Z;
      updated after each QA run. Status is derived from captured exit codes.</p>
 </header>
 <section>
   <h2>Reports</h2>
   <table>
     <thead><tr><th>Task</th><th>Title</th><th>Status</th><th>Date</th><th>Commit</th></tr></thead>
-    <tbody><tr><td><a href="#report-1">T-101</a></td><td>Primary dataset selection and loader</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T14:00:33Z</td><td><code>789f708</code></td></tr><tr><td><a href="#report-2">T-102</a></td><td>Data audit and schema validation</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T14:00:52Z</td><td><code>789f708</code></td></tr><tr><td><a href="#report-3">T-103</a></td><td>Unified schema, mapping, and loaders</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T14:17:31Z</td><td><code>f414bda</code></td></tr></tbody>
+    <tbody><tr><td><a href="#report-1">T-101</a></td><td>Primary dataset selection and loader</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T14:00:33Z</td><td><code>789f708</code></td></tr><tr><td><a href="#report-2">T-102</a></td><td>Data audit and schema validation</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T14:00:52Z</td><td><code>789f708</code></td></tr><tr><td><a href="#report-3">T-103</a></td><td>Unified schema, mapping, and loaders</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T14:17:31Z</td><td><code>f414bda</code></td></tr><tr><td><a href="#report-4">T-104</a></td><td>OULAD secondary dataset mapping draft</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T14:22:26Z</td><td><code>c94e35c</code></td></tr></tbody>
   </table>
 </section>
 <section id="report-1">
@@ -156,6 +156,45 @@ VERIFY: all checks passed</pre></td></tr></tbody>
   <section><h3>Findings</h3><ul><li>Real-data sample hash (first 8 rows) is 40161ae440b2a648d0b3f2b095f4d92537cdce8893430c2b01176690e45fa137; binary output is 3,630 x 36 with 1,421 positives and 2,209 negatives.</li><li>Mapping excludes Enrolled before target construction, never mutates the input frame, and encodes Dropout=1 / Graduate=0 as int8.</li><li>Validation rejects missing/extra columns, dtype mismatches, and unknown labels, raising DataValidationError.</li></ul></section>
   <section><h3>Limitations</h3><ul><li>Real-data checks require the gitignored raw CSV; CI exercises synthetic fixtures only.</li><li>Schema validation checks structure, dtypes, and labels; it does not prove the absence of leakage or validate undocumented value ranges.</li></ul></section>
   <section><h3>Next steps</h3><ul><li>T-104 OULAD mapping draft (cross-dataset only; no merge).</li></ul></section>
+</section><section id="report-4">
+  <h2>T-104 — OULAD secondary dataset mapping draft
+    <span class="badge pass">PASS</span></h2>
+  <p>Docs-only mapping draft and leakage review for OULAD; no merge, no raw-data download, no loader.</p>
+  <div class="meta">
+    <strong>Date (UTC)</strong><span>2026-12-12T14:22:26Z</span>
+    <strong>Branch</strong><span><code>feature/p1-oulad-draft</code></span>
+    <strong>Commit</strong><span><code>c94e35c</code></span>
+  </div>
+  <h3>Checks</h3>
+  <table>
+    <thead><tr>
+      <th>Check</th><th>Command</th><th>Result</th><th>Exit</th><th>Captured output</th>
+    </tr></thead>
+    <tbody><tr><td>required mapping sections present</td><td><code>.venv/bin/python -c &quot;from pathlib import Path; text = Path(&#x27;docs/DATASET_STRATEGY.md&#x27;).read_text(); required = [&#x27;## 5.8 OULAD mapping draft&#x27;, &#x27;Group leakage&#x27;, &#x27;date_unregistration&#x27;, &#x27;Fail&#x27;]; missing = [item for item in required if item not in text]; assert not missing, missing; print(&#x27;mapping sections present&#x27;)&quot;</code></td><td><span class="badge pass">PASS</span></td><td>0</td><td><pre>mapping sections present</pre></td></tr><tr><td>docs checks</td><td><code>make check-docs</code></td><td><span class="badge pass">PASS</span></td><td>0</td><td><pre>.venv/bin/python scripts/check_docs.py
+DOC CHECK PASSED</pre></td></tr><tr><td>full verify</td><td><code>make verify</code></td><td><span class="badge pass">PASS</span></td><td>0</td><td><pre>.venv/bin/python -m ruff check src tests scripts
+All checks passed!
+.venv/bin/python -m ruff format --check src tests scripts
+39 files already formatted
+.venv/bin/python -m mypy src
+Success: no issues found in 17 source files
+.venv/bin/python scripts/check_structure.py
+STRUCTURE CHECK PASSED
+.venv/bin/python scripts/check_docs.py
+DOC CHECK PASSED
+.venv/bin/python scripts/check_no_secrets.py
+SECRET CHECK PASSED
+.venv/bin/python scripts/check_repro.py
+REPRO CHECK PASSED (seed=42, deterministic RNG)
+.venv/bin/python scripts/check_opencode_config.py
+OPENCODE CONFIG CHECK PASSED
+.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api
+...........................................s                             [100%]
+43 passed, 1 skipped in 1.02s
+VERIFY: all checks passed</pre></td></tr></tbody>
+  </table>
+  <section><h3>Findings</h3><ul><li>Primary target mapping is Withdrawn=1 vs Pass/Distinction=0, with Fail excluded; a sensitivity run treating Fail as non-dropout is required.</li><li>id_student must be the group-split key because students repeat across module presentations; date_unregistration and post-cutoff assessment/VLE data are flagged as leakage.</li><li>OULAD license CC BY 4.0 and DOI 10.1038/sdata.2017.171 were verified on 2026-12-12 via the published dataset record.</li></ul></section>
+  <section><h3>Limitations</h3><ul><li>OULAD raw files were not downloaded; target counts, missingness, and columns are not audited in this task.</li><li>No OULAD loader or harmonization code exists yet; mapping is based on the published data dictionary.</li><li>This record was regenerated after rebasing the T-104 branch; it supersedes the pre-rebase record.</li></ul></section>
+  <section><h3>Next steps</h3><ul><li>Phase 1 gate review; future OULAD audit/loader requires approval and a defined prediction cutoff.</li></ul></section>
 </section>
 <footer class="muted">
   Generated by basira.reporting.qa; PASS requires every captured check to pass or skip.
