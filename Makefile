@@ -1,0 +1,79 @@
+PY ?= .venv/bin/python
+UV ?= uv
+VENV ?= .venv
+OPENCODE ?= $(shell command -v opencode 2>/dev/null)
+
+.PHONY: setup test lint format format-check typecheck verify verify-fast \
+        check-structure check-docs check-secrets check-repro check-config \
+        hooks train api dashboard swap-up swap-down bench-local clean
+
+setup:
+	@command -v $(UV) >/dev/null 2>&1 || curl -LsSf https://astral.sh/uv/install.sh | sh
+	$(UV) python install 3.12
+	$(UV) venv --python 3.12 $(VENV)
+	$(UV) pip install -e ".[dev]"
+
+test:
+	$(PY) -m pytest tests/unit tests/integration tests/leakage tests/api
+
+lint:
+	$(PY) -m ruff check src tests scripts
+
+format:
+	$(PY) -m ruff format src tests scripts
+
+format-check:
+	$(PY) -m ruff format --check src tests scripts
+
+typecheck:
+	$(PY) -m mypy src
+
+check-structure:
+	$(PY) scripts/check_structure.py
+
+check-docs:
+	$(PY) scripts/check_docs.py
+
+check-secrets:
+	$(PY) scripts/check_no_secrets.py
+
+check-repro:
+	$(PY) scripts/check_repro.py
+
+check-config:
+	$(PY) scripts/check_opencode_config.py
+
+hooks:
+	$(PY) -m pre_commit install
+
+verify: lint format-check typecheck check-structure check-docs check-secrets check-repro check-config test
+	@echo "VERIFY: all checks passed"
+
+verify-fast: lint check-secrets test
+	@echo "VERIFY-FAST: all checks passed"
+
+train:
+	@echo "train pipeline lands in Phase 2"
+	@exit 0
+
+api:
+	@echo "FastAPI service lands in Phase 4"
+	@exit 0
+
+dashboard:
+	@echo "React dashboard lands in Phase 4"
+	@exit 0
+
+swap-up:
+	llama-swap --config config/llama-swap/config.yaml
+
+swap-down:
+	@pkill -f "llama-swap --config config/llama-swap/config.yaml" || true
+
+bench-local:
+	@echo "Local benchmark lands with optional llama.cpp setup (scripts/bench_local.py)"
+	@exit 0
+
+clean:
+	rm -rf .pytest_cache .ruff_cache .mypy_cache htmlcov .coverage
+	find . -type d -name __pycache__ -prune -exec rm -rf {} +
