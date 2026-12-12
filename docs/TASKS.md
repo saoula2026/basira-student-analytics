@@ -85,3 +85,26 @@ explicitly approved).
 - Phase: 1 — Status: done (approved 2026-12-12)
 - Goal: Fresh `make verify` and clean-clone evidence, limitations, and a Phase 2 proposal.
 - Acceptance: `reports/gate_phase_1.md` committed; owner approval requested before Phase 2.
+
+## Phase 2 — Methodology core (in progress)
+
+### T-201 EDA + leakage review
+- Phase: 2 — Status: todo
+- Goal: EDA notebook at the end-of-1st-semester prediction point; written leakage review.
+- Acceptance: executed `notebooks/01_eda.ipynb`; `reports/phase2_eda.md`; cutoff guard tests.
+- Spec: `docs/superpowers/specs/2026-12-12-phase2-methodology-design.md` §4.
+
+### T-202 Preprocessing pipeline + splits
+- Phase: 2 — Status: todo
+- Goal: Train-only ColumnTransformer preprocessing; stratified 80/20 split (seed 42, test locked).
+- Acceptance: leakage tests prove train-only fitting; splits deterministic.
+
+### T-203 Baselines LogReg → RF → XGBoost
+- Phase: 2 — Status: todo
+- Goal: Baseline ladder (D-002) driven by `experiments/configs/phase2_baselines.yaml`.
+- Acceptance: each model fits via shared pipeline API; no tuning on test.
+
+### T-204 Metrics + stability + cost module
+- Phase: 2 — Status: todo
+- Goal: All imbalance-aware metrics, repeated-CV stability, bootstrap CIs, FN:FP ratios 1/3/5/10.
+- Acceptance: `make phase2` regenerates summary tables + Seaborn figures in one command.

@@ -34,12 +34,15 @@ dev = [
     "jsonschema>=4.23",
     "referencing>=0.35",
     "pyyaml>=6",
+    "nbconvert>=7",
 ]
 ml = [
     "scikit-learn>=1.5",
     "xgboost>=2.1",
     "imbalanced-learn>=0.13",
     "shap>=0.46",
+    "matplotlib>=3.9",
+    "seaborn>=0.13",
 ]
 api = [
     "fastapi>=0.115",

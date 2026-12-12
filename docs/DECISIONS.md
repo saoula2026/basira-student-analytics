@@ -202,3 +202,21 @@
   reports are reproducible and auditable. Reports are committed, but not pushed without owner
   approval.
 - Revisit when: CI needs signed/provenance-attested reports.
+
+## D-013 Visualization and notebook-execution dependencies
+- Date: 2026-12-12
+- Status: accepted (Phase 2, owner requested Seaborn plotting)
+- Context: Phase 2 requires publication-style figures (EDA, ROC/PR curves, confusion
+  matrices, cost frontier) and an executed EDA notebook; `make setup` and CI install only
+  the `dev` extra, so core installs must stay light.
+- Options considered:
+  1. `matplotlib` only in `ml` (rejected: owner explicitly requested Seaborn).
+  2. `matplotlib` + `seaborn` in `ml`, `nbconvert` in `dev` (selected).
+  3. Full JupyterLab stack (rejected: heavyweight; nbconvert suffices to execute notebooks).
+- Decision: add `matplotlib>=3.9` and `seaborn>=0.13` to the `ml` extra and `nbconvert>=7`
+  to the `dev` extra. Code/tests needing sklearn/xgboost/seaborn must guard with
+  `importorskip` so `.[dev]`-only clones keep `make verify` green; metrics/costs stay
+  numpy-only.
+- Consequences: `ml` install grows; real Phase 2 runs require `uv pip install -e ".[dev,ml]"`;
+  no change to core dependencies.
+- Revisit when: plotting needs exceed seaborn/matplotlib, or CI starts running ml tests.
