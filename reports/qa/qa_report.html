@@ -31,14 +31,14 @@
 <header>
   <h1>Basira QA report</h1>
   <p>Overall: <span class="badge pass">PASS</span></p>
-  <p class="muted">Generated 2026-12-12T18:08:14Z;
+  <p class="muted">Generated 2026-12-12T18:09:33Z;
      updated after each QA run. Status is derived from captured exit codes.</p>
 </header>
 <section>
   <h2>Reports</h2>
   <table>
     <thead><tr><th>Task</th><th>Title</th><th>Status</th><th>Date</th><th>Commit</th></tr></thead>
-    <tbody><tr><td><a href="#report-1">T-101</a></td><td>Primary dataset selection and loader</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T18:04:24Z</td><td><code>38c9389</code></td></tr><tr><td><a href="#report-2">T-102</a></td><td>Data audit and schema validation</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T18:04:43Z</td><td><code>38c9389</code></td></tr><tr><td><a href="#report-3">T-103</a></td><td>Unified schema, mapping, and loaders</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T18:05:00Z</td><td><code>38c9389</code></td></tr><tr><td><a href="#report-4">T-104</a></td><td>OULAD secondary dataset mapping draft</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T18:05:13Z</td><td><code>38c9389</code></td></tr><tr><td><a href="#report-5">T-105</a></td><td>Phase 1 gate verification</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T18:08:14Z</td><td><code>e5b8633</code></td></tr></tbody>
+    <tbody><tr><td><a href="#report-1">T-101</a></td><td>Primary dataset selection and loader</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T18:04:24Z</td><td><code>38c9389</code></td></tr><tr><td><a href="#report-2">T-102</a></td><td>Data audit and schema validation</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T18:04:43Z</td><td><code>38c9389</code></td></tr><tr><td><a href="#report-3">T-103</a></td><td>Unified schema, mapping, and loaders</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T18:05:00Z</td><td><code>38c9389</code></td></tr><tr><td><a href="#report-4">T-104</a></td><td>OULAD secondary dataset mapping draft</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T18:05:13Z</td><td><code>38c9389</code></td></tr><tr><td><a href="#report-5">T-105</a></td><td>Phase 1 gate verification</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T18:09:33Z</td><td><code>0e5dba4</code></td></tr></tbody>
   </table>
 </section>
 <section id="report-1">
@@ -198,11 +198,11 @@ VERIFY: all checks passed</pre></td></tr></tbody>
 </section><section id="report-5">
   <h2>T-105 — Phase 1 gate verification
     <span class="badge pass">PASS</span></h2>
-  <p>Corrected gate evidence: full verify, independent real-data audit, prior-record integrity, and a clean clone that prints the exact verified commit.</p>
+  <p>Corrected gate evidence: full verify, independent real-data audit, prior-record integrity, and a sanitized clean-clone run that prints the exact verified commit.</p>
   <div class="meta">
-    <strong>Date (UTC)</strong><span>2026-12-12T18:08:14Z</span>
+    <strong>Date (UTC)</strong><span>2026-12-12T18:09:33Z</span>
     <strong>Branch</strong><span><code>develop</code></span>
-    <strong>Commit</strong><span><code>e5b8633</code></span>
+    <strong>Commit</strong><span><code>0e5dba4</code></span>
   </div>
   <h3>Checks</h3>
   <table>
@@ -227,9 +227,8 @@ REPRO CHECK PASSED (seed=42, deterministic RNG)
 OPENCODE CONFIG CHECK PASSED
 .venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api
 ...........................................s                             [100%]
-43 passed, 1 skipped in 0.88s
-VERIFY: all checks passed</pre></td></tr><tr><td>real-data audit reproduction</td><td><code>.venv/bin/python -c &quot;import json; from basira.data import load_uci697_dropout, read_uci697, sample_hash; a = json.load(open(&#x27;reports/data_audit_uci697.json&#x27;))[&#x27;audit&#x27;]; raw = read_uci697(&#x27;data/raw/uci_697/data.csv&#x27;); assert raw.shape == (a[&#x27;n_rows&#x27;], a[&#x27;n_columns&#x27;]); assert int(raw.isna().sum().sum()) == a[&#x27;missing_total&#x27;] == 0; assert int(raw.duplicated().sum()) == a[&#x27;duplicate_rows&#x27;] == 0; assert raw[&#x27;Target&#x27;].value_counts().to_dict() == a[&#x27;target_counts&#x27;]; X, y = load_uci697_dropout(&#x27;data/raw/uci_697/data.csv&#x27;); print(&#x27;audit reproduced&#x27;, raw.shape, &#x27;sample_hash&#x27;, sample_hash(X, y))&quot;</code></td><td><span class="badge pass">PASS</span></td><td>0</td><td><pre>audit reproduced (4424, 37) sample_hash 40161ae440b2a648d0b3f2b095f4d92537cdce8893430c2b01176690e45fa137</pre></td></tr><tr><td>prior-record integrity</td><td><code>.venv/bin/python -c &quot;import json; from basira.reporting.qa import validate_collection; c = json.loads(open(&#x27;reports/qa/qa_report.json&#x27;).read()); validate_collection(c); prior = [(r[&#x27;id&#x27;], r[&#x27;status&#x27;]) for r in c[&#x27;reports&#x27;] if r[&#x27;id&#x27;] != &#x27;T-105&#x27;]; assert prior and all(status == &#x27;PASS&#x27; for _, status in prior), prior; print(&#x27;prior records&#x27;, prior)&quot;</code></td><td><span class="badge pass">PASS</span></td><td>0</td><td><pre>prior records [(&#x27;T-101&#x27;, &#x27;PASS&#x27;), (&#x27;T-102&#x27;, &#x27;PASS&#x27;), (&#x27;T-103&#x27;, &#x27;PASS&#x27;), (&#x27;T-104&#x27;, &#x27;PASS&#x27;)]</pre></td></tr><tr><td>clean-clone setup and verify</td><td><code>bash -c &#x27;tmp=$(mktemp -d /tmp/basira-gate-XXXXXX); git clone -q --branch develop . &quot;$tmp&quot;; test -f &quot;$tmp/reports/gate_phase_1.md&quot;; test -f &quot;$tmp/reports/qa/qa_report.json&quot;; make -C &quot;$tmp&quot; setup &gt;/dev/null; make -C &quot;$tmp&quot; verify; commit=$(git -C &quot;$tmp&quot; rev-parse --short HEAD); echo &quot;clone_commit=$commit gate_report=present qa_report=present&quot;&#x27;</code></td><td><span class="badge pass">PASS</span></td><td>0</td><td><pre>make: Entering directory &#x27;/tmp/basira-gate-ihm11T&#x27;
-.venv/bin/python -m ruff check src tests scripts
+43 passed, 1 skipped in 0.79s
+VERIFY: all checks passed</pre></td></tr><tr><td>real-data audit reproduction</td><td><code>.venv/bin/python -c &quot;import json; from basira.data import load_uci697_dropout, read_uci697, sample_hash; a = json.load(open(&#x27;reports/data_audit_uci697.json&#x27;))[&#x27;audit&#x27;]; raw = read_uci697(&#x27;data/raw/uci_697/data.csv&#x27;); assert raw.shape == (a[&#x27;n_rows&#x27;], a[&#x27;n_columns&#x27;]); assert int(raw.isna().sum().sum()) == a[&#x27;missing_total&#x27;] == 0; assert int(raw.duplicated().sum()) == a[&#x27;duplicate_rows&#x27;] == 0; assert raw[&#x27;Target&#x27;].value_counts().to_dict() == a[&#x27;target_counts&#x27;]; X, y = load_uci697_dropout(&#x27;data/raw/uci_697/data.csv&#x27;); print(&#x27;audit reproduced&#x27;, raw.shape, &#x27;sample_hash&#x27;, sample_hash(X, y))&quot;</code></td><td><span class="badge pass">PASS</span></td><td>0</td><td><pre>audit reproduced (4424, 37) sample_hash 40161ae440b2a648d0b3f2b095f4d92537cdce8893430c2b01176690e45fa137</pre></td></tr><tr><td>prior-record integrity</td><td><code>.venv/bin/python -c &quot;import json; from basira.reporting.qa import validate_collection; c = json.loads(open(&#x27;reports/qa/qa_report.json&#x27;).read()); validate_collection(c); prior = [(r[&#x27;id&#x27;], r[&#x27;status&#x27;]) for r in c[&#x27;reports&#x27;] if r[&#x27;id&#x27;] != &#x27;T-105&#x27;]; assert prior and all(status == &#x27;PASS&#x27; for _, status in prior), prior; print(&#x27;prior records&#x27;, prior)&quot;</code></td><td><span class="badge pass">PASS</span></td><td>0</td><td><pre>prior records [(&#x27;T-101&#x27;, &#x27;PASS&#x27;), (&#x27;T-102&#x27;, &#x27;PASS&#x27;), (&#x27;T-103&#x27;, &#x27;PASS&#x27;), (&#x27;T-104&#x27;, &#x27;PASS&#x27;)]</pre></td></tr><tr><td>clean-clone setup and verify</td><td><code>bash -c &#x27;tmp=$(mktemp -d); git clone -q --branch develop . &quot;$tmp&quot;; test -f &quot;$tmp/reports/gate_phase_1.md&quot;; test -f &quot;$tmp/reports/qa/qa_report.json&quot;; make -C &quot;$tmp&quot; --no-print-directory setup &gt;/dev/null 2&gt;&amp;1; make -C &quot;$tmp&quot; --no-print-directory verify; commit=$(git -C &quot;$tmp&quot; rev-parse --short HEAD); echo &quot;clone_commit=$commit gate_report=present qa_report=present&quot;&#x27;</code></td><td><span class="badge pass">PASS</span></td><td>0</td><td><pre>.venv/bin/python -m ruff check src tests scripts
 All checks passed!
 .venv/bin/python -m ruff format --check src tests scripts
 39 files already formatted
@@ -247,65 +246,11 @@ REPRO CHECK PASSED (seed=42, deterministic RNG)
 OPENCODE CONFIG CHECK PASSED
 .venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api
 ...........................................s                             [100%]
-43 passed, 1 skipped in 2.76s
+43 passed, 1 skipped in 2.61s
 VERIFY: all checks passed
-make: Leaving directory &#x27;/tmp/basira-gate-ihm11T&#x27;
-clone_commit=e5b8633 gate_report=present qa_report=present
-Python 3.12 is already installed
-Using CPython 3.12.16
-Creating virtual environment at: .venv
-Activate with: source .venv/bin/activate
-Resolved 41 packages in 16ms
-   Building basira @ file:///tmp/basira-gate-ihm11T
-      Built basira @ file:///tmp/basira-gate-ihm11T
-Prepared 1 package in 466ms
-warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
-         If the cache and target directories are on different filesystems, hardlinking may not be supported.
-         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
-Installed 41 packages in 184ms
- + annotated-types==0.8.0
- + ast-serialize==0.13.1
- + attrs==26.1.0
- + basira==0.1.0.dev0 (from file:///tmp/basira-gate-ihm11T)
- + cfgv==3.5.0
- + coverage==7.18.0
- + distlib==0.4.5
- + filelock==4.5.2
- + identify==2.6.20
- + iniconfig==2.3.1
- + jsonschema==4.26.0
- + jsonschema-specifications==2025.9.1
- + librt==0.17.0
- + mypy==2.4.1
- + mypy-extensions==1.2.0
- + nodeenv==1.12.0
- + numpy==2.5.5
- + packaging==26.4
- + pandas==3.1.2
- + pandera==0.36.0
- + pathspec==1.1.1
- + platformdirs==4.14.10
- + pluggy==1.7.0
- + pre-commit==4.7.0
- + pydantic==2.14.4
- + pydantic-core==2.50.5
- + pygments==2.21.0
- + pytest==9.2.0
- + pytest-cov==7.1.0
- + python-dateutil==4.0.0
- + python-discovery==1.9.12
- + pyyaml==6.0.4
- + referencing==0.37.0
- + rpds-py==2026.9.1
- + ruff==0.17.7
- + typeguard==4.7.0
- + typing-extensions==4.16.0
- + typing-inspect==0.9.0
- + typing-inspection==0.4.5
- + tzdata==2026.6
- + virtualenv==21.17.5</pre></td></tr><tr><td>gate report limitations present</td><td><code>.venv/bin/python -c &quot;from pathlib import Path; text = Path(&#x27;reports/gate_phase_1.md&#x27;).read_text(); required = [&#x27;no automated&#x27;, &#x27;Unpublished branch&#x27;, &#x27;T-101/T-102 records were regenerated&#x27;, &#x27;first T-105 attempt&#x27;]; missing = [item for item in required if item not in text]; assert not missing, missing; print(&#x27;gate limitations present&#x27;)&quot;</code></td><td><span class="badge pass">PASS</span></td><td>0</td><td><pre>gate limitations present</pre></td></tr></tbody>
+clone_commit=0e5dba4 gate_report=present qa_report=present</pre></td></tr><tr><td>gate report limitations present</td><td><code>.venv/bin/python -c &quot;from pathlib import Path; text = Path(&#x27;reports/gate_phase_1.md&#x27;).read_text(); required = [&#x27;no automated&#x27;, &#x27;Unpublished branch&#x27;, &#x27;T-101/T-102 records were regenerated&#x27;, &#x27;first T-105 attempt&#x27;]; missing = [item for item in required if item not in text]; assert not missing, missing; print(&#x27;gate limitations present&#x27;)&quot;</code></td><td><span class="badge pass">PASS</span></td><td>0</td><td><pre>gate limitations present</pre></td></tr></tbody>
   </table>
-  <section><h3>Findings</h3><ul><li>Prior QA records T-101..T-104 are PASS; T-105 checks them explicitly and is written only after this check finishes.</li><li>The clean-clone check prints its exact commit after verification and confirms the gate report and consolidated QA JSON exist in the clone; the clone contains the regenerated prior records.</li><li>Real-data audit figures are recomputed from the raw CSV and compared with reports/data_audit_uci697.json, not merely copied.</li><li>The prior T-105 record was invalid: its integrity check listed T-105 as FAIL while still passing. This record replaces it and the check now asserts all prior records are PASS.</li></ul></section>
+  <section><h3>Findings</h3><ul><li>Prior QA records T-101..T-104 are PASS; T-105 checks them explicitly and is written only after this check finishes.</li><li>The clean-clone check prints its exact commit after verification and confirms the gate report and consolidated QA JSON exist in the clone; the clone contains the regenerated prior records.</li><li>Real-data audit figures are recomputed from the raw CSV and compared with reports/data_audit_uci697.json, not merely copied.</li><li>The prior T-105 record was invalid: its integrity check listed T-105 as FAIL while still passing. This record replaces it and the check now asserts all prior records are PASS.</li><li>Clean-clone output is sanitized: temporary paths and installation logs are suppressed, so the report contains no machine-specific paths.</li></ul></section>
   <section><h3>Limitations</h3><ul><li>Local develop is unpushed; the gate applies to this local branch only.</li><li>The clean clone excludes the gitignored raw CSV, so real-data audit reproduction runs only in the working repository.</li><li>T-105 cannot include itself in the clean clone; its evidence is generated immediately after the clone verified prior records.</li><li>The loader still exposes 12 timing-sensitive semester features without an automated cutoff; Phase 2 must enforce the prediction point.</li></ul></section>
   <section><h3>Next steps</h3><ul><li>Owner decision on reports/gate_phase_1.md before Phase 2.</li></ul></section>
 </section>
