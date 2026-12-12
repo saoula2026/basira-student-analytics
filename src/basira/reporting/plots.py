@@ -168,3 +168,41 @@ def plot_cost_frontier(costs: pd.DataFrame, path: str | Path) -> Path:
     axis.set_title(f"Cost frontier — prediction point: {PREDICTION_POINT_LABEL}")
     axis.legend(title="Model", fontsize=8)
     return _save(fig, path)
+
+
+DETECTOR_LABELS = {
+    "none": "No removal",
+    "isolation_forest": "Isolation Forest",
+    "pca_dbscan": "PCA + DBSCAN",
+}
+
+
+def plot_outlier_effect(table: pd.DataFrame, path: str | Path) -> Path:
+    """CV macro-F1 and PR-AUC by outlier policy, one point per model."""
+    models = list(table["model"].drop_duplicates())
+    detectors = [name for name in DETECTOR_LABELS if name in set(table["detector"])]
+    offsets = np.linspace(-0.18, 0.18, len(detectors)) if len(detectors) > 1 else np.zeros(1)
+
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.5), sharey=True)
+    for axis, metric, label in (
+        (axes[0], "macro_f1", "Macro-F1"),
+        (axes[1], "pr_auc", "PR-AUC"),
+    ):
+        for offset, detector in zip(offsets, detectors, strict=True):
+            subset = table[table["detector"] == detector].set_index("model").reindex(models)
+            axis.errorbar(
+                np.arange(len(models)) + offset,
+                subset[f"{metric}_mean"],
+                yerr=subset[f"{metric}_std"],
+                fmt="o",
+                capsize=4,
+                label=DETECTOR_LABELS[detector],
+            )
+        axis.set_xticks(np.arange(len(models)), [_clean_label(name) for name in models])
+        axis.set_ylim(0.0, 1.05)
+        axis.set_ylabel(f"{label} (CV mean ± std)")
+        axis.set_title(label)
+        axis.legend(title="Outlier policy", fontsize=8)
+    fig.suptitle(f"Outlier removal experiment — prediction point: {PREDICTION_POINT_LABEL}")
+    fig.tight_layout()
+    return _save(fig, path)
