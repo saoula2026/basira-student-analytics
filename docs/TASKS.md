@@ -161,4 +161,6 @@ explicitly approved).
 - Phase: 3 — Status: done (awaiting owner approval)
 - Goal: Gate evidence, honest limitations, Phase 4 proposal.
 - Acceptance: `reports/gate_phase_3.md` committed; owner approval requested before Phase 4.
-- Evidence: `make phase3` end-to-end rerun; `make verify` green; fresh-clone check recorded in the gate report.
+- Evidence: `make phase3` end-to-end rerun (resumed after a server restart; tables identical);
+  `make verify` 111 passed / 1 skipped at `92860e1`; fresh clone at `e3953e4` exit 0
+  (59 passed / 13 skipped on `.[dev]`).

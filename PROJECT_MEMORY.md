@@ -95,6 +95,8 @@ _Last updated: 2026-12-13 by agent (Phase 3 RQ1–RQ5 complete; gate report writ
   modest drop, no merge; RQ3 Logistic Regression selected by cheapest-within-1-std rule; RQ4/RQ5
   SHAP stable (approved units dominant) with non-causal caveats. `make phase3` + gate report
   `reports/gate_phase_3.md` written; **awaiting owner APPROVED / CHANGES REQUESTED — no Phase 4 started**.
+  Fresh clone at HEAD e3953e4: `make setup` + `make verify` exit 0, 59 passed / 13 skipped
+  (ml/SHAP modules skip cleanly on `.[dev]`).
 - 2026-12-12 — T-205 Phase 2 gate report written (`reports/gate_phase_2.md`): verify 76/1 at
   36b4627, fresh clone e16cd38 exit 0 (59/6 skipped), real run evidence and honest limitations;
   **awaiting owner APPROVED / CHANGES REQUESTED — no Phase 3 work started**.

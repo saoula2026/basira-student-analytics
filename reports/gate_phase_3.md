@@ -28,7 +28,7 @@ clickstream features (absent from the Zenodo mirror); subgroup fairness audit; A
 | `make phase3` (RQ1→RQ4) | RQ1/RQ2 completed, then a server restart interrupted RQ3; resumed with `make rq3 && make rq4`, both exit 0. Tables identical on rerun (only report dates and balanced-variant wall-clock fit seconds changed). |
 | `make verify` at `92860e1` | **111 passed, 1 skipped** (FastAPI placeholder); lint, format, mypy, structure, docs, secrets, repro, OpenCode config all pass |
 | Leakage guards | OULAD cutoff/group-split tests, train-only preprocessing tests, prediction-point cutoff tests all pass within the 111 |
-| Fresh clone | `make setup && make verify` at the closeout commit — exact hash/counts recorded in `PROJECT_MEMORY.md` §8 (dev-only install; ml modules skip cleanly) |
+| Fresh clone at `e3953e4` | `make setup && make verify` exit 0; **59 passed, 13 skipped** (dev-only install; ml/SHAP modules skip cleanly) |
 | Raw data | UCI #697 and OULAD CSVs are gitignored local inputs (checksums in D-009/D-016); not needed by `make verify`, required by `make phase3` |
 
 Environment: Python 3.12, scikit-learn 1.10.0, XGBoost 3.4.1, SHAP 0.54.1, pandas 3.1.2,
