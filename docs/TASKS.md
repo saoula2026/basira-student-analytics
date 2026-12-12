@@ -1,0 +1,82 @@
+# Tasks
+
+Tasks are the backlog the agent works from. Status values: `todo | doing | blocked | done | proposed`.
+A task may be started only if its dependencies are done and it belongs to the current phase (or is
+explicitly approved).
+
+## Phase 0 — Bootstrap (done)
+
+### T-001 Repository + Git Flow
+- Phase: 0 — Branch: main/develop — Status: done
+- Goal: Initialize git, housekeeping files, `main`/`develop`, remote.
+- Acceptance: branches exist; brief committed; `.gitignore` covers data/secrets/models.
+
+### T-002 Phase 0 implementation plan
+- Phase: 0 — Branch: feature/p0-plan — Status: done
+- Goal: Document the branch graph, tasks, acceptance criteria, and risks.
+- Acceptance: `docs/superpowers/plans/2026-12-12-basira-phase0-bootstrap.md` exists.
+
+### T-003 Scaffold + verification tooling
+- Phase: 0 — Branch: feature/p0-scaffold — Status: done
+- Goal: Structure, pyproject, Makefile, tests, CI, pre-commit, check scripts.
+- Acceptance: `make setup && make verify` exits 0 (placeholder tests allowed).
+
+### T-004 Documentation split + governance
+- Phase: 0 — Branch: feature/p0-docs — Status: done
+- Goal: Split the brief into `docs/`, write `AGENTS.md`, `PROJECT_MEMORY.md`, provider and
+  credentials docs, D-006..D-008.
+- Acceptance: `make check-docs` passes; required docs present.
+
+### T-005 OpenCode configuration
+- Phase: 0 — Branch: feature/p0-opencode — Status: done
+- Goal: Project `opencode.json` (agents/permissions/instructions), machine-level provider
+  template, llama-swap provider entry; validate against the official schema.
+- Acceptance: `make check-config` passes; `opencode debug config` resolves; no secrets.
+- Dependencies: T-003.
+
+### T-006 Optional local inference (llama-swap)
+- Phase: 0 — Branch: feature/p0-opencode — Status: done (model deferred)
+- Goal: `config/llama-swap/config.yaml`, systemd user unit, `swap-up/swap-down`; optional model
+  download requires explicit approval.
+- Acceptance: llama-swap starts and lists models; if a local model is installed, auto-swap and
+  tokens/s + peak RSS are measured. Otherwise the gate records "deferred".
+- Dependencies: T-005.
+
+### T-007 Memory seeding
+- Phase: 0 — Branch: feature/p0-gate — Status: done
+- Goal: Seed the memory MCP graph and finalize `PROJECT_MEMORY.md`.
+- Acceptance: entities `Basira`, `llama-swap (lab-ays)`, `opencode-setup` with relations.
+
+### T-008 Phase 0 gate report
+- Phase: 0 — Branch: feature/p0-gate — Status: done (awaiting human approval)
+- Goal: Fresh `make verify` evidence, schema validation evidence, risks, Phase 1 proposal.
+- Acceptance: `reports/gate_phase_0.md` committed; human approval requested; no phase transition
+  before approval.
+
+### T-009 Release v0.1.0 and push
+- Phase: 0 — Branch: release/0.1.0 — Status: doing
+- Goal: Merge to `main`, tag `v0.1.0`, back-merge `develop`, push to GitHub.
+- Acceptance: `git ls-remote origin` shows `main`, `develop`, tag; CI workflow present.
+
+## Phase 1 — Dataset strategy (proposed)
+
+### T-101 Select primary dataset
+- Phase: 1 — Status: proposed
+- Goal: Choose UCI Dropout & Academic Success (or justified alternative); record license,
+  provenance, and target definition in `DATASET_STRATEGY.md`.
+- Acceptance: decision entry + loader smoke test.
+
+### T-102 Data audit + schema validation
+- Phase: 1 — Status: proposed
+- Goal: Types, missingness, duplicates, class balance, leakage candidates; pandera schema.
+- Acceptance: audit report + tests.
+
+### T-103 Unified schema and loaders
+- Phase: 1 — Status: proposed
+- Goal: `src/basira/data/loaders.py`, `mapping.py`, `validation.py` with typed APIs and tests.
+- Acceptance: leakage-safety tests pass; loaders reproduce a fixed sample hash.
+
+### T-104 Secondary dataset shortlist + mapping draft
+- Phase: 1 — Status: proposed
+- Goal: Shortlist OULAD or compatible dataset; draft mapping (no merge yet).
+- Acceptance: mapping table + red-flag review in `DATASET_STRATEGY.md`.
