@@ -1,6 +1,6 @@
 # RQ3 — Simple vs complex models: cost frontier and selection rule
 
-- Date: 2026-12-12
+- Date: 2026-12-13
 - Prediction point: end of 1st semester
 - Data: UCI #697, 3,630 rows, 30 features, seed 42
 - Phase 2 run: phase2_baselines_v1 (config hash `875927526b60`)
@@ -21,8 +21,8 @@
 
 | Model | CV macro-F1 | Δ vs baseline | CV PR-AUC | Δ vs baseline | Fit (s) | Size | Folds |
 |---|---|---|---|---|---|---|---|
-| Logistic Regression (balanced) | 0.877 | -0.002 | 0.929 | -0.001 | 0.100 | 235 | 15 |
-| Random Forest (balanced) | 0.870 | -0.001 | 0.922 | -0.001 | 1.047 | 321,546 | 15 |
+| Logistic Regression (balanced) | 0.877 | -0.002 | 0.929 | -0.001 | 0.094 | 235 | 15 |
+| Random Forest (balanced) | 0.870 | -0.001 | 0.922 | -0.001 | 0.941 | 321,546 | 15 |
 
 ## Reading
 

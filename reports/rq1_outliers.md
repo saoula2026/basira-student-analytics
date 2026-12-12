@@ -1,6 +1,6 @@
 # RQ1 — Outlier removal experiment
 
-- Date: 2026-12-12
+- Date: 2026-12-13
 - Prediction point: end of 1st semester
 - Data: UCI #697, 3,630 rows, 30 features, seed 42
 - Protocol: 5-fold stratified CV repeated with seeds [42, 43, 44]; detectors fitted inside each training fold; validation folds unfiltered.

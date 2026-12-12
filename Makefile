@@ -11,7 +11,7 @@ RQ4_RUN ?= experiments/runs/rq4_shap_v1-seed42
 .PHONY: setup test lint format format-check typecheck verify verify-fast \
         check-structure check-docs check-secrets check-repro check-config \
         hooks train api dashboard swap-up swap-down bench-local clean \
-        audit-data qa-render phase2 rq1 rq2 rq3 rq4
+        audit-data qa-render phase2 rq1 rq2 rq3 rq4 phase3
 
 setup:
 	@command -v $(UV) >/dev/null 2>&1 || curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -93,6 +93,9 @@ rq4:
 	cp $(RQ4_RUN)/stability.csv reports/tables/rq4_shap_stability.csv
 	cp $(RQ4_RUN)/figures/rq4_shap_global.png reports/figures/
 	cp $(RQ4_RUN)/figures/rq4_shap_local.png reports/figures/
+
+phase3: rq1 rq2 rq3 rq4
+	@echo "PHASE3: RQ1-RQ4 experiments complete"
 
 train:
 	@echo "train pipeline lands in Phase 2"

@@ -86,7 +86,7 @@ explicitly approved).
 - Goal: Fresh `make verify` and clean-clone evidence, limitations, and a Phase 2 proposal.
 - Acceptance: `reports/gate_phase_1.md` committed; owner approval requested before Phase 2.
 
-## Phase 2 — Methodology core (in progress)
+## Phase 2 — Methodology core (done)
 
 ### T-201 EDA + leakage review
 - Phase: 2 — Status: done
@@ -121,8 +121,44 @@ explicitly approved).
   `reports/phase2_eda.md` §6.
 
 ### T-205 Phase 2 gate report
-- Phase: 2 — Status: done (awaiting owner approval)
+- Phase: 2 — Status: done (approved by owner end-to-end continuation 2026-12-12)
 - Goal: Gate evidence, honest limitations, Phase 3 proposal.
 - Acceptance: `reports/gate_phase_2.md` committed; owner approval requested before Phase 3.
 - Evidence: `make verify` 76 passed / 1 skipped at `36b4627`; fresh clone at `e16cd38` exit 0
   (59 passed / 6 skipped, ml modules skip on `.[dev]`); real run `phase2_baselines_v1-seed42`.
+
+## Phase 3 — Research value (done, gate pending)
+
+### T-301 RQ1 outlier experiments
+- Phase: 3 — Status: done
+- Goal: Isolation Forest vs PCA+DBSCAN vs no removal, train-fold-only detectors.
+- Acceptance: repeated-CV table/figure/report with honest conclusion.
+- Implemented: `src/basira/anomaly/outliers.py`, `scripts/run_rq1_outliers.py`, `make rq1`;
+  conclusion: all policies within fold noise (Δ macro-F1 ≤ 0.001) — no removal improvement.
+
+### T-302 RQ2 cross-dataset evaluation + shift report
+- Phase: 3 — Status: done
+- Goal: OULAD audit/cutoff loader, 5-feature harmonized transfer, distribution shift (no merge, D-004/D-016).
+- Acceptance: 2×2 transfer table/figures/report with sensitivity for OULAD `Fail`.
+- Implemented: `src/basira/data/{oulad,cross_dataset}.py`, `scripts/run_rq2_cross_dataset.py`, `make rq2`;
+  transfer macro-F1 0.802 (UCI→OULAD) / 0.770 (OULAD→UCI) vs within 0.824 / 0.815.
+
+### T-303 RQ3 cost frontier + selection rule
+- Phase: 3 — Status: done
+- Goal: Model-size/fit-time frontier and a documented selection rule; balanced-variant check on train CV.
+- Acceptance: frontier table/figure/report; selection rule unit-tested.
+- Implemented: `src/basira/evaluation/selection.py`, `scripts/run_rq3_cost.py`, `make rq3`;
+  rule selects Logistic Regression (cheapest within 1 std of best CV macro-F1).
+
+### T-304 RQ4–RQ5 SHAP analysis
+- Phase: 3 — Status: done
+- Goal: Global/local SHAP importance with refit-seed stability and non-causal actionability reading.
+- Acceptance: importance/stability tables, global/local figures, combined report.
+- Implemented: `src/basira/explain/shap_analysis.py`, `scripts/run_rq4_shap.py`, `make rq4`;
+  approved-units dominates; refit rankings stable (Spearman ≥ 0.991).
+
+### T-305 Phase 3 gate report
+- Phase: 3 — Status: done (awaiting owner approval)
+- Goal: Gate evidence, honest limitations, Phase 4 proposal.
+- Acceptance: `reports/gate_phase_3.md` committed; owner approval requested before Phase 4.
+- Evidence: `make phase3` end-to-end rerun; `make verify` green; fresh-clone check recorded in the gate report.

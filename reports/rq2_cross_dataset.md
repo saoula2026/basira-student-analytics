@@ -1,6 +1,6 @@
 # RQ2 — Cross-dataset evaluation (UCI #697 ↔ OULAD)
 
-- Date: 2026-12-12
+- Date: 2026-12-13
 - Prediction point: end of the first semester (OULAD cutoff = 50% of module length)
 - OULAD audit: 32,593 rows, 28,785 students, 22 presentations; target counts {'Pass': 12361, 'Withdrawn': 10156, 'Fail': 7052, 'Distinction': 3024}.
 - Protocol: five harmonized features; LogReg with median imputation + scaling fitted on

@@ -29,14 +29,16 @@
 - **Done when:** model comparison table reproducible with one command. — Met: `make phase2`
   regenerates `reports/tables/phase2_*.csv` + `reports/figures/phase2_*.png` from
   `experiments/configs/phase2_baselines.yaml`; gate report `reports/gate_phase_2.md` written and
-  **awaiting owner approval**.
+  approved by the owner's end-to-end continuation instruction (2026-12-12).
 
 ## Phase 3 — Research value (weeks 3–4)
-- [ ] RQ1 outlier experiments.
-- [ ] RQ2 merge / cross-dataset experiment + shift report.
-- [ ] RQ3 simple vs complex + cost frontier.
-- [ ] RQ4–RQ5 SHAP analysis.
-- **Done when:** each RQ has a result, a figure, a table, and an honest conclusion (including "no significant effect" when that's the truth).
+- [x] RQ1 outlier experiments.
+- [x] RQ2 merge / cross-dataset experiment + shift report.
+- [x] RQ3 simple vs complex + cost frontier.
+- [x] RQ4–RQ5 SHAP analysis.
+- **Done when:** each RQ has a result, a figure, a table, and an honest conclusion (including "no significant effect" when that's the truth). — Met for RQ1–RQ5:
+  `make phase3` regenerates the RQ1–RQ4 tables/figures/reports; gate report
+  `reports/gate_phase_3.md` written and **awaiting owner approval**.
 
 ## Phase 4 — Product (weeks 4–6)
 - [ ] FastAPI endpoints + tests.
