@@ -43,18 +43,18 @@ explicitly approved).
 - Dependencies: T-005.
 
 ### T-007 Memory seeding
-- Phase: 0 — Branch: feature/p0-gate — Status: todo
+- Phase: 0 — Branch: feature/p0-gate — Status: done
 - Goal: Seed the memory MCP graph and finalize `PROJECT_MEMORY.md`.
 - Acceptance: entities `Basira`, `llama-swap (lab-ays)`, `opencode-setup` with relations.
 
 ### T-008 Phase 0 gate report
-- Phase: 0 — Branch: feature/p0-gate — Status: todo
+- Phase: 0 — Branch: feature/p0-gate — Status: done (awaiting human approval)
 - Goal: Fresh `make verify` evidence, schema validation evidence, risks, Phase 1 proposal.
 - Acceptance: `reports/gate_phase_0.md` committed; human approval requested; no phase transition
   before approval.
 
 ### T-009 Release v0.1.0 and push
-- Phase: 0 — Branch: release/0.1.0 — Status: todo
+- Phase: 0 — Branch: release/0.1.0 — Status: doing
 - Goal: Merge to `main`, tag `v0.1.0`, back-merge `develop`, push to GitHub.
 - Acceptance: `git ls-remote origin` shows `main`, `develop`, tag; CI workflow present.
 
