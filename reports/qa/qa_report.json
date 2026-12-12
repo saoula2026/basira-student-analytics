@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-12T14:19:40Z",
+  "generated_at_utc": "2026-12-12T14:22:26Z",
   "reports": [
     {
       "id": "T-101",
@@ -144,9 +144,9 @@
     {
       "id": "T-104",
       "title": "OULAD secondary dataset mapping draft",
-      "date": "2026-12-12T14:19:40Z",
-      "branch": "feature/p1-loaders",
-      "commit": "ed212ba",
+      "date": "2026-12-12T14:22:26Z",
+      "branch": "feature/p1-oulad-draft",
+      "commit": "c94e35c",
       "status": "PASS",
       "summary": "Docs-only mapping draft and leakage review for OULAD; no merge, no raw-data download, no loader.",
       "checks": [
@@ -169,7 +169,7 @@
           "command": "make verify",
           "result": "PASS",
           "exit_code": 0,
-          "output": ".venv/bin/python -m ruff check src tests scripts\nAll checks passed!\n.venv/bin/python -m ruff format --check src tests scripts\n39 files already formatted\n.venv/bin/python -m mypy src\nSuccess: no issues found in 17 source files\n.venv/bin/python scripts/check_structure.py\nSTRUCTURE CHECK PASSED\n.venv/bin/python scripts/check_docs.py\nDOC CHECK PASSED\n.venv/bin/python scripts/check_no_secrets.py\nSECRET CHECK PASSED\n.venv/bin/python scripts/check_repro.py\nREPRO CHECK PASSED (seed=42, deterministic RNG)\n.venv/bin/python scripts/check_opencode_config.py\nOPENCODE CONFIG CHECK PASSED\n.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api\n...........................................s                             [100%]\n43 passed, 1 skipped in 1.41s\nVERIFY: all checks passed"
+          "output": ".venv/bin/python -m ruff check src tests scripts\nAll checks passed!\n.venv/bin/python -m ruff format --check src tests scripts\n39 files already formatted\n.venv/bin/python -m mypy src\nSuccess: no issues found in 17 source files\n.venv/bin/python scripts/check_structure.py\nSTRUCTURE CHECK PASSED\n.venv/bin/python scripts/check_docs.py\nDOC CHECK PASSED\n.venv/bin/python scripts/check_no_secrets.py\nSECRET CHECK PASSED\n.venv/bin/python scripts/check_repro.py\nREPRO CHECK PASSED (seed=42, deterministic RNG)\n.venv/bin/python scripts/check_opencode_config.py\nOPENCODE CONFIG CHECK PASSED\n.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api\n...........................................s                             [100%]\n43 passed, 1 skipped in 1.02s\nVERIFY: all checks passed"
         }
       ],
       "findings": [
@@ -179,7 +179,8 @@
       ],
       "limitations": [
         "OULAD raw files were not downloaded; target counts, missingness, and columns are not audited in this task.",
-        "No OULAD loader or harmonization code exists yet; mapping is based on the published data dictionary."
+        "No OULAD loader or harmonization code exists yet; mapping is based on the published data dictionary.",
+        "This record was regenerated after rebasing the T-104 branch; it supersedes the pre-rebase record."
       ],
       "next_steps": [
         "Phase 1 gate review; future OULAD audit/loader requires approval and a defined prediction cutoff."
