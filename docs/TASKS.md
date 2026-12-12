@@ -77,6 +77,6 @@ explicitly approved).
 - Acceptance: leakage-safety tests pass; loaders reproduce a fixed sample hash.
 
 ### T-104 Secondary dataset shortlist + mapping draft
-- Phase: 1 — Status: proposed
+- Phase: 1 — Status: done
 - Goal: Shortlist OULAD or compatible dataset; draft mapping (no merge yet).
 - Acceptance: mapping table + red-flag review in `DATASET_STRATEGY.md`.
