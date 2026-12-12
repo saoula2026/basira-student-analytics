@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-12T14:10:57Z",
+  "generated_at_utc": "2026-12-12T14:17:31Z",
   "reports": [
     {
       "id": "T-101",
@@ -95,6 +95,50 @@
       ],
       "next_steps": [
         "T-103 unified schema/loaders; T-104 OULAD mapping draft (cross-dataset only)."
+      ]
+    },
+    {
+      "id": "T-103",
+      "title": "Unified schema, mapping, and loaders",
+      "date": "2026-12-12T14:17:31Z",
+      "branch": "feature/p1-loaders",
+      "commit": "f414bda",
+      "status": "PASS",
+      "summary": "Leakage-safe label mapping, strict schema validation, and reproducible loader hashes.",
+      "checks": [
+        {
+          "label": "unified data tests",
+          "command": ".venv/bin/python -m pytest tests/unit/test_dataset_mapping.py tests/unit/test_dataset_validation.py tests/unit/test_loaders_uci697.py -q",
+          "result": "PASS",
+          "exit_code": 0,
+          "output": "....................                                                     [100%]"
+        },
+        {
+          "label": "real-data validation and sample hash",
+          "command": ".venv/bin/python -c \"from basira.data import load_uci697_dropout, read_uci697, sample_hash, validate_uci697; raw = read_uci697('data/raw/uci_697/data.csv'); validate_uci697(raw); X, y = load_uci697_dropout('data/raw/uci_697/data.csv'); print('validated', raw.shape, 'binary', X.shape, 'sample_hash', sample_hash(X, y))\"",
+          "result": "PASS",
+          "exit_code": 0,
+          "output": "validated (4424, 37) binary (3630, 36) sample_hash 40161ae440b2a648d0b3f2b095f4d92537cdce8893430c2b01176690e45fa137"
+        },
+        {
+          "label": "full verify",
+          "command": "make verify",
+          "result": "PASS",
+          "exit_code": 0,
+          "output": ".venv/bin/python -m ruff check src tests scripts\nAll checks passed!\n.venv/bin/python -m ruff format --check src tests scripts\n39 files already formatted\n.venv/bin/python -m mypy src\nSuccess: no issues found in 17 source files\n.venv/bin/python scripts/check_structure.py\nSTRUCTURE CHECK PASSED\n.venv/bin/python scripts/check_docs.py\nDOC CHECK PASSED\n.venv/bin/python scripts/check_no_secrets.py\nSECRET CHECK PASSED\n.venv/bin/python scripts/check_repro.py\nREPRO CHECK PASSED (seed=42, deterministic RNG)\n.venv/bin/python scripts/check_opencode_config.py\nOPENCODE CONFIG CHECK PASSED\n.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api\n...........................................s                             [100%]\n43 passed, 1 skipped in 1.38s\nVERIFY: all checks passed"
+        }
+      ],
+      "findings": [
+        "Real-data sample hash (first 8 rows) is 40161ae440b2a648d0b3f2b095f4d92537cdce8893430c2b01176690e45fa137; binary output is 3,630 x 36 with 1,421 positives and 2,209 negatives.",
+        "Mapping excludes Enrolled before target construction, never mutates the input frame, and encodes Dropout=1 / Graduate=0 as int8.",
+        "Validation rejects missing/extra columns, dtype mismatches, and unknown labels, raising DataValidationError."
+      ],
+      "limitations": [
+        "Real-data checks require the gitignored raw CSV; CI exercises synthetic fixtures only.",
+        "Schema validation checks structure, dtypes, and labels; it does not prove the absence of leakage or validate undocumented value ranges."
+      ],
+      "next_steps": [
+        "T-104 OULAD mapping draft (cross-dataset only; no merge)."
       ]
     }
   ]

@@ -93,3 +93,17 @@ enrollment. Any model using them must state the prediction point (end of 1st/2nd
 must not be described as enrollment-time early warning.
 
 Schema: `src/basira/data/schema.py` (pandera, strict); validates the full raw frame.
+
+## 5.7 Loader, mapping, and validation API (T-103)
+
+- `read_uci697(path)` normalizes `;`, BOM, and header whitespace; rejects unknown labels.
+- `load_uci697_dropout(path)` delegates label mapping, drops `Enrolled`, and returns
+  `(features, target)` with `dropout` as `int8`; no scaling or feature engineering.
+- `validate_uci697(frame)` applies the strict pandera schema and raises
+  `DataValidationError` with the failure cases.
+- `sample_hash(features, target)` hashes the first 8 aligned rows for reproducibility.
+  Real-data value (2026-12-12):
+  `40161ae440b2a648d0b3f2b095f4d92537cdce8893430c2b01176690e45fa137`.
+
+Leakage-safety tests assert that the target column is absent from features, `Enrolled` rows are
+removed from both outputs, values are not transformed, and repeated loads are deterministic.

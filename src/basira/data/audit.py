@@ -11,7 +11,7 @@ from typing import Any
 
 import pandas as pd
 
-from basira.data.loaders import EXCLUDED_LABEL, NEGATIVE_LABEL, POSITIVE_LABEL
+from basira.data.mapping import EXCLUDED_LABELS, NEGATIVE_LABEL, POSITIVE_LABEL
 
 
 def audit_frame(frame: pd.DataFrame, target: str = "Target") -> dict[str, Any]:
@@ -49,7 +49,7 @@ def audit_frame(frame: pd.DataFrame, target: str = "Target") -> dict[str, Any]:
         "binary_target": {
             "positive_label": POSITIVE_LABEL,
             "negative_label": NEGATIVE_LABEL,
-            "excluded_label": EXCLUDED_LABEL,
+            "excluded_label": ", ".join(sorted(EXCLUDED_LABELS)),
             "excluded_rows": int(len(frame) - len(binary)),
             "n": int(len(binary)),
             "positive": int((binary[target] == POSITIVE_LABEL).sum()),

@@ -72,7 +72,7 @@ explicitly approved).
 - Acceptance: audit report + tests.
 
 ### T-103 Unified schema and loaders
-- Phase: 1 — Status: proposed
+- Phase: 1 — Status: done
 - Goal: `src/basira/data/loaders.py`, `mapping.py`, `validation.py` with typed APIs and tests.
 - Acceptance: leakage-safety tests pass; loaders reproduce a fixed sample hash.
 
