@@ -155,9 +155,7 @@ def test_make_report_derives_fail_status_from_checks() -> None:
         summary="one check failed",
         branch="b",
         commit="c",
-        checks=[
-            {"label": "x", "command": "false", "result": "FAIL", "exit_code": 1, "output": ""}
-        ],
+        checks=[{"label": "x", "command": "false", "result": "FAIL", "exit_code": 1, "output": ""}],
     )
 
     assert report["status"] == "FAIL"
