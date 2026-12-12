@@ -31,14 +31,14 @@
 <header>
   <h1>Basira QA report</h1>
   <p>Overall: <span class="badge pass">PASS</span></p>
-  <p class="muted">Generated 2026-12-12T14:10:57Z;
+  <p class="muted">Generated 2026-12-12T14:17:31Z;
      updated after each QA run. Status is derived from captured exit codes.</p>
 </header>
 <section>
   <h2>Reports</h2>
   <table>
     <thead><tr><th>Task</th><th>Title</th><th>Status</th><th>Date</th><th>Commit</th></tr></thead>
-    <tbody><tr><td><a href="#report-1">T-101</a></td><td>Primary dataset selection and loader</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T14:00:33Z</td><td><code>789f708</code></td></tr><tr><td><a href="#report-2">T-102</a></td><td>Data audit and schema validation</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T14:00:52Z</td><td><code>789f708</code></td></tr></tbody>
+    <tbody><tr><td><a href="#report-1">T-101</a></td><td>Primary dataset selection and loader</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T14:00:33Z</td><td><code>789f708</code></td></tr><tr><td><a href="#report-2">T-102</a></td><td>Data audit and schema validation</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T14:00:52Z</td><td><code>789f708</code></td></tr><tr><td><a href="#report-3">T-103</a></td><td>Unified schema, mapping, and loaders</td><td><span class="badge pass">PASS</span></td><td>2026-12-12T14:17:31Z</td><td><code>f414bda</code></td></tr></tbody>
   </table>
 </section>
 <section id="report-1">
@@ -118,6 +118,44 @@ VERIFY: all checks passed</pre></td></tr></tbody>
   <section><h3>Findings</h3><ul><li>Audit: 4,424 rows x 37 columns (36 features + Target), 0 missing values, 0 duplicate rows, no constant columns.</li><li>Target counts: Graduate 2,209; Dropout 1,421; Enrolled 794. Binary target n=3,630 (1,421 positive / 2,209 negative).</li><li>12 curricular-unit columns are timing-sensitive (1st/2nd semester), not enrollment-time features; reported in reports/data_audit_uci697.json.</li><li>PASS status policy is enforced in code: a report cannot claim PASS when any captured check fails; verified by unit tests.</li></ul></section>
   <section><h3>Limitations</h3><ul><li>Real-data checks need data/raw/uci_697/data.csv, which is gitignored; CI exercises synthetic fixtures only.</li><li>No clean-clone re-run on this branch; the previous clean clone covered the pre-audit tree.</li><li>The audit is descriptive; it does not establish causality or prove the absence of leakage.</li></ul></section>
   <section><h3>Next steps</h3><ul><li>T-103 unified schema/loaders; T-104 OULAD mapping draft (cross-dataset only).</li></ul></section>
+</section><section id="report-3">
+  <h2>T-103 — Unified schema, mapping, and loaders
+    <span class="badge pass">PASS</span></h2>
+  <p>Leakage-safe label mapping, strict schema validation, and reproducible loader hashes.</p>
+  <div class="meta">
+    <strong>Date (UTC)</strong><span>2026-12-12T14:17:31Z</span>
+    <strong>Branch</strong><span><code>feature/p1-loaders</code></span>
+    <strong>Commit</strong><span><code>f414bda</code></span>
+  </div>
+  <h3>Checks</h3>
+  <table>
+    <thead><tr>
+      <th>Check</th><th>Command</th><th>Result</th><th>Exit</th><th>Captured output</th>
+    </tr></thead>
+    <tbody><tr><td>unified data tests</td><td><code>.venv/bin/python -m pytest tests/unit/test_dataset_mapping.py tests/unit/test_dataset_validation.py tests/unit/test_loaders_uci697.py -q</code></td><td><span class="badge pass">PASS</span></td><td>0</td><td><pre>....................                                                     [100%]</pre></td></tr><tr><td>real-data validation and sample hash</td><td><code>.venv/bin/python -c &quot;from basira.data import load_uci697_dropout, read_uci697, sample_hash, validate_uci697; raw = read_uci697(&#x27;data/raw/uci_697/data.csv&#x27;); validate_uci697(raw); X, y = load_uci697_dropout(&#x27;data/raw/uci_697/data.csv&#x27;); print(&#x27;validated&#x27;, raw.shape, &#x27;binary&#x27;, X.shape, &#x27;sample_hash&#x27;, sample_hash(X, y))&quot;</code></td><td><span class="badge pass">PASS</span></td><td>0</td><td><pre>validated (4424, 37) binary (3630, 36) sample_hash 40161ae440b2a648d0b3f2b095f4d92537cdce8893430c2b01176690e45fa137</pre></td></tr><tr><td>full verify</td><td><code>make verify</code></td><td><span class="badge pass">PASS</span></td><td>0</td><td><pre>.venv/bin/python -m ruff check src tests scripts
+All checks passed!
+.venv/bin/python -m ruff format --check src tests scripts
+39 files already formatted
+.venv/bin/python -m mypy src
+Success: no issues found in 17 source files
+.venv/bin/python scripts/check_structure.py
+STRUCTURE CHECK PASSED
+.venv/bin/python scripts/check_docs.py
+DOC CHECK PASSED
+.venv/bin/python scripts/check_no_secrets.py
+SECRET CHECK PASSED
+.venv/bin/python scripts/check_repro.py
+REPRO CHECK PASSED (seed=42, deterministic RNG)
+.venv/bin/python scripts/check_opencode_config.py
+OPENCODE CONFIG CHECK PASSED
+.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api
+...........................................s                             [100%]
+43 passed, 1 skipped in 1.38s
+VERIFY: all checks passed</pre></td></tr></tbody>
+  </table>
+  <section><h3>Findings</h3><ul><li>Real-data sample hash (first 8 rows) is 40161ae440b2a648d0b3f2b095f4d92537cdce8893430c2b01176690e45fa137; binary output is 3,630 x 36 with 1,421 positives and 2,209 negatives.</li><li>Mapping excludes Enrolled before target construction, never mutates the input frame, and encodes Dropout=1 / Graduate=0 as int8.</li><li>Validation rejects missing/extra columns, dtype mismatches, and unknown labels, raising DataValidationError.</li></ul></section>
+  <section><h3>Limitations</h3><ul><li>Real-data checks require the gitignored raw CSV; CI exercises synthetic fixtures only.</li><li>Schema validation checks structure, dtypes, and labels; it does not prove the absence of leakage or validate undocumented value ranges.</li></ul></section>
+  <section><h3>Next steps</h3><ul><li>T-104 OULAD mapping draft (cross-dataset only; no merge).</li></ul></section>
 </section>
 <footer class="muted">
   Generated by basira.reporting.qa; PASS requires every captured check to pass or skip.
