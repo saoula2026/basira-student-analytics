@@ -31,6 +31,7 @@ from basira.evaluation.metrics import (
     recall_at_threshold,
     threshold_for_recall_at_precision,
 )
+from basira.evaluation.selection import model_size
 from basira.features.prediction_point import assert_prediction_point_cutoff
 from basira.models.baselines import build_model
 from basira.pipelines.splitting import repeated_cv_splits, stratified_split
@@ -144,6 +145,7 @@ def run(config: dict[str, Any], data_path: Path, out_dir: Path) -> dict[str, Any
         started = time.perf_counter()
         final_pipeline = build_model(name, params).fit(split.X_train, split.y_train)
         fit_seconds = time.perf_counter() - started
+        fitted_model_size = model_size(final_pipeline)
 
         scores = _positive_scores(final_pipeline, split.X_test)
         metrics = compute_metrics(y_test, scores)
@@ -167,6 +169,7 @@ def run(config: dict[str, Any], data_path: Path, out_dir: Path) -> dict[str, Any
                 "oof_recall": oof_recall,
                 "recall_at_oof_threshold": recall_at_oof_threshold,
                 "fit_seconds": fit_seconds,
+                "model_size": fitted_model_size,
             }
         )
         stability_rows.extend(
@@ -211,6 +214,7 @@ def run(config: dict[str, Any], data_path: Path, out_dir: Path) -> dict[str, Any
                 "costs": {str(ratio): cost for ratio, cost in costs.items()},
             },
             "fit_seconds": fit_seconds,
+            "model_size": fitted_model_size,
         }
 
     out_dir.mkdir(parents=True, exist_ok=True)

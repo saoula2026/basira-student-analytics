@@ -1,0 +1,10 @@
+experiment_id: rq3_cost_frontier_v1
+seed: 42
+data_path: data/raw/uci_697/data.csv
+phase2_run: experiments/runs/phase2_baselines_v1-seed42
+selection:
+  metric: cv_macro_f1_mean
+  tolerance_std: 1.0
+  cost_column: fit_seconds
+balanced_models: [logistic_regression, random_forest]
+cost_ratios: [1, 3, 5, 10]

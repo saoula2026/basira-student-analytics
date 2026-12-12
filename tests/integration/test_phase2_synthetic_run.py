@@ -77,6 +77,9 @@ def test_synthetic_phase2_run_writes_guarded_outputs(tmp_path: Path) -> None:
 
     summary = pd.read_csv(out_dir / "summary.csv")
     assert set(summary["model"]) == {"logistic_regression", "random_forest", "xgboost"}
+    assert "model_size" in summary.columns
+    assert (summary["model_size"] > 0).all()
+    assert all(model["model_size"] > 0 for model in results["models"].values())
     for column in (
         "macro_f1",
         "pr_auc",
