@@ -2,11 +2,12 @@ PY ?= .venv/bin/python
 UV ?= uv
 VENV ?= .venv
 OPENCODE ?= $(shell command -v opencode 2>/dev/null)
+PHASE2_RUN ?= experiments/runs/phase2_baselines_v1-seed42
 
 .PHONY: setup test lint format format-check typecheck verify verify-fast \
         check-structure check-docs check-secrets check-repro check-config \
         hooks train api dashboard swap-up swap-down bench-local clean \
-        audit-data qa-render
+        audit-data qa-render phase2
 
 setup:
 	@command -v $(UV) >/dev/null 2>&1 || curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -58,6 +59,13 @@ audit-data:
 
 qa-render:
 	$(PY) scripts/render_qa_reports.py
+
+phase2:
+	$(PY) scripts/run_phase2.py --config experiments/configs/phase2_baselines.yaml
+	cp $(PHASE2_RUN)/summary.csv reports/tables/phase2_model_summary.csv
+	cp $(PHASE2_RUN)/cv_stability.csv reports/tables/phase2_cv_stability.csv
+	cp $(PHASE2_RUN)/costs.csv reports/tables/phase2_costs.csv
+	cp $(PHASE2_RUN)/figures/phase2_*.png reports/figures/
 
 train:
 	@echo "train pipeline lands in Phase 2"
