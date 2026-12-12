@@ -10,7 +10,7 @@ OPENCODE ?= $(shell command -v opencode 2>/dev/null)
 setup:
 	@command -v $(UV) >/dev/null 2>&1 || curl -LsSf https://astral.sh/uv/install.sh | sh
 	$(UV) python install 3.12
-	$(UV) venv --python 3.12 $(VENV)
+	$(UV) venv --python 3.12 --allow-existing $(VENV)
 	$(UV) pip install -e ".[dev]"
 
 test:

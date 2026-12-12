@@ -61,7 +61,7 @@ explicitly approved).
 ## Phase 1 — Dataset strategy (proposed)
 
 ### T-101 Select primary dataset
-- Phase: 1 — Status: proposed
+- Phase: 1 — Status: done
 - Goal: Choose UCI Dropout & Academic Success (or justified alternative); record license,
   provenance, and target definition in `DATASET_STRATEGY.md`.
 - Acceptance: decision entry + loader smoke test.

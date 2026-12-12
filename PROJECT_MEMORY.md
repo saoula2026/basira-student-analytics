@@ -64,6 +64,9 @@ _Last updated: 2026-12-12 by agent (Phase 0 bootstrap)._
   Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-12 — Phase 1 started: UCI #697 selected as primary (CC BY 4.0; D-009), binary
+  Dropout-vs-Graduate target (n=3,630), OULAD shortlisted for cross-eval only; loader +
+  tests added; pandas/numpy promoted to core deps (D-010).
 - 2026-12-12 — T-007 gate: MCP graph seeded (`Basira`, `llama-swap (lab-ays)`, `opencode-setup` + relations); clean-clone `make setup && make verify` passed; `reports/gate_phase_0.md` written (PASS, awaiting human approval); v0.1.0 tagged and pushed (main/develop/all feature branches/release/tag on GitHub).
 - 2026-12-12 — T-005/T-006 done: repo `opencode.json` + schema validation, global provider
   example (multi-account), live llama-swap provider added additively (backup kept), llama-swap
