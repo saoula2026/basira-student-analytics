@@ -7,16 +7,18 @@ OpenCode is the **exclusive gateway and control plane** for all LLM interactions
 
 | Item | Value |
 |---|---|
-| OpenCode | 1.18.31 |
+| OpenCode | 2.5.1 |
 | Machine config | `~/.config/opencode/opencode.jsonc` |
-| Credentials store | `~/.local/share/opencode/auth.json` (currently 0 connected accounts) |
-| Available models | 11 free `opencode/*` models (OpenCode Zen) |
+| Credentials store | `~/.local/share/opencode/auth.json` (machine-specific; see `opencode auth list`) |
+| Available models | Catalog + connected providers (see `opencode models`) |
 | MCP servers | context7, github, playwright, memory |
-| Config schema | v1 (`provider`, `agent`, `permission`); v2 `providers` is unsupported by 1.18.x |
+| Config schema | v1 (`provider`, `agent`, `permission`); 2.5.1 accepts v1, v2 keys not adopted yet (D-014) |
 
 The served schema at <https://opencode.ai/config.json> contains both v1 and v2 keys for forward
-compatibility. **Schema-valid is not runtime-valid**: 1.18.31 marks top-level `providers` as
-unsupported. This project uses v1 keys and `scripts/check_opencode_config.py` enforces it.
+compatibility. **Schema-valid is not necessarily what the project uses**: OpenCode 2.5.1 accepts
+the v1 keys below, and `scripts/check_opencode_config.py` validates both the vendored schema and
+the runtime's resolved agents (v1 dict or v2 document list, D-014). The project config stays on
+v1 keys until a separate migration decision.
 
 ## Configuration split (source of truth)
 
@@ -153,9 +155,12 @@ skills policy in `AGENTS.md` (load the matching skill before acting). Verify dis
 
 ## Upgrade notes (OpenCode 2.x)
 
-- Re-run `scripts/check_opencode_config.py --update-schema`, then `opencode debug config`.
+- 2.5.1 is installed; `opencode debug config` returns a list of configuration documents. The
+  checker supports both the v1 dict and v2 list shapes (D-014); project config still uses v1 keys.
+- Re-run `scripts/check_opencode_config.py --update-schema` after future upgrades, then
+  `make verify`.
 - v2 introduces `providers`/`agents` (plural) and different permission semantics. Migrate config
-  only after verifying examples in the installed version's own docs.
+  only as a separate approved change, after verifying examples in the installed version's docs.
 - Model IDs remain in config/docs only; no application code changes are expected.
 
 ## Troubleshooting
@@ -164,6 +169,6 @@ skills policy in `AGENTS.md` (load the matching skill before acting). Verify dis
 |---|---|
 | `Model unavailable: provider/model` | Provider not connected, model ID typo, or model removed from catalog |
 | Empty credential | `{env:VAR}` set? For files, check path/permissions; `opencode providers list` |
-| v2 key rejected | Remove `providers`/`agents`; use `provider`/`agent` on 1.18.x |
+| v2 key rejected | Project still uses v1 keys (D-014); inspect `opencode debug config` before migrating |
 | llama-swap model fails | Is `llama-swap` running? Is `llama-server` + model installed? `curl :9292/v1/models` |
 | Provider not listed | Export env var or run `opencode providers login`; restart the session |

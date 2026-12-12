@@ -63,8 +63,8 @@ _Last updated: 2026-12-12 by agent (Phase 1 gate approved; Phase 2 starting)._
 - Seeds in `src/basira/config.py` (`SEED = 42`)
 - Experiments: `experiments/configs/*.yaml` → `experiments/runs/` (runs not committed)
 - OpenCode: `/models` (session model), Tab (agents), `@review`/`@research`, `opencode -m`
-- Infra: OpenCode 1.18.31 (v1 `provider`/`agent` config), llama-swap v282 installed user-level,
-  Python 3.12 via uv, git remote via SSH.
+- Infra: OpenCode 2.5.1 (v1 `provider`/`agent` config accepted; D-014), llama-swap v282 installed
+  user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
 - 2026-12-12 — Phase 1 gate APPROVED by owner; exact-HEAD 6034ff1 fresh clone verified

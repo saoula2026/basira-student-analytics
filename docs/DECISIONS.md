@@ -220,3 +220,23 @@
 - Consequences: `ml` install grows; real Phase 2 runs require `uv pip install -e ".[dev,ml]"`;
   no change to core dependencies.
 - Revisit when: plotting needs exceed seaborn/matplotlib, or CI starts running ml tests.
+
+## D-014 OpenCode 2.5.1 runtime compatibility for config validation
+- Date: 2026-12-12
+- Status: accepted (owner approved 2026-12-12)
+- Context: The lab runtime was upgraded from OpenCode 1.18.31 to 2.5.1. `opencode debug config`
+  now returns a list of configuration documents with normalized `agents` keys instead of the v1
+  dict with `agent`, so `scripts/check_opencode_config.py` crashed during `make verify`. The
+  project `opencode.json` still uses v1 `agent`/`permission` keys and resolves correctly.
+- Options considered:
+  1. Patch the checker to accept both output shapes (selected).
+  2. Downgrade to 1.18.31 (rejected: the owner updated intentionally; downgrading may restart
+     the running server and interrupt the session).
+  3. Migrate project config to v2 `agents`/`permissions` keys now (deferred: separate change,
+     not required for Phase 2).
+- Decision: `runtime_check` accepts a v1 dict or a v2 document list, merges agent definitions
+  from all documents, and keeps the same required-agent assertions. The project config stays on
+  v1 keys; the vendored schema is unchanged.
+- Consequences: `make verify` works on both 1.18.x and 2.5.1; v2-only project keys remain
+  deliberately unused until a config migration decision. Docs record the installed 2.5.1 runtime.
+- Revisit when: migrating `opencode.json` to v2 keys, or the debug output changes again.

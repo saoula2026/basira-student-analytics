@@ -96,8 +96,10 @@ with approval.
 - **Local inference is optional**, lifecycle-managed by llama-swap, one model at a time.
 - **Credentials (D-007):** only environment variables or referenced files
   (`{env:VAR}`, `{file:path}`); never commit, log, or paste keys. See `docs/CREDENTIALS.md`.
-- Installed runtime is OpenCode 1.18.x, which uses the v1 `provider`/`agent` keys. The v2
-  `providers` key is unsupported until an upgrade; re-validate before migrating.
+- Installed runtime is OpenCode 2.5.1. The project config intentionally keeps the v1
+  `provider`/`agent` keys (accepted by 2.x); `scripts/check_opencode_config.py` supports both
+  v1 and v2 debug output. Migrate to v2 `providers`/`agents` only as a separate, approved change
+  (D-014).
 
 ## Git
 Follow `docs/GIT_FLOW.md`: branch from `develop`, Conventional Commits, one task = one branch,

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Validate OpenCode configuration against the official schema snapshot.
 
-Also enforces compatibility with the installed OpenCode 1.18.x runtime, which
-uses the v1 `provider`/`agent` keys and does not support the v2 `providers`
-key. Run `--update-schema` to refresh the vendored schemas.
+Also checks the installed runtime's resolved configuration, supporting both
+the v1 (1.18.x) dict output and the v2 (2.x) list-of-documents output from
+`opencode debug config`. Run `--update-schema` to refresh the vendored schemas.
 """
 
 from __future__ import annotations
@@ -71,8 +71,8 @@ def validate_configs() -> list[str]:
             banned = V2_ONLY_TOP_LEVEL.intersection(config)
             if banned:
                 failures.append(
-                    f"{rel}: v2-only top-level keys {sorted(banned)} are unsupported "
-                    "by OpenCode 1.18.x; use 'provider'/'agent'"
+                    f"{rel}: v2-only top-level keys {sorted(banned)} are not adopted by "
+                    "this project yet (D-014); use 'provider'/'agent'"
                 )
 
         errors = sorted(validator.iter_errors(config), key=lambda e: list(e.path))
@@ -106,7 +106,22 @@ def runtime_check() -> list[str]:
         return [f"opencode debug config did not emit JSON: {exc}"]
 
     failures: list[str] = []
-    agents = resolved.get("agent") or {}
+    if isinstance(resolved, dict):
+        agents = resolved.get("agent") or {}
+    elif isinstance(resolved, list):
+        agents = {}
+        for document in resolved:
+            if not isinstance(document, dict):
+                continue
+            info = document.get("info")
+            if not isinstance(info, dict):
+                continue
+            layer_agents = info.get("agents") or info.get("agent") or {}
+            if isinstance(layer_agents, dict):
+                agents.update(layer_agents)
+    else:
+        return [f"opencode debug config emitted unexpected JSON type: {type(resolved).__name__}"]
+
     for name in ("plan", "build", "review", "research"):
         if name not in agents:
             failures.append(f"runtime config missing agent: {name}")
