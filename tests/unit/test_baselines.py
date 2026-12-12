@@ -35,6 +35,12 @@ def test_unknown_model_is_rejected() -> None:
         build_model("nearest_neighbour")
 
 
+def test_params_override_builtin_defaults() -> None:
+    pipeline = build_model("random_forest", {"n_estimators": 10})
+
+    assert pipeline.named_steps["model"].n_estimators == 10
+
+
 def test_experiment_config_models_match_factory() -> None:
     config = yaml.safe_load(
         Path("experiments/configs/phase2_baselines.yaml").read_text(encoding="utf-8")
