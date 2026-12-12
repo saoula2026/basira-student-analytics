@@ -6,7 +6,7 @@
     "source_url": "https://archive.ics.uci.edu/dataset/697",
     "raw_file": "data/raw/uci_697/data.csv",
     "sha256": "3ef126de5cefff26eb11fbb4237f1a1401cb64b488e2f1d598c23cedeb4c45ae",
-    "generated_at_utc": "2026-12-12T13:59:30Z"
+    "generated_at_utc": "2026-12-12T14:00:47Z"
   },
   "audit": {
     "n_rows": 4424,
