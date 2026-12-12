@@ -35,6 +35,7 @@ dev = [
     "referencing>=0.35",
     "pyyaml>=6",
     "nbconvert>=7",
+    "ipykernel>=6",
 ]
 ml = [
     "scikit-learn>=1.5",

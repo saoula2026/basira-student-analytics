@@ -240,3 +240,21 @@
 - Consequences: `make verify` works on both 1.18.x and 2.5.1; v2-only project keys remain
   deliberately unused until a config migration decision. Docs record the installed 2.5.1 runtime.
 - Revisit when: migrating `opencode.json` to v2 keys, or the debug output changes again.
+
+## D-015 Notebook execution kernel for EDA artifacts
+- Date: 2026-12-12
+- Status: accepted (Phase 2, owner approved 2026-12-12)
+- Context: T-201 requires an **executed** `notebooks/01_eda.ipynb`, but `nbconvert` (D-013) can
+  only execute notebooks through a Jupyter kernel; `ipykernel` was not installed and `make
+  verify`/CI do not run notebooks either way.
+- Options considered:
+  1. Add `ipykernel>=6` to the `dev` extra (selected).
+  2. Ship an unexecuted notebook and generate figures via a script (rejected: violates T-201
+     acceptance and weakens the evidence trail).
+  3. Add the full JupyterLab stack (rejected: heavier than needed for one committed notebook).
+- Decision: `ipykernel>=6` is a `dev` dependency used only to execute `notebooks/01_eda.ipynb`
+  locally; `make verify` stays notebook-free and `ml`/core extras are unchanged.
+- Consequences: notebook outputs are reproducible on the lab; CI still needs no kernel unless
+  notebook execution is added to CI later. Kernel install is ~50 MB, no server is started.
+- Revisit when: CI executes notebooks, or nbconvert gains kernel-free execution.
+
