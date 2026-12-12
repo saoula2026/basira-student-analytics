@@ -28,7 +28,8 @@
 - [x] Metrics + stability + cost module.
 - **Done when:** model comparison table reproducible with one command. — Met: `make phase2`
   regenerates `reports/tables/phase2_*.csv` + `reports/figures/phase2_*.png` from
-  `experiments/configs/phase2_baselines.yaml`; gate report pending owner approval.
+  `experiments/configs/phase2_baselines.yaml`; gate report `reports/gate_phase_2.md` written and
+  **awaiting owner approval**.
 
 ## Phase 3 — Research value (weeks 3–4)
 - [ ] RQ1 outlier experiments.

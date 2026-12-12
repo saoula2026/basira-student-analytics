@@ -38,7 +38,8 @@ _Last updated: 2026-12-12 by agent (Phase 2 implementation complete; real run re
 - Task 8 real run `phase2_baselines_v1-seed42` done: 2,904/726 split, 30 features, macro-F1
   0.891–0.894 (CIs overlap), PR-AUC 0.943–0.951; tables/figures committed and discussed in
   `reports/phase2_eda.md` §6.
-- Phase 2 implementation complete; **gate report pending owner approval — do not start Phase 3**.
+- Phase 2 implementation complete; gate report `reports/gate_phase_2.md` written —
+  **awaiting owner approval; do not start Phase 3**.
 
 ## 4. Locked decisions
 - D-001: Project name = Basira
@@ -84,6 +85,9 @@ _Last updated: 2026-12-12 by agent (Phase 2 implementation complete; real run re
   user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-12 — T-205 Phase 2 gate report written (`reports/gate_phase_2.md`): verify 76/1 at
+  36b4627, fresh clone e16cd38 exit 0 (59/6 skipped), real run evidence and honest limitations;
+  **awaiting owner APPROVED / CHANGES REQUESTED — no Phase 3 work started**.
 - 2026-12-12 — Task 7+8: orchestrator `run_phase2.py` + `make phase2` + synthetic integration
   test; real run `phase2_baselines_v1-seed42` (2,904/726, 30 features, no cutoff leaks):
   macro-F1 0.891–0.894 with overlapping CIs, PR-AUC 0.943–0.951, costs monotone; tables,

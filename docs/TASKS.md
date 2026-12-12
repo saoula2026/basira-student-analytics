@@ -119,3 +119,10 @@ explicitly approved).
   real run `phase2_baselines_v1-seed42` (2,904/726 split, 30 features) recorded in
   `reports/tables/phase2_*.csv` + `reports/figures/phase2_*.png` and discussed in
   `reports/phase2_eda.md` §6.
+
+### T-205 Phase 2 gate report
+- Phase: 2 — Status: done (awaiting owner approval)
+- Goal: Gate evidence, honest limitations, Phase 3 proposal.
+- Acceptance: `reports/gate_phase_2.md` committed; owner approval requested before Phase 3.
+- Evidence: `make verify` 76 passed / 1 skipped at `36b4627`; fresh clone at `e16cd38` exit 0
+  (59 passed / 6 skipped, ml modules skip on `.[dev]`); real run `phase2_baselines_v1-seed42`.
