@@ -1,0 +1,60 @@
+# Roadmap & Definition of Done
+
+> Source: `BASIRA_PROJECT_BRIEF.md` (Part 8), split during Phase 0 on 2026-12-12. Phase 0 was revised during bootstrap; see the updated criteria below.
+
+## Phase 0 — Bootstrap (revised 2026-12-12)
+- [x] Create repo, structure, `.gitignore`, `pyproject.toml`, Makefile, pre-commit, CI.
+- [x] Split the brief into the docs listed in Part 0.
+- [x] Initialize `PROJECT_MEMORY.md`, `DECISIONS.md` (D-001..D-008).
+- [x] Write and validate OpenCode configuration (`docs/OPENCODE_SETUP.md`,
+  `docs/MODEL_PROVIDERS.md`, `docs/CREDENTIALS.md`); OpenCode is the exclusive LLM gateway.
+- [x] Add automated checks: structure, docs, secrets, reproducibility, OpenCode schema.
+- [ ] Optional: verify llama-swap auto-swap with one local model (deferred; no download yet).
+- **Done when:** a clean clone runs `make setup && make verify`; OpenCode config validates
+  against the official schema and loads in the installed runtime; no secrets are tracked; the
+  Phase 0 gate report is approved (`reports/gate_phase_0.md`).
+
+## Phase 1 — Dataset strategy (week 1)
+- [ ] Select primary dataset, check license, document provenance.
+- [ ] Data audit + schema validation.
+- [ ] Shortlist secondary dataset and draft mapping (no merge yet).
+- **Done when:** `DATASET_STRATEGY.md` is complete and loaders are tested.
+
+## Phase 2 — Methodology core (weeks 2–3)
+- [ ] EDA notebook; leakage review.
+- [ ] Preprocessing pipeline + splits.
+- [ ] Baseline LogReg → RF → XGBoost.
+- [ ] Metrics + stability + cost module.
+- **Done when:** model comparison table reproducible with one command.
+
+## Phase 3 — Research value (weeks 3–4)
+- [ ] RQ1 outlier experiments.
+- [ ] RQ2 merge / cross-dataset experiment + shift report.
+- [ ] RQ3 simple vs complex + cost frontier.
+- [ ] RQ4–RQ5 SHAP analysis.
+- **Done when:** each RQ has a result, a figure, a table, and an honest conclusion (including "no significant effect" when that's the truth).
+
+## Phase 4 — Product (weeks 4–6)
+- [ ] FastAPI endpoints + tests.
+- [ ] React dashboard pages.
+- [ ] Integrate SHAP explorer and performance pages.
+- **Done when:** end-to-end demo works locally from a clean clone.
+
+## Phase 5 — Documentation & polish (week 6–7)
+- [ ] README with architecture diagram, results, screenshots, limitations.
+- [ ] `MODEL_SELECTION.md`, `ARCHITECTURE.md`, `DECISIONS.md` final.
+- [ ] Short demo video / GIF; optional technical write-up.
+- **Done when:** a stranger can understand, run, and evaluate the project in 15 minutes.
+
+## Phase 6 — Optional production steps
+Docker, PostgreSQL, authentication, logging/monitoring, CI/CD, deployment. Not required for MVP.
+
+## Global Definition of Done
+- Code runs end-to-end from a clean environment.
+- Model selection is justified by the cost-aware rule.
+- Explainability is integrated and caveated.
+- Dashboard and API match the documented spec.
+- README, decisions, and memory are up to date.
+- Limitations are stated honestly.
+
+---
