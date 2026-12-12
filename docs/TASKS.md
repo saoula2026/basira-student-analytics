@@ -54,7 +54,7 @@ explicitly approved).
   before approval.
 
 ### T-009 Release v0.1.0 and push
-- Phase: 0 — Branch: release/0.1.0 — Status: doing
+- Phase: 0 — Branch: release/0.1.0 — Status: done
 - Goal: Merge to `main`, tag `v0.1.0`, back-merge `develop`, push to GitHub.
 - Acceptance: `git ls-remote origin` shows `main`, `develop`, tag; CI workflow present.
 
