@@ -102,9 +102,11 @@ explicitly approved).
   `tests/unit/test_splitting.py` and `tests/leakage/test_preprocessing_train_only.py`.
 
 ### T-203 Baselines LogReg → RF → XGBoost
-- Phase: 2 — Status: todo
+- Phase: 2 — Status: done
 - Goal: Baseline ladder (D-002) driven by `experiments/configs/phase2_baselines.yaml`.
 - Acceptance: each model fits via shared pipeline API; no tuning on test.
+- Implemented: `src/basira/models/baselines.py`, `experiments/configs/phase2_baselines.yaml`;
+  tests in `tests/unit/test_baselines.py`.
 
 ### T-204 Metrics + stability + cost module
 - Phase: 2 — Status: doing

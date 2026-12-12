@@ -1,6 +1,6 @@
 # PROJECT MEMORY — Basira
 
-_Last updated: 2026-12-12 by agent (Phase 2 Task 3 complete; ml extra installed via mirror)._
+_Last updated: 2026-12-12 by agent (Phase 2 Task 5 complete; baselines factory + config)._
 
 ## 1. Identity
 - Name: Basira (بصيرة) — Cost-Aware, Explainable Student Analytics Framework
@@ -29,8 +29,10 @@ _Last updated: 2026-12-12 by agent (Phase 2 Task 3 complete; ml extra installed 
   extra installed (scikit-learn 1.10.0, xgboost 3.4.1, seaborn 0.13.2, shap 0.54.1).
 - Task 4 numpy-only metrics (all §2 metrics, threshold selection, bootstrap CIs) + FN:FP cost
   table done with unit tests.
-- In progress: Task 5 (baseline factory + experiment config).
-- Next: Task 5, EDA (Task 6), orchestrator (Task 7), real-data run (Task 8).
+- Task 5 baseline factory (LogReg/RF/XGBoost) + `experiments/configs/phase2_baselines.yaml`
+  done with guarded fit/predict tests.
+- In progress: Task 6 (Seaborn reporting + EDA notebook).
+- Next: Task 6, orchestrator (Task 7), real-data run (Task 8).
 
 ## 4. Locked decisions
 - D-001: Project name = Basira
@@ -73,6 +75,8 @@ _Last updated: 2026-12-12 by agent (Phase 2 Task 3 complete; ml extra installed 
   user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-12 — Task 5: LogReg/RF/XGBoost baseline factory + Phase 2 experiment config; guarded
+  fit/predict tests; `make verify` 67 passed / 1 skipped.
 - 2026-12-12 — Task 4: numpy-only metrics (macro-F1, PR/ROC-AUC, balanced accuracy, per-class,
   recall@precision, bootstrap CIs) + FN:FP cost module; `make verify` 64 passed / 1 skipped.
 - 2026-12-12 — Task 3: stratified split + repeated CV (seeds 42/43/44), train-only
