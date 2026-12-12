@@ -1,6 +1,6 @@
 # PROJECT MEMORY — Basira
 
-_Last updated: 2026-12-12 by agent (Phase 1 gate approved; Phase 2 starting)._
+_Last updated: 2026-12-12 by agent (Phase 2 Task 2 complete; config check supports OpenCode 2.5.1)._
 
 ## 1. Identity
 - Name: Basira (بصيرة) — Cost-Aware, Explainable Student Analytics Framework
@@ -22,9 +22,11 @@ _Last updated: 2026-12-12 by agent (Phase 1 gate approved; Phase 2 starting)._
   validation APIs with leakage-safety tests, OULAD mapping draft (no merge), consolidated QA
   report (`reports/qa/qa_report.json` + HTML), clean-clone `make verify` (exact HEAD 6034ff1
   re-verified: setup+verify exit 0, 43 passed / 1 skipped).
-- In progress: Phase 2 design (prediction point, metric, cost-matrix decisions pending).
-- Next: design doc + implementation plan, then EDA/leakage review, preprocessing + splits,
-  baselines LogReg→RF→XGBoost, metrics/cost module.
+- Phase 2 design spec + implementation plan done (prediction point = end of 1st semester; all
+  metrics; relative FN:FP ratios 1/3/5/10); Task 1 deps done (D-013); Task 2 prediction-point
+  cutoff API + loader `apply_cutoff=True` (30 features) done with unit/leakage tests.
+- In progress: Task 3 (stratified splits + train-only preprocessing pipeline).
+- Next: T-202 preprocessing/splits, T-203 baselines, T-204 metrics/costs, T-201 EDA notebook/report.
 
 ## 4. Locked decisions
 - D-001: Project name = Basira
@@ -67,6 +69,10 @@ _Last updated: 2026-12-12 by agent (Phase 1 gate approved; Phase 2 starting)._
   user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-12 — Recovered context after OpenCode 2.5.1 upgrade (old session
+  `ses_d95e98cb7ffeXrOWIrZpRfnQvW` exported to `/tmp/opencode/basira-session-old.json`);
+  D-014 config-check v2 compatibility; Task 2 cutoff API (30 features) + loader opt-in + tests;
+  `make verify` 51 passed / 1 skipped.
 - 2026-12-12 — Phase 1 gate APPROVED by owner; exact-HEAD 6034ff1 fresh clone verified
   (setup+verify exit 0, 43 passed / 1 skipped); /tmp usrquota block cleared by deleting old
   temp clones (root cause: quota exceeded, not disk space). Phase 2 design started.

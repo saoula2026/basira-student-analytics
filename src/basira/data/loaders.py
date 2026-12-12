@@ -22,6 +22,7 @@ from basira.data.mapping import (
     POSITIVE_LABEL,
     binary_dropout_target,
 )
+from basira.features.prediction_point import select_prediction_point_features
 
 TARGET_COLUMN = DEFAULT_TARGET_COLUMN
 KNOWN_LABELS = {POSITIVE_LABEL, NEGATIVE_LABEL} | set(EXCLUDED_LABELS)
@@ -47,21 +48,29 @@ def read_uci697(path: str | Path) -> pd.DataFrame:
     return frame
 
 
-def load_uci697_dropout(path: str | Path) -> tuple[pd.DataFrame, pd.Series]:
+def load_uci697_dropout(
+    path: str | Path, *, apply_cutoff: bool = False
+) -> tuple[pd.DataFrame, pd.Series]:
     """Load UCI #697 and return binary dropout features and target.
 
     Positive class (1) is ``Dropout``; negative class (0) is ``Graduate``.
     ``Enrolled`` rows are excluded because their final outcome is ambiguous.
     No feature engineering or scaling is performed.
+
+    With ``apply_cutoff=True``, the 6 second-semester curricular columns are
+    dropped so only features available at the end of the 1st semester remain.
     """
     frame = read_uci697(path)
-    return binary_dropout_target(
+    features, target = binary_dropout_target(
         frame,
         target_column=TARGET_COLUMN,
         positive_label=POSITIVE_LABEL,
         negative_label=NEGATIVE_LABEL,
         excluded_labels=EXCLUDED_LABELS,
     )
+    if apply_cutoff:
+        features = select_prediction_point_features(features)
+    return features, target
 
 
 def frame_hash(frame: pd.DataFrame) -> str:

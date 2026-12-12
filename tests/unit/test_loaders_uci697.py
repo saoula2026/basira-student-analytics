@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 
 from basira.data.loaders import frame_hash, load_uci697_dropout, sample_hash
+from basira.data.schema import UCI697_FEATURES
 
 
 def write_csv(tmp_path: Path, body: str) -> Path:
@@ -113,3 +114,18 @@ def test_frame_hash_changes_with_content() -> None:
     second = pd.DataFrame({"a": [1, 3]})
 
     assert frame_hash(first) != frame_hash(second)
+
+
+def test_loader_apply_cutoff_excludes_second_semester_features(tmp_path: Path) -> None:
+    header = ";".join((*UCI697_FEATURES, "Target"))
+    rows = [";".join(["0"] * len(UCI697_FEATURES) + [label]) for label in ("Dropout", "Graduate")]
+    path = write_csv(tmp_path, "\n".join([header, *rows]) + "\n")
+
+    default_features, _ = load_uci697_dropout(path)
+    cutoff_features, _ = load_uci697_dropout(path, apply_cutoff=True)
+
+    expected = [column for column in UCI697_FEATURES if "2nd sem" not in column]
+    assert len(default_features.columns) == len(UCI697_FEATURES) == 36
+    assert len(cutoff_features.columns) == 30
+    assert list(cutoff_features.columns) == expected
+    assert not any("2nd sem" in column for column in cutoff_features.columns)
