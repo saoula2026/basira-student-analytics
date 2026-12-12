@@ -1,0 +1,30 @@
+repos:
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff
+        entry: .venv/bin/ruff check --fix
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: ruff-format
+        name: ruff format
+        entry: .venv/bin/ruff format
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: check-no-secrets
+        name: secret scan
+        entry: .venv/bin/python scripts/check_no_secrets.py
+        language: system
+        pass_filenames: false
+      - id: check-large-files
+        name: block large files (>2 MB)
+        entry: bash -c 'for f in "$@"; do size=$(stat -c%s "$f" 2>/dev/null || echo 0); if [ "$size" -gt 2097152 ]; then echo "large file: $f"; exit 1; fi; done' --
+        language: system
+        pass_filenames: true
+      - id: block-protected-branch
+        name: block commits on main/develop
+        entry: bash scripts/block_protected_branch.sh
+        language: system
+        pass_filenames: false
