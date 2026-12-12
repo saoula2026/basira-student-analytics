@@ -28,14 +28,14 @@ explicitly approved).
 - Acceptance: `make check-docs` passes; required docs present.
 
 ### T-005 OpenCode configuration
-- Phase: 0 — Branch: feature/p0-opencode — Status: doing
+- Phase: 0 — Branch: feature/p0-opencode — Status: done
 - Goal: Project `opencode.json` (agents/permissions/instructions), machine-level provider
   template, llama-swap provider entry; validate against the official schema.
 - Acceptance: `make check-config` passes; `opencode debug config` resolves; no secrets.
 - Dependencies: T-003.
 
 ### T-006 Optional local inference (llama-swap)
-- Phase: 0 — Branch: feature/p0-opencode — Status: todo
+- Phase: 0 — Branch: feature/p0-opencode — Status: done (model deferred)
 - Goal: `config/llama-swap/config.yaml`, systemd user unit, `swap-up/swap-down`; optional model
   download requires explicit approval.
 - Acceptance: llama-swap starts and lists models; if a local model is installed, auto-swap and
