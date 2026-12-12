@@ -1,0 +1,77 @@
+# PROJECT MEMORY — Basira
+
+_Last updated: 2026-12-12 by agent (Phase 0 bootstrap)._
+
+## 1. Identity
+- Name: Basira (بصيرة) — Cost-Aware, Explainable Student Analytics Framework
+- Positioning: production-oriented research prototype (NOT production-ready)
+- Owner: Youcef
+- Stack: Python 3.12 (uv), pandas/scikit-learn/XGBoost/SHAP, FastAPI, React + TypeScript
+- Repo: `basira-student-analytics` — `git@github.com:saoula2026/basira-student-analytics.git`
+
+## 2. Philosophy (do not drift)
+- Simple-first; escalate complexity only with justified, measured gain.
+- Outlier handling and dataset merging are experiments, not defaults.
+- Explain every prediction; no causal claims.
+- Honest about small data and limitations.
+- Model-agnostic: OpenCode is the only LLM gateway; no provider/model dependency in code.
+
+## 3. Current state
+- Phase: 0 (Bootstrap) — docs, scaffold, OpenCode config and checks; gate pending.
+- Done: repo + Git Flow, scaffold + `make verify`, brief split into docs, AGENTS.md,
+  OpenCode config design validated against the official schema, credentials policy, memory files.
+- In progress: final gate verification and Phase 0 gate report.
+- Next: Phase 1 — dataset strategy, data audit, loader tests.
+
+## 4. Locked decisions
+- D-001: Project name = Basira
+- D-002: Primary models = LogReg → RF → XGBoost; Autoencoder optional/last
+- D-003: PCA before DBSCAN for anomaly detection; compare with Isolation Forest
+- D-004: Merge datasets only as a separate experiment with documented mapping
+- D-005: Claim "production-oriented research prototype"
+- D-006: Model-Agnostic Hybrid Architecture — OpenCode exclusive LLM gateway; no provider
+  dependency in application code; config is the source of truth; local inference optional
+- D-007: Credentials via env/file references only; multi-key via distinct provider IDs;
+  rotation without code changes; secret scanning enforced
+- D-008: Quality-first routing — capable models for complex tasks, documented manual fallback,
+  no automatic downgrade, no custom router
+
+## 5. Open questions
+- Which dataset is primary? (candidate: UCI Dropout & Academic Success)
+- Defensible secondary dataset for RQ2, or cross-dataset evaluation only?
+- Primary metric: macro-F1 vs recall-at-fixed-precision?
+- Cost matrix: explicit assumptions or relative cost only?
+- Which paid provider keys will be connected (OpenRouter/DeepSeek/Gemini/OpenAI/Anthropic)?
+- Install the tiny local model for llama-swap now or defer? (currently deferred)
+
+## 6. Known risks
+- Small dataset → high variance; always report CIs.
+- Data leakage via preprocessing before split.
+- Merge may introduce domain shift or label leakage via source column.
+- SHAP misread as causality.
+- Lab hardware: 5.2 GB RAM, no GPU → local LLM inference is slow; OpenCode + MCPs may exhaust
+  memory. Local inference is optional; measure before relying on it.
+- Free cloud models change frequently → keep model IDs in config/docs only, never in code.
+
+## 7. Conventions & commands
+- `make setup | test | lint | format | typecheck | verify | verify-fast`
+- `make check-docs | check-structure | check-secrets | check-repro | check-config`
+- `make swap-up | swap-down | bench-local` (optional local inference)
+- Seeds in `src/basira/config.py` (`SEED = 42`)
+- Experiments: `experiments/configs/*.yaml` → `experiments/runs/` (runs not committed)
+- OpenCode: `/models` (session model), Tab (agents), `@review`/`@research`, `opencode -m`
+- Infra: OpenCode 1.18.31 (v1 `provider`/`agent` config), llama-swap v282 installed user-level,
+  Python 3.12 via uv, git remote via SSH.
+
+## 8. Session log (append newest at top)
+- 2026-12-12 — Phase 0 bootstrap: repo/Git Flow, scaffold + verify tooling, docs split,
+  model-agnostic OpenCode configuration design, credentials/multi-key policy, memory seeding —
+  next: gate report + release v0.1.0, then Phase 1.
+- 2026-12-12 — Plan approved: Phase 0 full bootstrap with model-agnostic hybrid architecture.
+
+## 9. Things the agent must not forget
+- Ask when unclear. Do not exceed scope. No new deps without logging.
+- Test set is locked. Fit preprocessing on train only.
+- Never hardcode LLM providers/models/keys; credentials only via env/file references.
+- Skills policy is mandatory; verify before claiming completion.
+- Update this file before ending a session.
