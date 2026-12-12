@@ -258,3 +258,32 @@
   notebook execution is added to CI later. Kernel install is ~50 MB, no server is started.
 - Revisit when: CI executes notebooks, or nbconvert gains kernel-free execution.
 
+
+## D-016 OULAD cross-dataset evaluation protocol
+- Date: 2026-12-12
+- Status: accepted (Phase 3, RQ2)
+- Context: RQ2 requires a secondary dataset to test generalization, but merging datasets is
+  forbidden by D-004. The official UCI #349 archive was effectively unusable on the lab link
+  (~8 KB/s for 464 MB), so a mirror was needed without changing the data contract.
+- Options considered:
+  1. Zenodo record `23864972` (CC BY 4.0, five CSVs including `studentInfo`, `studentAssessment`,
+     `assessments`, `courses`, `studentRegistration`; no `studentVle.csv`) — selected.
+  2. Official UCI #349 archive — rejected for the lab because the download did not complete at
+     usable speed; the DOI/citation remains the canonical source.
+  3. Skip RQ2 — rejected: a negative or weak transfer result is informative and required.
+- Decision:
+  - Use the five Zenodo CSVs for **cross-dataset evaluation only**; no merge into UCI training.
+  - Record MD5 checksums at download time (all matched the Zenodo record).
+  - Prediction cutoff = 50% of `module_presentation_length`; aggregate only assessments whose
+    due date and submission date are on or before the cutoff.
+  - Exclude `date_unregistration`, `final_result`, IDs, module/presentation, and
+    `date_registration` (late registrations can fall after the cutoff) from features.
+  - Primary target: `Withdrawn` = 1, `Pass`/`Distinction` = 0, `Fail` excluded. Sensitivity:
+    `Fail` = 0. Split 80/20 by `id_student`, seed 42.
+  - Cross-dataset comparison uses only five harmonized features; preprocessing is fitted on the
+    source training split.
+- Consequences: RQ2 is a reduced-feature transfer study, not a full OULAD benchmark; the VLE
+  clickstream is absent. Results are reported with an explicit distribution-shift table and no
+  causal or deployment claims. Raw OULAD data stays gitignored under `data/external/`.
+- Revisit when: a full OULAD archive (including `studentVle.csv`) becomes available at usable
+  speed, or a different secondary dataset is approved.

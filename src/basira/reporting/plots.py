@@ -206,3 +206,52 @@ def plot_outlier_effect(table: pd.DataFrame, path: str | Path) -> Path:
     fig.suptitle(f"Outlier removal experiment — prediction point: {PREDICTION_POINT_LABEL}")
     fig.tight_layout()
     return _save(fig, path)
+
+
+def plot_transfer_heatmap(transfer: pd.DataFrame, path: str | Path) -> Path:
+    """Within- vs cross-dataset macro-F1 and PR-AUC heatmaps (primary target)."""
+    frame = transfer[transfer["target_mode"] == "primary"]
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    for axis, metric, label in (
+        (axes[0], "macro_f1", "Macro-F1"),
+        (axes[1], "pr_auc", "PR-AUC"),
+    ):
+        pivot = frame.pivot(index="source", columns="target", values=metric)
+        sns.heatmap(
+            pivot,
+            annot=True,
+            fmt=".3f",
+            vmin=0.5,
+            vmax=1.0,
+            cmap="Blues",
+            ax=axis,
+        )
+        axis.set_xlabel("Test dataset")
+        axis.set_ylabel("Train dataset")
+        axis.set_title(label)
+    fig.suptitle(f"Cross-dataset transfer — prediction point: {PREDICTION_POINT_LABEL}")
+    fig.tight_layout()
+    return _save(fig, path)
+
+
+def plot_distribution_shift(shift: pd.DataFrame, path: str | Path) -> Path:
+    """Standardized mean differences between source and target features."""
+    frame = shift.copy()
+    frame["direction"] = np.where(
+        frame["standardized_mean_diff"] >= 0, "Target higher", "Target lower"
+    )
+    fig, axis = plt.subplots(figsize=(7, 4))
+    sns.barplot(
+        data=frame,
+        x="standardized_mean_diff",
+        y="feature",
+        hue="direction",
+        dodge=False,
+        ax=axis,
+    )
+    axis.axvline(0.0, color="black", linewidth=0.8)
+    axis.set_xlabel("Standardized mean difference (target − source)")
+    axis.set_ylabel("Harmonized feature")
+    axis.set_title(f"Distribution shift — prediction point: {PREDICTION_POINT_LABEL}")
+    axis.legend(title="", fontsize=8, loc="lower right")
+    return _save(fig, path)

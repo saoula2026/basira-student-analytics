@@ -4,11 +4,12 @@ VENV ?= .venv
 OPENCODE ?= $(shell command -v opencode 2>/dev/null)
 PHASE2_RUN ?= experiments/runs/phase2_baselines_v1-seed42
 RQ1_RUN ?= experiments/runs/rq1_outliers_v1-seed42
+RQ2_RUN ?= experiments/runs/rq2_cross_dataset_v1-seed42
 
 .PHONY: setup test lint format format-check typecheck verify verify-fast \
         check-structure check-docs check-secrets check-repro check-config \
         hooks train api dashboard swap-up swap-down bench-local clean \
-        audit-data qa-render phase2 rq1
+        audit-data qa-render phase2 rq1 rq2
 
 setup:
 	@command -v $(UV) >/dev/null 2>&1 || curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -72,6 +73,12 @@ rq1:
 	$(PY) scripts/run_rq1_outliers.py --config experiments/configs/phase3_rq1.yaml
 	cp $(RQ1_RUN)/results.csv reports/tables/rq1_outliers.csv
 	cp $(RQ1_RUN)/figures/rq1_outlier_effect.png reports/figures/
+
+rq2:
+	$(PY) scripts/run_rq2_cross_dataset.py --config experiments/configs/phase3_rq2.yaml
+	cp $(RQ2_RUN)/transfer.csv reports/tables/rq2_transfer.csv
+	cp $(RQ2_RUN)/shift.csv reports/tables/rq2_shift.csv
+	cp $(RQ2_RUN)/figures/rq2_*.png reports/figures/
 
 train:
 	@echo "train pipeline lands in Phase 2"

@@ -108,12 +108,12 @@ Schema: `src/basira/data/schema.py` (pandera, strict); validates the full raw fr
 Leakage-safety tests assert that the target column is absent from features, `Enrolled` rows are
 removed from both outputs, values are not transformed, and repeated loads are deterministic.
 
-## 5.8 OULAD mapping draft (T-104, no merge)
+## 5.8 OULAD mapping and cross-dataset implementation (T-104/T-302, no merge)
 
 Secondary dataset: OULAD (Open University Learning Analytics Dataset), CC BY 4.0,
-DOI `10.1038/sdata.2017.171`. Intended use is **cross-dataset evaluation only** (D-004);
-no merged training set. The raw files have **not** been downloaded or audited yet; the mapping
-below is based on the published data dictionary and must be re-checked during a future audit.
+DOI `10.1038/sdata.2017.171`. Used for **cross-dataset evaluation only** (D-004); there is no
+merged training set. Raw files were downloaded and audited in Phase 3 (D-016); the source and
+cutoff are documented below. The mapping table remains the reference for any future OULAD work.
 
 ### Target mapping
 
@@ -149,6 +149,33 @@ variant because excluding `Fail` changes class balance and the target meaning.
 | VLE clicks (`studentVle`) | behavior | none | New features; must be windowed before the cutoff |
 | Module length (`courses`) | context | none | Context/stratification only |
 
+### Implemented cutoff and harmonization (T-302)
+
+- **Source:** Zenodo record `23864972` (CC BY 4.0), used because the official UCI archive was
+  ~8 KB/s on the lab link. Five CSVs were downloaded to `data/external/oulad/` (gitignored) and
+  MD5-verified; the original citation/DOI remains Kuzilek et al., `10.1038/sdata.2017.171`.
+  The mirror has no `studentVle.csv`, so **no VLE clickstream features** are used.
+- **Audit:** 32,593 rows, 28,785 students, 22 presentations. `final_result`: Pass 12,361,
+  Withdrawn 10,156, Fail 7,052, Distinction 3,024. `imd_band` missing 3.4%; other model
+  features are complete after aggregation.
+- **Cutoff:** 50% of `module_presentation_length`. Only assessments whose due date **and**
+  submission date are on or before the cutoff enter the early-assessment features.
+- **Features (13):** 7 numeric (`num_of_prev_attempts`, `studied_credits`, `early_assessments`,
+  `early_mean_score`, `early_min_score`, `early_pass_rate`, `early_on_time_share`) and 6
+  categorical (`gender`, `region`, `highest_education`, `imd_band`, `age_band`, `disability`).
+  `id_student`, module/presentation IDs, `date_unregistration`, `final_result`, and
+  `date_registration` are excluded (the last because late registrations can fall after cutoff).
+- **Targets:** primary excludes `Fail` (n=25,541, 39.8% withdrawn); the disclosed sensitivity
+  mode counts `Fail` as non-dropout (n=32,593, 31.2% withdrawn).
+- **Split:** 80/20 by `id_student`, seed 42, so no student appears in both partitions.
+- **Harmonized transfer features (5):** `age` (band midpoint 22/45/62), `early_score` (0–100;
+  UCI first-semester grade × 5), `early_pass_rate` (UCI approved/enrolled; OULAD share of early
+  scores ≥ 40), `study_load` (UCI enrolled/12; OULAD credits/120), `support_need` (UCI
+  educational special needs; OULAD disability). Students without early submissions receive
+  zero assessment evidence.
+- **Results:** `reports/rq2_cross_dataset.md`; transfer macro-F1 0.802 (UCI→OULAD) and 0.770
+  (OULAD→UCI) versus within-dataset 0.824/0.815 on the same five features.
+
 ### Red-flag review (must be resolved before any OULAD experiment)
 
 1. **Temporal leakage:** final assessment scores, full-course VLE totals, and
@@ -169,6 +196,6 @@ variant because excluding `Fail` changes class balance and the target meaning.
    Report feature coverage and harmonization rules; do not claim equivalence for partial fields.
 8. **License:** CC BY 4.0 attribution required; keep raw data out of git.
 
-**Status:** mapping draft only. Next step (future phase): download with approval, verify file
-hashes and columns, audit missingness/target counts, then implement `read_oulad_*` loaders with
-the same T-103 leakage-safety tests.
+**Status:** implemented for cross-dataset evaluation only (T-302). No merge, no OULAD training
+on UCI rows. Loader and leakage tests: `src/basira/data/oulad.py`,
+`tests/leakage/test_oulad_cutoff.py`. See D-016 and `reports/rq2_cross_dataset.md`.
