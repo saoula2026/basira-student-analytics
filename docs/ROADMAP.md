@@ -22,11 +22,13 @@
 - **Done when:** `DATASET_STRATEGY.md` is complete, loaders are tested, and the gate is approved.
 
 ## Phase 2 — Methodology core (weeks 2–3)
-- [ ] EDA notebook; leakage review.
-- [ ] Preprocessing pipeline + splits.
-- [ ] Baseline LogReg → RF → XGBoost.
-- [ ] Metrics + stability + cost module.
-- **Done when:** model comparison table reproducible with one command.
+- [x] EDA notebook; leakage review.
+- [x] Preprocessing pipeline + splits.
+- [x] Baseline LogReg → RF → XGBoost.
+- [x] Metrics + stability + cost module.
+- **Done when:** model comparison table reproducible with one command. — Met: `make phase2`
+  regenerates `reports/tables/phase2_*.csv` + `reports/figures/phase2_*.png` from
+  `experiments/configs/phase2_baselines.yaml`; gate report pending owner approval.
 
 ## Phase 3 — Research value (weeks 3–4)
 - [ ] RQ1 outlier experiments.

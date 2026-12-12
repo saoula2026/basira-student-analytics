@@ -112,8 +112,10 @@ explicitly approved).
   tests in `tests/unit/test_baselines.py`.
 
 ### T-204 Metrics + stability + cost module
-- Phase: 2 — Status: doing
+- Phase: 2 — Status: done
 - Goal: All imbalance-aware metrics, repeated-CV stability, bootstrap CIs, FN:FP ratios 1/3/5/10.
 - Acceptance: `make phase2` regenerates summary tables + Seaborn figures in one command.
-- Progress: numpy-only `evaluation/{metrics,costs}.py` + unit tests done; repeated-CV stability
-  and `make phase2` wiring pending (Task 7).
+- Implemented: `evaluation/{metrics,costs}.py`, `scripts/run_phase2.py`, `make phase2`;
+  real run `phase2_baselines_v1-seed42` (2,904/726 split, 30 features) recorded in
+  `reports/tables/phase2_*.csv` + `reports/figures/phase2_*.png` and discussed in
+  `reports/phase2_eda.md` §6.

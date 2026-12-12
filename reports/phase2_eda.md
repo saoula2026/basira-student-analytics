@@ -82,7 +82,49 @@ categories). The full 30-feature table is `reports/tables/phase2_eda_summary.csv
 | `reports/figures/eda_categorical_dropout.png` | Dropout rate for the 7 key categorical features (n annotated) |
 | `reports/tables/phase2_eda_summary.csv` | 30 rows: kind, missingness, means by target, dropout-rate range |
 
-## 6. Reproduction
+## 6. Phase 2 baseline results
+
+Run `phase2_baselines_v1-seed42` (config hash `875927526b60`, split hashes
+`44cc829e`/`207c7ddd`): 2,904 train / 726 test rows, 30 features, cutoff guard passed.
+Headline metrics are on the single locked test split at threshold 0.5; brackets are 95%
+bootstrap CIs (2,000 resamples, seed 42); CV is 3×5 stratified folds on train only.
+
+| Model | CV macro-F1 | Test macro-F1 | Test PR-AUC | Test ROC-AUC | Positive recall | Fit (s) |
+|---|---|---|---|---|---|---|
+| Logistic Regression | 0.879 ± 0.016 | 0.892 [0.868, 0.914] | 0.945 [0.927, 0.962] | 0.951 | 0.866 | 0.11 |
+| Random Forest | 0.871 ± 0.017 | 0.894 [0.871, 0.917] | 0.943 [0.924, 0.960] | 0.949 | 0.859 | 1.00 |
+| XGBoost | 0.879 ± 0.015 | 0.891 [0.867, 0.914] | 0.951 [0.933, 0.966] | 0.955 | 0.852 | 0.57 |
+
+Cost per 1,000 students at threshold 0.5 (FP weight 1):
+
+| Model | 1:1 | 3:1 | 5:1 | 10:1 |
+|---|---|---|---|---|
+| Logistic Regression | 103.3 | 208.0 | 312.7 | 574.4 |
+| Random Forest | 100.6 | 210.7 | 320.9 | 596.4 |
+| XGBoost | 103.3 | 219.0 | 334.7 | 624.0 |
+
+Honest reading:
+
+- Macro-F1 confidence intervals **overlap** across all three models; the test split cannot
+  separate them. CV means are equally close (0.871–0.879) with fold std ≈ 0.015.
+- XGBoost ranks best by PR-AUC/ROC-AUC but has the lowest positive recall; Random Forest is
+  marginally best on macro-F1; Logistic Regression is the cheapest FN-heavy option because it
+  keeps more dropouts in the flagged group.
+- The OOF thresholds chosen for recall at precision ≥ 0.50 are low (0.050/0.110/0.050) because
+  of class imbalance and probability calibration. At those thresholds test recall is ≈ 0.98–
+  0.99 with precision near the 0.50 floor; at the fixed 0.5 threshold precision/recall are
+  balanced at ≈ 0.87. Both views are reported; neither is the "true" operating point.
+- Performance is high partly because first-semester grades/approvals are included. That is a
+  legitimate early-warning signal at this prediction point, **not** evidence of a causal
+  effect, and not a claim of production readiness.
+- Model choice is not finalized here: Phase 2 demonstrates a reproducible cost-aware
+  comparison, and the decision rule (macro-F1 + PR-AUC with cost sensitivity) is recorded for
+  the gate review.
+
+Reproduce with `uv pip install -e ".[dev,ml]" && make phase2` (run artifacts under
+`experiments/runs/phase2_baselines_v1-seed42/`, committed summaries in `reports/`).
+
+## 7. Reproduction
 
 ```bash
 JUPYTER_PATH="$PWD/.venv/share/jupyter" .venv/bin/python -m jupyter nbconvert \

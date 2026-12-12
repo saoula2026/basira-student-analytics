@@ -1,6 +1,6 @@
 # PROJECT MEMORY — Basira
 
-_Last updated: 2026-12-12 by agent (Phase 2 Task 6 complete; EDA notebook + leakage review)._
+_Last updated: 2026-12-12 by agent (Phase 2 implementation complete; real run recorded, gate pending)._
 
 ## 1. Identity
 - Name: Basira (بصيرة) — Cost-Aware, Explainable Student Analytics Framework
@@ -33,8 +33,12 @@ _Last updated: 2026-12-12 by agent (Phase 2 Task 6 complete; EDA notebook + leak
   done with guarded fit/predict tests.
 - Task 6 Seaborn EDA reporting + executed notebook + `reports/phase2_eda.md` done (T-201);
   `ipykernel` added to `dev` for nbconvert execution (D-015).
-- In progress: Task 7 (orchestrator `run_phase2.py` + `make phase2` + synthetic integration test).
-- Next: Task 7, real-data run + Phase 2 closeout (Task 8).
+- Task 7 orchestrator `run_phase2.py` + `make phase2` + synthetic integration test done;
+  factory params now override built-in defaults.
+- Task 8 real run `phase2_baselines_v1-seed42` done: 2,904/726 split, 30 features, macro-F1
+  0.891–0.894 (CIs overlap), PR-AUC 0.943–0.951; tables/figures committed and discussed in
+  `reports/phase2_eda.md` §6.
+- Phase 2 implementation complete; **gate report pending owner approval — do not start Phase 3**.
 
 ## 4. Locked decisions
 - D-001: Project name = Basira
@@ -80,6 +84,10 @@ _Last updated: 2026-12-12 by agent (Phase 2 Task 6 complete; EDA notebook + leak
   user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-12 — Task 7+8: orchestrator `run_phase2.py` + `make phase2` + synthetic integration
+  test; real run `phase2_baselines_v1-seed42` (2,904/726, 30 features, no cutoff leaks):
+  macro-F1 0.891–0.894 with overlapping CIs, PR-AUC 0.943–0.951, costs monotone; tables,
+  figures, and `reports/phase2_eda.md` §6 updated. Phase 2 gate report pending owner approval.
 - 2026-12-12 — Task 6: Seaborn EDA figures + summary table, executed `notebooks/01_eda.ipynb`
   on the real CSV (3,630×30, 0 missing, label counts match D-009), leakage review
   `reports/phase2_eda.md`; added `ipykernel` to dev (D-015); `make verify` 74 passed / 1 skipped.
