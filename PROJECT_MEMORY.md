@@ -1,6 +1,6 @@
 # PROJECT MEMORY — Basira
 
-_Last updated: 2026-12-12 by agent (Phase 1 complete; gate pending approval)._
+_Last updated: 2026-12-12 by agent (Phase 1 gate approved; Phase 2 starting)._
 
 ## 1. Identity
 - Name: Basira (بصيرة) — Cost-Aware, Explainable Student Analytics Framework
@@ -17,13 +17,14 @@ _Last updated: 2026-12-12 by agent (Phase 1 complete; gate pending approval)._
 - Model-agnostic: OpenCode is the only LLM gateway; no provider/model dependency in code.
 
 ## 3. Current state
-- Phase: 1 (Dataset strategy) — T-101..T-105 done; gate report written, awaiting human approval.
+- Phase: 2 (Methodology core) — Phase 1 gate APPROVED by owner 2026-12-12.
 - Done: UCI #697 selected (D-009), audit + strict pandera schema, unified loader/mapping/
   validation APIs with leakage-safety tests, OULAD mapping draft (no merge), consolidated QA
-  report (`reports/qa/qa_report.json` + HTML), clean-clone `make verify`.
-- In progress: Phase 1 gate approval (`reports/gate_phase_1.md`).
-- Next: Phase 2 (EDA/leakage review, preprocessing + splits, baselines, metrics/cost) only after
-  approval.
+  report (`reports/qa/qa_report.json` + HTML), clean-clone `make verify` (exact HEAD 6034ff1
+  re-verified: setup+verify exit 0, 43 passed / 1 skipped).
+- In progress: Phase 2 design (prediction point, metric, cost-matrix decisions pending).
+- Next: design doc + implementation plan, then EDA/leakage review, preprocessing + splits,
+  baselines LogReg→RF→XGBoost, metrics/cost module.
 
 ## 4. Locked decisions
 - D-001: Project name = Basira
@@ -66,6 +67,9 @@ _Last updated: 2026-12-12 by agent (Phase 1 complete; gate pending approval)._
   Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-12 — Phase 1 gate APPROVED by owner; exact-HEAD 6034ff1 fresh clone verified
+  (setup+verify exit 0, 43 passed / 1 skipped); /tmp usrquota block cleared by deleting old
+  temp clones (root cause: quota exceeded, not disk space). Phase 2 design started.
 - 2026-12-12 — T-105: Phase 1 gate report (clean clone at eebcfe8: 43 passed / 1 skipped;
   QA T-101..T-104 all PASS); awaiting owner approval before Phase 2.
 - 2026-12-12 — T-104: OULAD shortlisted for cross-evaluation only; target/feature mapping draft

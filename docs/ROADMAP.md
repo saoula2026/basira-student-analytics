@@ -18,7 +18,7 @@
 - [x] Select primary dataset, check license, document provenance (D-009).
 - [x] Data audit + schema validation.
 - [x] Shortlist secondary dataset and draft mapping (no merge yet).
-- [ ] Phase 1 gate approved (`reports/gate_phase_1.md`).
+- [x] Phase 1 gate approved (`reports/gate_phase_1.md`, 2026-12-12).
 - **Done when:** `DATASET_STRATEGY.md` is complete, loaders are tested, and the gate is approved.
 
 ## Phase 2 — Methodology core (weeks 2–3)

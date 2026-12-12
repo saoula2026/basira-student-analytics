@@ -58,7 +58,7 @@ explicitly approved).
 - Goal: Merge to `main`, tag `v0.1.0`, back-merge `develop`, push to GitHub.
 - Acceptance: `git ls-remote origin` shows `main`, `develop`, tag; CI workflow present.
 
-## Phase 1 — Dataset strategy (proposed)
+## Phase 1 — Dataset strategy (done)
 
 ### T-101 Select primary dataset
 - Phase: 1 — Status: done
@@ -82,6 +82,6 @@ explicitly approved).
 - Acceptance: mapping table + red-flag review in `DATASET_STRATEGY.md`.
 
 ### T-105 Phase 1 gate report
-- Phase: 1 — Status: done (awaiting human approval)
+- Phase: 1 — Status: done (approved 2026-12-12)
 - Goal: Fresh `make verify` and clean-clone evidence, limitations, and a Phase 2 proposal.
 - Acceptance: `reports/gate_phase_1.md` committed; owner approval requested before Phase 2.
