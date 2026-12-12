@@ -88,6 +88,8 @@ _Last updated: 2026-12-12 by agent (Phase 2 implementation complete; real run re
   test; real run `phase2_baselines_v1-seed42` (2,904/726, 30 features, no cutoff leaks):
   macro-F1 0.891–0.894 with overlapping CIs, PR-AUC 0.943–0.951, costs monotone; tables,
   figures, and `reports/phase2_eda.md` §6 updated. Phase 2 gate report pending owner approval.
+  Fresh clone at HEAD e16cd38: `make setup` + `make verify` exit 0, 59 passed / 6 skipped
+  (ml-dependent modules skip cleanly on `.[dev]`).
 - 2026-12-12 — Task 6: Seaborn EDA figures + summary table, executed `notebooks/01_eda.ipynb`
   on the real CSV (3,630×30, 0 missing, label counts match D-009), leakage review
   `reports/phase2_eda.md`; added `ipykernel` to dev (D-015); `make verify` 74 passed / 1 skipped.
