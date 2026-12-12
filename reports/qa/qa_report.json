@@ -1,35 +1,35 @@
 {
-  "generated_at_utc": "2026-12-12T14:27:10Z",
+  "generated_at_utc": "2026-12-12T18:07:10Z",
   "reports": [
     {
       "id": "T-101",
       "title": "Primary dataset selection and loader",
-      "date": "2026-12-12T14:00:33Z",
-      "branch": "feature/p1-data-audit",
-      "commit": "789f708",
+      "date": "2026-12-12T18:04:24Z",
+      "branch": "develop",
+      "commit": "38c9389",
       "status": "PASS",
-      "summary": "Retrospective re-verification of T-101 artifacts at the current commit (original merge was e51a0be).",
+      "summary": "Re-verification of T-101 loader and target definition at the consolidated Phase 1 gate commit.",
       "checks": [
         {
           "label": "loader unit tests",
           "command": ".venv/bin/python -m pytest tests/unit/test_loaders_uci697.py -q",
           "result": "PASS",
           "exit_code": 0,
-          "output": "......                                                                   [100%]"
+          "output": "..........                                                               [100%]"
         },
         {
           "label": "real-data loader smoke",
-          "command": ".venv/bin/python -c \"from basira.data import load_uci697_dropout; X, y = load_uci697_dropout('data/raw/uci_697/data.csv'); print('shape', X.shape, 'positive', int(y.sum()), 'negative', int((y == 0).sum()))\"",
+          "command": ".venv/bin/python -c \"from basira.data import load_uci697_dropout, sample_hash; X, y = load_uci697_dropout('data/raw/uci_697/data.csv'); print('shape', X.shape, 'positive', int(y.sum()), 'negative', int((y == 0).sum()), 'target_in_X', 'Target' in X.columns, 'sample_hash', sample_hash(X, y))\"",
           "result": "PASS",
           "exit_code": 0,
-          "output": "shape (3630, 36) positive 1421 negative 2209"
+          "output": "shape (3630, 36) positive 1421 negative 2209 target_in_X False sample_hash 40161ae440b2a648d0b3f2b095f4d92537cdce8893430c2b01176690e45fa137"
         },
         {
           "label": "full verify",
           "command": "make verify",
           "result": "PASS",
           "exit_code": 0,
-          "output": ".venv/bin/python -m ruff check src tests scripts\nAll checks passed!\n.venv/bin/python -m ruff format --check src tests scripts\n35 files already formatted\n.venv/bin/python -m mypy src\nSuccess: no issues found in 15 source files\n.venv/bin/python scripts/check_structure.py\nSTRUCTURE CHECK PASSED\n.venv/bin/python scripts/check_docs.py\nDOC CHECK PASSED\n.venv/bin/python scripts/check_no_secrets.py\nSECRET CHECK PASSED\n.venv/bin/python scripts/check_repro.py\nREPRO CHECK PASSED (seed=42, deterministic RNG)\n.venv/bin/python scripts/check_opencode_config.py\nOPENCODE CONFIG CHECK PASSED\n.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api\n...........................s                                             [100%]\n27 passed, 1 skipped in 0.76s\nVERIFY: all checks passed"
+          "output": ".venv/bin/python -m ruff check src tests scripts\nAll checks passed!\n.venv/bin/python -m ruff format --check src tests scripts\n39 files already formatted\n.venv/bin/python -m mypy src\nSuccess: no issues found in 17 source files\n.venv/bin/python scripts/check_structure.py\nSTRUCTURE CHECK PASSED\n.venv/bin/python scripts/check_docs.py\nDOC CHECK PASSED\n.venv/bin/python scripts/check_no_secrets.py\nSECRET CHECK PASSED\n.venv/bin/python scripts/check_repro.py\nREPRO CHECK PASSED (seed=42, deterministic RNG)\n.venv/bin/python scripts/check_opencode_config.py\nOPENCODE CONFIG CHECK PASSED\n.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api\n...........................................s                             [100%]\n43 passed, 1 skipped in 1.00s\nVERIFY: all checks passed"
         }
       ],
       "findings": [
@@ -37,28 +37,28 @@
         "Raw file SHA-256 is 3ef126de5cefff26eb11fbb4237f1a1401cb64b488e2f1d598c23cedeb4c45ae; binary target n=3630 (1421 Dropout / 2209 Graduate), Enrolled excluded (D-009)."
       ],
       "limitations": [
-        "This is a re-run on feature/p1-data-audit, not the original T-101 commit; evidence reflects the current tree.",
-        "Clean-clone setup/verify was previously run for T-101; it was not re-run here."
+        "This record was regenerated at the consolidated Phase 1 commit; the original T-101 evidence (merge e51a0be) remains in git history.",
+        "Real-data checks require the gitignored raw CSV; the clean clone exercises synthetic fixtures only."
       ],
       "next_steps": [
-        "T-102 audit and schema validation (see the T-102 report)."
+        "T-102 audit and schema validation; final gate evidence in T-105."
       ]
     },
     {
       "id": "T-102",
       "title": "Data audit and schema validation",
-      "date": "2026-12-12T14:00:52Z",
-      "branch": "feature/p1-data-audit",
-      "commit": "789f708",
+      "date": "2026-12-12T18:04:43Z",
+      "branch": "develop",
+      "commit": "38c9389",
       "status": "PASS",
-      "summary": "Descriptive audit of the full UCI #697 raw dataset and strict pandera schema validation, including the QA report pipeline's own tests.",
+      "summary": "Re-verification of the full UCI #697 audit, strict pandera schema, and QA report pipeline at the consolidated Phase 1 gate commit.",
       "checks": [
         {
           "label": "new unit tests",
           "command": ".venv/bin/python -m pytest tests/unit/test_uci697_schema.py tests/unit/test_dataset_audit.py tests/unit/test_qa_report.py -q",
           "result": "PASS",
           "exit_code": 0,
-          "output": "...............                                                          [100%]"
+          "output": ".................                                                        [100%]"
         },
         {
           "label": "audit generation",
@@ -68,8 +68,15 @@
           "output": ".venv/bin/python scripts/audit_dataset.py --raw data/raw/uci_697/data.csv --out reports/data_audit_uci697.json\nwrote reports/data_audit_uci697.json (4424 rows)"
         },
         {
+          "label": "audit JSON consistency",
+          "command": ".venv/bin/python -c \"import json; a = json.load(open('reports/data_audit_uci697.json'))['audit']; assert a['n_rows'] == 4424 and a['n_columns'] == 37; assert a['missing_total'] == 0 and a['duplicate_rows'] == 0; assert a['target_counts'] == {'Graduate': 2209, 'Dropout': 1421, 'Enrolled': 794}; assert len(a['timing_sensitive_columns']) == 12; print('audit JSON consistent')\"",
+          "result": "PASS",
+          "exit_code": 0,
+          "output": "audit JSON consistent"
+        },
+        {
           "label": "real-data schema validation",
-          "command": ".venv/bin/python -c \"from basira.data.loaders import read_uci697; from basira.data.schema import build_uci697_schema; frame = read_uci697('data/raw/uci_697/data.csv'); print('validated', build_uci697_schema().validate(frame).shape)\"",
+          "command": ".venv/bin/python -c \"from basira.data import read_uci697, validate_uci697; frame = read_uci697('data/raw/uci_697/data.csv'); print('validated', validate_uci697(frame).shape)\"",
           "result": "PASS",
           "exit_code": 0,
           "output": "validated (4424, 37)"
@@ -79,32 +86,32 @@
           "command": "make verify",
           "result": "PASS",
           "exit_code": 0,
-          "output": ".venv/bin/python -m ruff check src tests scripts\nAll checks passed!\n.venv/bin/python -m ruff format --check src tests scripts\n35 files already formatted\n.venv/bin/python -m mypy src\nSuccess: no issues found in 15 source files\n.venv/bin/python scripts/check_structure.py\nSTRUCTURE CHECK PASSED\n.venv/bin/python scripts/check_docs.py\nDOC CHECK PASSED\n.venv/bin/python scripts/check_no_secrets.py\nSECRET CHECK PASSED\n.venv/bin/python scripts/check_repro.py\nREPRO CHECK PASSED (seed=42, deterministic RNG)\n.venv/bin/python scripts/check_opencode_config.py\nOPENCODE CONFIG CHECK PASSED\n.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api\n...........................s                                             [100%]\n27 passed, 1 skipped in 0.76s\nVERIFY: all checks passed"
+          "output": ".venv/bin/python -m ruff check src tests scripts\nAll checks passed!\n.venv/bin/python -m ruff format --check src tests scripts\n39 files already formatted\n.venv/bin/python -m mypy src\nSuccess: no issues found in 17 source files\n.venv/bin/python scripts/check_structure.py\nSTRUCTURE CHECK PASSED\n.venv/bin/python scripts/check_docs.py\nDOC CHECK PASSED\n.venv/bin/python scripts/check_no_secrets.py\nSECRET CHECK PASSED\n.venv/bin/python scripts/check_repro.py\nREPRO CHECK PASSED (seed=42, deterministic RNG)\n.venv/bin/python scripts/check_opencode_config.py\nOPENCODE CONFIG CHECK PASSED\n.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api\n...........................................s                             [100%]\n43 passed, 1 skipped in 1.04s\nVERIFY: all checks passed"
         }
       ],
       "findings": [
         "Audit: 4,424 rows x 37 columns (36 features + Target), 0 missing values, 0 duplicate rows, no constant columns.",
         "Target counts: Graduate 2,209; Dropout 1,421; Enrolled 794. Binary target n=3,630 (1,421 positive / 2,209 negative).",
-        "12 curricular-unit columns are timing-sensitive (1st/2nd semester), not enrollment-time features; reported in reports/data_audit_uci697.json.",
+        "12 curricular-unit columns are timing-sensitive (1st/2nd semester), not enrollment-time features.",
         "PASS status policy is enforced in code: a report cannot claim PASS when any captured check fails; verified by unit tests."
       ],
       "limitations": [
-        "Real-data checks need data/raw/uci_697/data.csv, which is gitignored; CI exercises synthetic fixtures only.",
-        "No clean-clone re-run on this branch; the previous clean clone covered the pre-audit tree.",
+        "This record was regenerated at the consolidated Phase 1 commit; the original T-102 evidence remains in git history.",
+        "Real-data checks require the gitignored raw CSV; CI exercises synthetic fixtures only.",
         "The audit is descriptive; it does not establish causality or prove the absence of leakage."
       ],
       "next_steps": [
-        "T-103 unified schema/loaders; T-104 OULAD mapping draft (cross-dataset only)."
+        "T-103 unified schema/loaders; T-104 OULAD mapping draft; T-105 gate evidence."
       ]
     },
     {
       "id": "T-103",
       "title": "Unified schema, mapping, and loaders",
-      "date": "2026-12-12T14:17:31Z",
-      "branch": "feature/p1-loaders",
-      "commit": "f414bda",
+      "date": "2026-12-12T18:05:00Z",
+      "branch": "develop",
+      "commit": "38c9389",
       "status": "PASS",
-      "summary": "Leakage-safe label mapping, strict schema validation, and reproducible loader hashes.",
+      "summary": "Re-verification of leakage-safe label mapping, strict schema validation, and reproducible loader hashes at the consolidated Phase 1 gate commit.",
       "checks": [
         {
           "label": "unified data tests",
@@ -125,7 +132,7 @@
           "command": "make verify",
           "result": "PASS",
           "exit_code": 0,
-          "output": ".venv/bin/python -m ruff check src tests scripts\nAll checks passed!\n.venv/bin/python -m ruff format --check src tests scripts\n39 files already formatted\n.venv/bin/python -m mypy src\nSuccess: no issues found in 17 source files\n.venv/bin/python scripts/check_structure.py\nSTRUCTURE CHECK PASSED\n.venv/bin/python scripts/check_docs.py\nDOC CHECK PASSED\n.venv/bin/python scripts/check_no_secrets.py\nSECRET CHECK PASSED\n.venv/bin/python scripts/check_repro.py\nREPRO CHECK PASSED (seed=42, deterministic RNG)\n.venv/bin/python scripts/check_opencode_config.py\nOPENCODE CONFIG CHECK PASSED\n.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api\n...........................................s                             [100%]\n43 passed, 1 skipped in 1.38s\nVERIFY: all checks passed"
+          "output": ".venv/bin/python -m ruff check src tests scripts\nAll checks passed!\n.venv/bin/python -m ruff format --check src tests scripts\n39 files already formatted\n.venv/bin/python -m mypy src\nSuccess: no issues found in 17 source files\n.venv/bin/python scripts/check_structure.py\nSTRUCTURE CHECK PASSED\n.venv/bin/python scripts/check_docs.py\nDOC CHECK PASSED\n.venv/bin/python scripts/check_no_secrets.py\nSECRET CHECK PASSED\n.venv/bin/python scripts/check_repro.py\nREPRO CHECK PASSED (seed=42, deterministic RNG)\n.venv/bin/python scripts/check_opencode_config.py\nOPENCODE CONFIG CHECK PASSED\n.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api\n...........................................s                             [100%]\n43 passed, 1 skipped in 1.06s\nVERIFY: all checks passed"
         }
       ],
       "findings": [
@@ -134,19 +141,21 @@
         "Validation rejects missing/extra columns, dtype mismatches, and unknown labels, raising DataValidationError."
       ],
       "limitations": [
+        "The loader returns all 36 features, including the 12 timing-sensitive curricular-unit columns; there is no automated prediction-point cutoff yet. Phase 2 must enforce one.",
         "Real-data checks require the gitignored raw CSV; CI exercises synthetic fixtures only.",
-        "Schema validation checks structure, dtypes, and labels; it does not prove the absence of leakage or validate undocumented value ranges."
+        "Schema validation checks structure, dtypes, and labels; it does not prove the absence of leakage or validate undocumented value ranges.",
+        "This record was regenerated at the consolidated Phase 1 commit; its original evidence remains in git history."
       ],
       "next_steps": [
-        "T-104 OULAD mapping draft (cross-dataset only; no merge)."
+        "T-104 OULAD mapping draft; T-105 final gate evidence."
       ]
     },
     {
       "id": "T-104",
       "title": "OULAD secondary dataset mapping draft",
-      "date": "2026-12-12T14:22:26Z",
-      "branch": "feature/p1-oulad-draft",
-      "commit": "c94e35c",
+      "date": "2026-12-12T18:05:13Z",
+      "branch": "develop",
+      "commit": "38c9389",
       "status": "PASS",
       "summary": "Docs-only mapping draft and leakage review for OULAD; no merge, no raw-data download, no loader.",
       "checks": [
@@ -169,18 +178,18 @@
           "command": "make verify",
           "result": "PASS",
           "exit_code": 0,
-          "output": ".venv/bin/python -m ruff check src tests scripts\nAll checks passed!\n.venv/bin/python -m ruff format --check src tests scripts\n39 files already formatted\n.venv/bin/python -m mypy src\nSuccess: no issues found in 17 source files\n.venv/bin/python scripts/check_structure.py\nSTRUCTURE CHECK PASSED\n.venv/bin/python scripts/check_docs.py\nDOC CHECK PASSED\n.venv/bin/python scripts/check_no_secrets.py\nSECRET CHECK PASSED\n.venv/bin/python scripts/check_repro.py\nREPRO CHECK PASSED (seed=42, deterministic RNG)\n.venv/bin/python scripts/check_opencode_config.py\nOPENCODE CONFIG CHECK PASSED\n.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api\n...........................................s                             [100%]\n43 passed, 1 skipped in 1.02s\nVERIFY: all checks passed"
+          "output": ".venv/bin/python -m ruff check src tests scripts\nAll checks passed!\n.venv/bin/python -m ruff format --check src tests scripts\n39 files already formatted\n.venv/bin/python -m mypy src\nSuccess: no issues found in 17 source files\n.venv/bin/python scripts/check_structure.py\nSTRUCTURE CHECK PASSED\n.venv/bin/python scripts/check_docs.py\nDOC CHECK PASSED\n.venv/bin/python scripts/check_no_secrets.py\nSECRET CHECK PASSED\n.venv/bin/python scripts/check_repro.py\nREPRO CHECK PASSED (seed=42, deterministic RNG)\n.venv/bin/python scripts/check_opencode_config.py\nOPENCODE CONFIG CHECK PASSED\n.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api\n...........................................s                             [100%]\n43 passed, 1 skipped in 1.12s\nVERIFY: all checks passed"
         }
       ],
       "findings": [
         "Primary target mapping is Withdrawn=1 vs Pass/Distinction=0, with Fail excluded; a sensitivity run treating Fail as non-dropout is required.",
         "id_student must be the group-split key because students repeat across module presentations; date_unregistration and post-cutoff assessment/VLE data are flagged as leakage.",
-        "OULAD license CC BY 4.0 and DOI 10.1038/sdata.2017.171 were verified on 2026-12-12 via the published dataset record."
+        "OULAD license CC BY 4.0 and DOI 10.1038/sdata.2017.171 verified on 2026-12-12 at https://doi.org/10.1038/sdata.2017.171."
       ],
       "limitations": [
         "OULAD raw files were not downloaded; target counts, missingness, and columns are not audited in this task.",
         "No OULAD loader or harmonization code exists yet; mapping is based on the published data dictionary.",
-        "This record was regenerated after rebasing the T-104 branch; it supersedes the pre-rebase record."
+        "This record was regenerated at the consolidated Phase 1 commit; its original evidence remains in git history."
       ],
       "next_steps": [
         "Phase 1 gate review; future OULAD audit/loader requires approval and a defined prediction cutoff."
@@ -189,49 +198,59 @@
     {
       "id": "T-105",
       "title": "Phase 1 gate verification",
-      "date": "2026-12-12T14:27:10Z",
+      "date": "2026-12-12T18:07:10Z",
       "branch": "develop",
-      "commit": "d30b57a",
+      "commit": "38c9389",
       "status": "PASS",
-      "summary": "Fresh verification for the Phase 1 gate: full verify, consolidated QA integrity, and a clean-clone setup/verify run.",
+      "summary": "Corrected gate evidence: full verify, independent real-data audit, prior-record integrity, and a clean clone that prints the exact verified commit.",
       "checks": [
         {
           "label": "full verify",
           "command": "make verify",
           "result": "PASS",
           "exit_code": 0,
-          "output": ".venv/bin/python -m ruff check src tests scripts\nAll checks passed!\n.venv/bin/python -m ruff format --check src tests scripts\n39 files already formatted\n.venv/bin/python -m mypy src\nSuccess: no issues found in 17 source files\n.venv/bin/python scripts/check_structure.py\nSTRUCTURE CHECK PASSED\n.venv/bin/python scripts/check_docs.py\nDOC CHECK PASSED\n.venv/bin/python scripts/check_no_secrets.py\nSECRET CHECK PASSED\n.venv/bin/python scripts/check_repro.py\nREPRO CHECK PASSED (seed=42, deterministic RNG)\n.venv/bin/python scripts/check_opencode_config.py\nOPENCODE CONFIG CHECK PASSED\n.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api\n...........................................s                             [100%]\n43 passed, 1 skipped in 1.06s\nVERIFY: all checks passed"
+          "output": ".venv/bin/python -m ruff check src tests scripts\nAll checks passed!\n.venv/bin/python -m ruff format --check src tests scripts\n39 files already formatted\n.venv/bin/python -m mypy src\nSuccess: no issues found in 17 source files\n.venv/bin/python scripts/check_structure.py\nSTRUCTURE CHECK PASSED\n.venv/bin/python scripts/check_docs.py\nDOC CHECK PASSED\n.venv/bin/python scripts/check_no_secrets.py\nSECRET CHECK PASSED\n.venv/bin/python scripts/check_repro.py\nREPRO CHECK PASSED (seed=42, deterministic RNG)\n.venv/bin/python scripts/check_opencode_config.py\nOPENCODE CONFIG CHECK PASSED\n.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api\n...........................................s                             [100%]\n43 passed, 1 skipped in 1.50s\nVERIFY: all checks passed"
         },
         {
-          "label": "consolidated QA integrity",
-          "command": ".venv/bin/python -c \"import json; from basira.reporting.qa import validate_collection; c = json.loads(open('reports/qa/qa_report.json').read()); validate_collection(c); print([(r['id'], r['status']) for r in c['reports']])\"",
+          "label": "real-data audit reproduction",
+          "command": ".venv/bin/python -c \"import json; from basira.data import load_uci697_dropout, read_uci697, sample_hash; a = json.load(open('reports/data_audit_uci697.json'))['audit']; raw = read_uci697('data/raw/uci_697/data.csv'); assert raw.shape == (a['n_rows'], a['n_columns']); assert int(raw.isna().sum().sum()) == a['missing_total'] == 0; assert int(raw.duplicated().sum()) == a['duplicate_rows'] == 0; assert raw['Target'].value_counts().to_dict() == a['target_counts']; X, y = load_uci697_dropout('data/raw/uci_697/data.csv'); print('audit reproduced', raw.shape, 'sample_hash', sample_hash(X, y))\"",
           "result": "PASS",
           "exit_code": 0,
-          "output": "[('T-101', 'PASS'), ('T-102', 'PASS'), ('T-103', 'PASS'), ('T-104', 'PASS'), ('T-105', 'FAIL')]"
+          "output": "audit reproduced (4424, 37) sample_hash 40161ae440b2a648d0b3f2b095f4d92537cdce8893430c2b01176690e45fa137"
+        },
+        {
+          "label": "prior-record integrity",
+          "command": ".venv/bin/python -c \"import json; from basira.reporting.qa import validate_collection; c = json.loads(open('reports/qa/qa_report.json').read()); validate_collection(c); prior = [(r['id'], r['status']) for r in c['reports'] if r['id'] != 'T-105']; assert prior and all(status == 'PASS' for _, status in prior), prior; print('prior records', prior)\"",
+          "result": "PASS",
+          "exit_code": 0,
+          "output": "prior records [('T-101', 'PASS'), ('T-102', 'PASS'), ('T-103', 'PASS'), ('T-104', 'PASS')]"
         },
         {
           "label": "clean-clone setup and verify",
-          "command": "bash -c 'tmp=$(mktemp -d /tmp/basira-gate-XXXXXX); git clone -q --branch develop . \"$tmp\"; make -C \"$tmp\" setup >/dev/null; make -C \"$tmp\" verify'",
+          "command": "bash -c 'tmp=$(mktemp -d /tmp/basira-gate-XXXXXX); git clone -q --branch develop . \"$tmp\"; test -f \"$tmp/reports/gate_phase_1.md\"; test -f \"$tmp/reports/qa/qa_report.json\"; make -C \"$tmp\" setup >/dev/null; make -C \"$tmp\" verify; commit=$(git -C \"$tmp\" rev-parse --short HEAD); echo \"clone_commit=$commit gate_report=present qa_report=present\"'",
           "result": "PASS",
           "exit_code": 0,
-          "output": "make: Entering directory '/tmp/basira-gate-AG6xif'\n.venv/bin/python -m ruff check src tests scripts\nAll checks passed!\n.venv/bin/python -m ruff format --check src tests scripts\n39 files already formatted\n.venv/bin/python -m mypy src\nSuccess: no issues found in 17 source files\n.venv/bin/python scripts/check_structure.py\nSTRUCTURE CHECK PASSED\n.venv/bin/python scripts/check_docs.py\nDOC CHECK PASSED\n.venv/bin/python scripts/check_no_secrets.py\nSECRET CHECK PASSED\n.venv/bin/python scripts/check_repro.py\nREPRO CHECK PASSED (seed=42, deterministic RNG)\n.venv/bin/python scripts/check_opencode_config.py\nOPENCODE CONFIG CHECK PASSED\n.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api\n...........................................s                             [100%]\n43 passed, 1 skipped in 2.91s\nVERIFY: all checks passed\nmake: Leaving directory '/tmp/basira-gate-AG6xif'\nPython 3.12 is already installed\nUsing CPython 3.12.16\nCreating virtual environment at: .venv\nActivate with: source .venv/bin/activate\nResolved 41 packages in 29ms\n   Building basira @ file:///tmp/basira-gate-AG6xif\n      Built basira @ file:///tmp/basira-gate-AG6xif\nPrepared 1 package in 515ms\nwarning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.\n         If the cache and target directories are on different filesystems, hardlinking may not be supported.\n         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.\nInstalled 41 packages in 472ms\n + annotated-types==0.8.0\n + ast-serialize==0.13.1\n + attrs==26.1.0\n + basira==0.1.0.dev0 (from file:///tmp/basira-gate-AG6xif)\n + cfgv==3.5.0\n + coverage==7.18.0\n + distlib==0.4.5\n + filelock==4.5.1\n + identify==2.6.20\n + iniconfig==2.3.1\n + jsonschema==4.26.0\n + jsonschema-specifications==2025.9.1\n + librt==0.17.0\n + mypy==2.4.1\n + mypy-extensions==1.2.0\n + nodeenv==1.12.0\n + numpy==2.5.5\n + packaging==26.4\n + pandas==3.1.2\n + pandera==0.36.0\n + pathspec==1.1.1\n + platformdirs==4.14.10\n + pluggy==1.7.0\n + pre-commit==4.7.0\n + pydantic==2.14.4\n + pydantic-core==2.50.5\n + pygments==2.21.0\n + pytest==9.2.0\n + pytest-cov==7.1.0\n + python-dateutil==4.0.0\n + python-discovery==1.9.11\n + pyyaml==6.0.4\n + referencing==0.37.0\n + rpds-py==2026.9.1\n + ruff==0.17.7\n + typeguard==4.7.0\n + typing-extensions==4.16.0\n + typing-inspect==0.9.0\n + typing-inspection==0.4.5\n + tzdata==2026.6\n + virtualenv==21.17.4"
+          "output": "make: Entering directory '/tmp/basira-gate-8eX2dN'\n.venv/bin/python -m ruff check src tests scripts\nAll checks passed!\n.venv/bin/python -m ruff format --check src tests scripts\n39 files already formatted\n.venv/bin/python -m mypy src\nSuccess: no issues found in 17 source files\n.venv/bin/python scripts/check_structure.py\nSTRUCTURE CHECK PASSED\n.venv/bin/python scripts/check_docs.py\nDOC CHECK PASSED\n.venv/bin/python scripts/check_no_secrets.py\nSECRET CHECK PASSED\n.venv/bin/python scripts/check_repro.py\nREPRO CHECK PASSED (seed=42, deterministic RNG)\n.venv/bin/python scripts/check_opencode_config.py\nOPENCODE CONFIG CHECK PASSED\n.venv/bin/python -m pytest tests/unit tests/integration tests/leakage tests/api\n...........................................s                             [100%]\n43 passed, 1 skipped in 3.43s\nVERIFY: all checks passed\nmake: Leaving directory '/tmp/basira-gate-8eX2dN'\nclone_commit=38c9389 gate_report=present qa_report=present\nPython 3.12 is already installed\nUsing CPython 3.12.16\nCreating virtual environment at: .venv\nActivate with: source .venv/bin/activate\nResolved 41 packages in 3.85s\n   Building basira @ file:///tmp/basira-gate-8eX2dN\nDownloading virtualenv (2.9MiB)\n      Built basira @ file:///tmp/basira-gate-8eX2dN\n Downloaded virtualenv\nPrepared 4 packages in 1m 06s\nwarning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.\n         If the cache and target directories are on different filesystems, hardlinking may not be supported.\n         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.\nInstalled 41 packages in 581ms\n + annotated-types==0.8.0\n + ast-serialize==0.13.1\n + attrs==26.1.0\n + basira==0.1.0.dev0 (from file:///tmp/basira-gate-8eX2dN)\n + cfgv==3.5.0\n + coverage==7.18.0\n + distlib==0.4.5\n + filelock==4.5.2\n + identify==2.6.20\n + iniconfig==2.3.1\n + jsonschema==4.26.0\n + jsonschema-specifications==2025.9.1\n + librt==0.17.0\n + mypy==2.4.1\n + mypy-extensions==1.2.0\n + nodeenv==1.12.0\n + numpy==2.5.5\n + packaging==26.4\n + pandas==3.1.2\n + pandera==0.36.0\n + pathspec==1.1.1\n + platformdirs==4.14.10\n + pluggy==1.7.0\n + pre-commit==4.7.0\n + pydantic==2.14.4\n + pydantic-core==2.50.5\n + pygments==2.21.0\n + pytest==9.2.0\n + pytest-cov==7.1.0\n + python-dateutil==4.0.0\n + python-discovery==1.9.12\n + pyyaml==6.0.4\n + referencing==0.37.0\n + rpds-py==2026.9.1\n + ruff==0.17.7\n + typeguard==4.7.0\n + typing-extensions==4.16.0\n + typing-inspect==0.9.0\n + typing-inspection==0.4.5\n + tzdata==2026.6\n + virtualenv==21.17.5"
         },
         {
-          "label": "gate report present",
-          "command": ".venv/bin/python -c \"from pathlib import Path; text = Path('reports/gate_phase_1.md').read_text(); required = ['Phase 1 Gate Report', 'awaiting human approval', 'Phase 2 proposal', 'Honest limitations']; missing = [item for item in required if item not in text]; assert not missing, missing; print('gate report sections present')\"",
+          "label": "gate report limitations present",
+          "command": ".venv/bin/python -c \"from pathlib import Path; text = Path('reports/gate_phase_1.md').read_text(); required = ['no automated', 'Unpublished branch', 'T-101/T-102 records were regenerated', 'first T-105 attempt']; missing = [item for item in required if item not in text]; assert not missing, missing; print('gate limitations present')\"",
           "result": "PASS",
           "exit_code": 0,
-          "output": "gate report sections present"
+          "output": "gate limitations present"
         }
       ],
       "findings": [
-        "Phase 1 QA records T-101..T-104 are all PASS in the consolidated collection; T-105 adds this gate verification record.",
-        "A fresh clone of develop at eebcfe8 completed make setup and make verify with 43 passed and 1 skipped (FastAPI placeholder, Phase 4).",
-        "The first T-105 attempt failed because the shell expanded the clean-clone temp path before capture; the corrected command passes and replaces that record."
+        "Prior QA records T-101..T-104 are PASS; T-105 checks them explicitly and is written only after this check finishes.",
+        "The clean-clone check prints its exact commit after verification and confirms the gate report and consolidated QA JSON exist in the clone; captured output contains 43 passed / 1 skipped.",
+        "Real-data audit figures are recomputed from the raw CSV and compared with reports/data_audit_uci697.json, not merely copied.",
+        "The prior T-105 record was invalid: its integrity check listed T-105 as FAIL while still passing. This record replaces it and the check now asserts all prior records are PASS."
       ],
       "limitations": [
-        "Clean-clone verification excludes gitignored raw data; real-data schema/audit checks were run only in the working repository.",
-        "Phase 1 is not approved yet; no Phase 2 work has started."
+        "Local develop is unpushed; the gate applies to this local branch only.",
+        "The clean clone excludes the gitignored raw CSV, so real-data audit reproduction runs only in the working repository.",
+        "T-105 cannot include itself in the clean clone; its evidence is generated immediately after the clone verified prior records.",
+        "The loader still exposes 12 timing-sensitive semester features without an automated cutoff; Phase 2 must enforce the prediction point."
       ],
       "next_steps": [
         "Owner decision on reports/gate_phase_1.md before Phase 2."
