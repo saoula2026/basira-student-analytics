@@ -164,3 +164,36 @@ explicitly approved).
 - Evidence: `make phase3` end-to-end rerun (resumed after a server restart; tables identical);
   `make verify` 111 passed / 1 skipped at `92860e1`; fresh clone at `e3953e4` exit 0
   (59 passed / 13 skipped on `.[dev]`).
+
+## Phase 4 — Product (done, gate pending)
+
+### T-401 FastAPI service
+- Phase: 4 — Status: done
+- Goal: Report-table endpoints + train-only predictor with Pydantic I/O and tests.
+- Acceptance: `TestClient` tests pass locally; endpoints skip cleanly without the `api` extra.
+- Implemented: `src/basira/api/{app,schemas,service}.py`, `tests/api/test_app.py`, `make api`.
+
+### T-402 Fairness screen + SHAP local cases
+- Phase: 4 — Status: done
+- Goal: Train-OOF subgroup screen (no extra test touch); committed local-case drivers.
+- Acceptance: fairness CSV/figure/report; `rq4_local_cases.csv` served by the API.
+- Implemented: `src/basira/evaluation/fairness.py`, `scripts/run_phase4_fairness.py`, `make fairness`;
+  flag: scholarship-holder dropout recall 0.454 vs 0.847 on train OOF.
+
+### T-403 React dashboard
+- Phase: 4 — Status: done
+- Goal: Overview / Performance / SHAP Explorer / Predict pages over the API.
+- Acceptance: `npm run build` (tsc + Vite) passes; dev server serves the app.
+- Implemented: `dashboard/` (Vite 5 + React 18 + TS, CSS bars, no router/chart deps), `make dashboard`.
+
+### T-404 End-to-end demo check
+- Phase: 4 — Status: done
+- Goal: Live API + dashboard smoke with the median demo profile.
+- Acceptance: `/health`, `/summary`, SHAP/fairness endpoints and `POST /predict` succeed; build passes.
+- Evidence: median profile predicted p=0.209 (label graduate) against the live API.
+
+### T-405 Phase 4 gate report
+- Phase: 4 — Status: done (awaiting owner approval)
+- Goal: Gate evidence, honest limitations, Phase 5 proposal.
+- Acceptance: `reports/gate_phase_4.md` committed; owner approval requested before Phase 5.
+- Evidence: `make verify` green; fresh-clone check recorded in the gate report.

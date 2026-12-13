@@ -1,6 +1,6 @@
 # PROJECT MEMORY — Basira
 
-_Last updated: 2026-12-13 by agent (Phase 3 RQ1–RQ5 complete; gate report written, approval pending)._
+_Last updated: 2026-12-13 by agent (Phase 4 product demo complete; gate report written, approval pending)._
 
 ## 1. Identity
 - Name: Basira (بصيرة) — Cost-Aware, Explainable Student Analytics Framework
@@ -44,8 +44,16 @@ _Last updated: 2026-12-13 by agent (Phase 3 RQ1–RQ5 complete; gate report writ
   RQ2 OULAD cross-dataset transfer drops modestly with no merge (D-004/D-016); RQ3 selects Logistic
   Regression under the cheapest-within-1-std rule; RQ4/RQ5 SHAP is stable across refit seeds with
   first-semester approved units dominant and explicit non-causal caveats.
-- Phase 3 gate report `reports/gate_phase_3.md` written — **awaiting owner approval; do not start Phase 4**.
-  Reproduce all RQs with `uv pip install -e ".[dev,ml]" && make phase3` (raw UCI/OULAD CSVs required locally).
+- Phase 3 gate report `reports/gate_phase_3.md` written and approved by the owner's
+  "continue plan" instruction (2026-12-13). Reproduce all RQs with
+  `uv pip install -e ".[dev,ml]" && make phase3` (raw UCI/OULAD CSVs required locally).
+- Phase 4 (T-401–T-405) implementation complete: FastAPI over committed report tables +
+  train-only LR predictor (`make api`), train-OOF fairness screen flagging a scholarship-holder
+  recall gap (0.454 vs 0.847), React dashboard (Overview/Performance/SHAP/Predict,
+  `make dashboard`), live demo verified (median profile p=0.209). See D-017.
+- Phase 4 gate report `reports/gate_phase_4.md` written — **awaiting owner approval; do not start Phase 5**.
+  Demo: `uv pip install -e ".[dev,ml,api]"`, local UCI CSV at `data/raw/uci_697/data.csv`,
+  then `make api` + `make dashboard` in two terminals.
 
 ## 4. Locked decisions
 - D-001: Project name = Basira
@@ -91,6 +99,11 @@ _Last updated: 2026-12-13 by agent (Phase 3 RQ1–RQ5 complete; gate report writ
   user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-13 — Phase 4 complete (T-401–T-405): FastAPI (`e53b5aa`) over committed tables +
+  train-only predictor; fairness screen + SHAP local cases (`c16ae4c`) — scholarship-holder
+  train-OOF recall 0.454 vs 0.847 flagged, no test touch; React dashboard (`06fa2cc`,
+  Vite build clean) + live demo verified. Gate report `reports/gate_phase_4.md` written;
+  **awaiting owner APPROVED / CHANGES REQUESTED — no Phase 5 started**.
 - 2026-12-13 — Phase 3 complete (T-301–T-305): RQ1 no outlier-removal gain; RQ2 OULAD transfer
   modest drop, no merge; RQ3 Logistic Regression selected by cheapest-within-1-std rule; RQ4/RQ5
   SHAP stable (approved units dominant) with non-causal caveats. `make phase3` + gate report

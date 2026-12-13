@@ -41,10 +41,14 @@
   `reports/gate_phase_3.md` written and **awaiting owner approval**.
 
 ## Phase 4 — Product (weeks 4–6)
-- [ ] FastAPI endpoints + tests.
-- [ ] React dashboard pages.
-- [ ] Integrate SHAP explorer and performance pages.
-- **Done when:** end-to-end demo works locally from a clean clone.
+- [x] FastAPI endpoints + tests.
+- [x] React dashboard pages.
+- [x] Integrate SHAP explorer and performance pages.
+- **Done when:** end-to-end demo works locally from a clean clone. — Met: API + dashboard demo
+  verified locally (live `/health`, `/summary`, SHAP/fairness endpoints, median-profile predict
+  p=0.209, Vite build); `make verify` green; gate report `reports/gate_phase_4.md` written and
+  **awaiting owner approval**. Demo extras (`.[ml,api]`, npm install, local UCI CSV) are documented
+  in `README.md`; a dev-only clean clone still passes `make verify` (API/ml tests skip).
 
 ## Phase 5 — Documentation & polish (week 6–7)
 - [ ] README with architecture diagram, results, screenshots, limitations.

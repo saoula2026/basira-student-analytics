@@ -7,8 +7,9 @@ risk detection, paired with a FastAPI + React decision-support dashboard. It is 
 **production-oriented research prototype** — not "production-ready" — built on public datasets
 with honest reporting of limits.
 
-**Status:** Phase 0 bootstrap — scaffold, docs, governance, OpenCode configuration, and
-verification tooling are in place (gate report pending). Research core starts in Phase 1.
+**Status:** Phases 0–3 complete (methodology core + RQ1–RQ5 research value); Phase 4 product
+demo complete (FastAPI + React dashboard + fairness screen — see `reports/gate_phase_4.md`,
+approval pending). Phase 5 documentation polish is next.
 
 ## Why Basira
 
@@ -60,6 +61,19 @@ make test      # unit, integration, leakage, API tests
 make verify    # lint + format + typecheck + docs/structure/secrets/repro/config checks + tests
 ```
 
+Full product demo (API + dashboard):
+
+```bash
+uv pip install -e ".[dev,ml,api]"   # FastAPI/uvicorn/sklearn/SHAP extras
+# place the UCI #697 CSV at data/raw/uci_697/data.csv (gitignored; see docs/DATASET_STRATEGY.md)
+make api          # terminal 1: http://127.0.0.1:8000/health
+make dashboard    # terminal 2: http://127.0.0.1:5173 (npm install + Vite dev server)
+make dashboard-build  # production build/typecheck only (dashboard/dist, gitignored)
+```
+
+Read endpoints serve the committed `reports/tables/*.csv` artefacts, so they work without raw
+data; `POST /api/v1/predict` additionally needs the local UCI CSV and the `ml` extra.
+
 Optional local inference (requires an approved llama.cpp install and model):
 
 ```bash
@@ -84,7 +98,7 @@ reports/           figures, tables, gate reports
 - [`AGENTS.md`](AGENTS.md) — agent rules, skills policy, LLM/provider policy, verification gates
 - [`docs/AGENT_PROTOCOL.md`](docs/AGENT_PROTOCOL.md) — autonomous loop + phase gates
 - [`docs/GIT_FLOW.md`](docs/GIT_FLOW.md) — branches, Conventional Commits, PR rules
-- [`docs/DECISIONS.md`](docs/DECISIONS.md) — D-001 … D-008
+- [`docs/DECISIONS.md`](docs/DECISIONS.md) — D-001 … D-017
 - [`PROJECT_MEMORY.md`](PROJECT_MEMORY.md) — current state and session log
 
 ## Documentation

@@ -287,3 +287,33 @@
   causal or deployment claims. Raw OULAD data stays gitignored under `data/external/`.
 - Revisit when: a full OULAD archive (including `studentVle.csv`) becomes available at usable
   speed, or a different secondary dataset is approved.
+
+## D-017 Phase 4 product demo: committed-table API, train-only predictor/fairness, dep-light dashboard
+- Date: 2026-12-13
+- Status: accepted (Phase 4)
+- Context: Phase 4 needs a working FastAPI + React demo without breaking `.[dev]`-only
+  clean-clone verification, without committing model binaries or raw data, and without
+  touching the locked test split for any new fitting or evaluation.
+- Options considered:
+  1. Serve committed `reports/tables/*.csv`; lazily train the RQ3-selected Logistic Regression
+     on the locked train split when the local UCI CSV exists (503 otherwise); fairness on
+     train out-of-fold predictions; hand-pinned Vite/React/TS dashboard with CSS bars
+     (selected).
+  2. Ship a fitted model binary — rejected: binaries/data stay out of git by policy.
+  3. Train the predictor on all rows or audit fairness on the locked test split — rejected:
+     weakens the Phase 2 leakage/test-lock discipline for a demo.
+  4. Add router/charting/UI dependencies — rejected: unnecessary surface for four tab pages.
+- Decision:
+  - API reads only committed CSVs plus env-configured local inputs
+    (`BASIRA_REPORTS_DIR`, `BASIRA_DATA_PATH`); `POST /api/v1/predict` validates the exact
+    30-feature prediction-point set (post-cutoff keys -> 422) and trains on train rows only.
+  - Fairness screening uses 5-fold train OOF scores at threshold 0.5 with <30-row/single-class
+    suppression; it must not be used for per-group threshold tuning.
+  - Frontend: Vite 5 + React 18 + TypeScript, `package-lock.json` committed, `node_modules/`
+    and `dashboard/dist/` gitignored; API base via `VITE_API_BASE_URL`.
+  - `httpx>=0.27` added to the `dev` extra solely so FastAPI `TestClient` tests can run;
+    API tests `importorskip("fastapi")` so dev-only clones still pass `make verify`.
+- Consequences: the demo needs the `.[ml,api]` extras, `npm install`, and the local UCI CSV
+  for prediction; all read-only pages work from committed tables alone. The scholarship-holder
+  recall gap found by the screen must be disclosed wherever scores are shown.
+- Revisit when: a model-serving artifact policy exists, or Phase 6 production steps are approved.
