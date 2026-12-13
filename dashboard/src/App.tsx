@@ -264,7 +264,10 @@ function Performance({
   transfer: Row[];
 }) {
   const baseline = frontier.filter((r) => r["variant"] === "baseline");
-  const maxCost10 = baseline.reduce((m, r) => Math.max(m, num(r, "cost_10")), 0);
+  const maxCost10 = baseline.reduce((m, r) => {
+    const value = num(r, "cost_10");
+    return Number.isFinite(value) ? Math.max(m, value) : m;
+  }, 0);
   return (
     <main>
       <section className="panel">
@@ -376,7 +379,10 @@ function ShapExplorer({
     .filter((r) => String(r["model"]) === activeModel)
     .sort((a, b) => num(a, "rank") - num(b, "rank"))
     .slice(0, 12);
-  const maxTop = top.reduce((m, r) => Math.max(m, num(r, "mean_abs_shap")), 0);
+  const maxTop = top.reduce((m, r) => {
+    const value = num(r, "mean_abs_shap");
+    return Number.isFinite(value) ? Math.max(m, value) : m;
+  }, 0);
 
   const caseLabels = useMemo(
     () => [...new Set(cases.map((r) => String(r["case_label"])))],
@@ -389,10 +395,10 @@ function ShapExplorer({
   const drivers = cases
     .filter((r) => String(r["case_label"]) === activeCase)
     .sort((a, b) => num(a, "rank") - num(b, "rank"));
-  const maxAbs = drivers.reduce(
-    (m, r) => Math.max(m, Math.abs(num(r, "contribution"))),
-    0,
-  );
+  const maxAbs = drivers.reduce((m, r) => {
+    const value = Math.abs(num(r, "contribution"));
+    return Number.isFinite(value) ? Math.max(m, value) : m;
+  }, 0);
 
   return (
     <main>
@@ -492,8 +498,9 @@ function PredictPage({ ready }: { ready: boolean }) {
   async function onSubmit() {
     const features: Record<string, number> = {};
     for (const f of FEATURES) {
-      const value = Number(raw[f.name]);
-      if (!Number.isFinite(value)) {
+      const text = (raw[f.name] ?? "").trim();
+      const value = Number(text);
+      if (text === "" || !Number.isFinite(value)) {
         setError(`Field "${f.name}" must be a number (got "${raw[f.name]}").`);
         setResult(null);
         return;
@@ -578,6 +585,12 @@ function PredictPage({ ready }: { ready: boolean }) {
             </p>
           </div>
         ) : null}
+        <Caveat>
+          Fairness screening (train out-of-fold) found lower dropout recall for
+          scholarship holders (0.454 vs 0.847). See the Overview fairness table and
+          the Phase 4 fairness report before using any score; this demo is not a
+          fairness certification.
+        </Caveat>
       </section>
     </main>
   );
