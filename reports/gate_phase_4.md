@@ -29,7 +29,7 @@ capture (Phase 5), any threshold/model change from fairness results.
 | Live API smoke | `GET /health` → ok, `prediction_ready: true`; `/api/v1/summary` → LR CV 0.879 / test 0.891; `/api/v1/shap/importance` and `/api/v1/fairness` serve committed rows |
 | Live predict | Median train profile (30 features) → `dropout_probability 0.209`, label graduate at 0.5 |
 | Frontend | `npm install` exit 0 (~seconds, lockfile committed); `npm run build` exit 0 (`tsc --noEmit` strict clean + Vite build, JS 160 kB / gzip 51 kB); Vite dev server served the app on 127.0.0.1:5173 |
-| Fresh clone | `make setup && make verify` at the closeout commit — exact hash/counts in `PROJECT_MEMORY.md` §8 (dev-only; API/ml tests skip cleanly) |
+| Fresh clone at `68b78ff` | `make setup && make verify` exit 0; **59 passed, 14 skipped** (dev-only install; API/ml/SHAP modules skip cleanly) |
 | Locked test discipline | Predictor and fairness fit/score **train rows only**; no new test-split fitting or evaluation in Phase 4 (D-017) |
 
 Environment: Python 3.12, FastAPI 0.168.0, uvicorn 0.56.0, scikit-learn 1.10.0, SHAP 0.54.1;

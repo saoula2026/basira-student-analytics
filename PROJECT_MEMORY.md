@@ -104,6 +104,8 @@ _Last updated: 2026-12-13 by agent (Phase 4 product demo complete; gate report w
   train-OOF recall 0.454 vs 0.847 flagged, no test touch; React dashboard (`06fa2cc`,
   Vite build clean) + live demo verified. Gate report `reports/gate_phase_4.md` written;
   **awaiting owner APPROVED / CHANGES REQUESTED — no Phase 5 started**.
+  Fresh clone at HEAD 68b78ff: `make setup` + `make verify` exit 0, 59 passed / 14 skipped
+  (dev-only; API/ml/SHAP modules skip cleanly).
 - 2026-12-13 — Phase 3 complete (T-301–T-305): RQ1 no outlier-removal gain; RQ2 OULAD transfer
   modest drop, no merge; RQ3 Logistic Regression selected by cheapest-within-1-std rule; RQ4/RQ5
   SHAP stable (approved units dominant) with non-causal caveats. `make phase3` + gate report

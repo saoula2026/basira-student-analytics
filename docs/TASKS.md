@@ -196,4 +196,5 @@ explicitly approved).
 - Phase: 4 — Status: done (awaiting owner approval)
 - Goal: Gate evidence, honest limitations, Phase 5 proposal.
 - Acceptance: `reports/gate_phase_4.md` committed; owner approval requested before Phase 5.
-- Evidence: `make verify` green; fresh-clone check recorded in the gate report.
+- Evidence: `make verify` 123 passed at the closeout tree; fresh clone at `68b78ff` exit 0
+  (59 passed / 14 skipped on `.[dev]`); live API/dashboard demo verified (predict p=0.209).
