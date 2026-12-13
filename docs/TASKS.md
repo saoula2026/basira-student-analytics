@@ -96,6 +96,9 @@ explicitly approved).
 - Implemented: `src/basira/reporting/{plots,eda}.py`; executed notebook writes
   `reports/figures/eda_*.png` + `reports/tables/phase2_eda_summary.csv`; report
   `reports/phase2_eda.md`; tests in `tests/unit/test_reporting_eda.py`.
+- Owner-review fix: `make notebook` selects the project kernel and checks the raw CSV; the
+  notebook now embeds figures and computed findings; `tests/unit/test_notebook_artifacts.py`
+  guards executed/error-free/inline-figure output.
 
 ### T-202 Preprocessing pipeline + splits
 - Phase: 2 — Status: done
@@ -186,9 +189,11 @@ explicitly approved).
 - Phase: 4 — Status: done
 - Goal: Overview / Performance / SHAP Explorer / Predict pages over the API.
 - Acceptance: `npm run build` (tsc + Vite) passes; dev server serves the app.
-- Implemented: `dashboard/` (Vite 5 + React 18 + TS, CSS bars, no router/chart deps),
-  `make dashboard`; headless-browser QA verified all four tabs, median-profile 20.9%,
-  higher-risk 100%, no console errors; fairness gap disclosed on Predict.
+- Implemented: `dashboard/` (Vite 5 + React 18 + TS, hand-written CSS/SVG, no router/chart deps),
+  `make dashboard`; per-endpoint loading/retry, ARIA tabs, responsive table cards, grouped
+  predictor form, sticky result, fairness disclosure. Owner-review fix: 30/30 headless-browser
+  checks at 1440 px and 390 px (median 20.9%, higher-risk 75.1%, no clipping/overflow, no
+  console errors); `npm audit --omit=dev` 0.
 
 ### T-404 End-to-end demo check
 - Phase: 4 — Status: done
@@ -200,7 +205,9 @@ explicitly approved).
 - Phase: 4 — Status: done (awaiting owner approval)
 - Goal: Gate evidence, honest limitations, Phase 5 proposal.
 - Acceptance: `reports/gate_phase_4.md` committed; owner approval requested before Phase 5.
-- Evidence: `make verify` 124 passed at code HEAD `25ba7d8`; fresh clone at `25ba7d8` exit 0
-  (59 passed / 14 skipped on `.[dev]`); headless-browser demo (median p=0.209, higher-risk
-  100%, no console errors); independent QA audit 34/34 (locked-split hashes, train-only
-  corruption probe, fairness recomputation, API-vs-table diff).
+- Evidence: `make verify` 127 passed at code HEAD `76cc6f4`; fresh clone at `76cc6f4` exit 0
+  (62 passed / 14 skipped on `.[dev]`); `make notebook` exit 0 with 3 inline figures; 30/30
+  headless-browser checks (median p=0.209, higher-risk 75.1%, mobile card tables and chart fit,
+  partial-failure retry, no console errors); independent QA audit 34/34 (locked-split hashes,
+  train-only corruption probe, fairness recomputation, API-vs-table diff). Owner manual review
+  returned CHANGES REQUESTED; notebook/dashboard defects fixed and recorded in gate §2.2.

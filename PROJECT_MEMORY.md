@@ -1,6 +1,6 @@
 # PROJECT MEMORY — Basira
 
-_Last updated: 2026-12-13 by agent (Phase 4 independently QA-verified; gate report updated, approval pending)._
+_Last updated: 2026-12-13 by agent (Phase 4 owner-review defects fixed; gate re-presented, approval pending)._
 
 ## 1. Identity
 - Name: Basira (بصيرة) — Cost-Aware, Explainable Student Analytics Framework
@@ -17,7 +17,8 @@ _Last updated: 2026-12-13 by agent (Phase 4 independently QA-verified; gate repo
 - Model-agnostic: OpenCode is the only LLM gateway; no provider/model dependency in code.
 
 ## 3. Current state
-- Phase: 2 (Methodology core) — Phase 1 gate APPROVED by owner 2026-12-12.
+- Phase: 4 (Product) — Phase 3 gate approved 2026-12-13; Phase 4 gate re-presented and
+  **awaiting owner approval; do not start Phase 5**.
 - Done: UCI #697 selected (D-009), audit + strict pandera schema, unified loader/mapping/
   validation APIs with leakage-safety tests, OULAD mapping draft (no merge), consolidated QA
   report (`reports/qa/qa_report.json` + HTML), clean-clone `make verify` (exact HEAD 6034ff1
@@ -60,6 +61,16 @@ _Last updated: 2026-12-13 by agent (Phase 4 independently QA-verified; gate repo
   `npm audit --omit=dev` 0. Fixed `/health` 500 + training side effect (`7ef3289`), Predict-page
   fairness disclosure and form/bar hardening (`25ba7d8`). `make verify` 124 passed at `25ba7d8`;
   fresh clone at `25ba7d8` setup+verify exit 0 (59 passed / 14 skipped).
+- Owner manual review returned CHANGES REQUESTED (2026-12-13): plain notebook execution failed
+  (`ModuleNotFoundError: basira` with the system kernel, only the undocumented `JUPYTER_PATH`
+  command worked); dashboard had all-or-nothing loading, mobile table clipping/collapsed
+  captions, a clipped cost chart, a 30-field wall, no ARIA tabs, stale results, and a saturated
+  100% preset. Fixed at code HEAD `76cc6f4`: `make notebook` + inline EDA + guard test; dashboard
+  `Promise.allSettled`/retry/skeletons, responsive cards, compact mobile SVG chart, grouped
+  form, ARIA tablist, design tokens, higher-risk preset 75.1%. `make verify` **127 passed**;
+  fresh clone at `76cc6f4` 62 passed / 14 skipped; `make notebook` exit 0 (3 inline figures);
+  30/30 browser checks at 1440/390; `npm audit --omit=dev` 0. Gate §2.2 records the evidence;
+  **still awaiting owner APPROVED / CHANGES REQUESTED — no Phase 5 started**.
 
 ## 4. Locked decisions
 - D-001: Project name = Basira
@@ -97,14 +108,24 @@ _Last updated: 2026-12-13 by agent (Phase 4 independently QA-verified; gate repo
 - `make swap-up | swap-down | bench-local` (optional local inference)
 - Seeds in `src/basira/config.py` (`SEED = 42`)
 - Experiments: `experiments/configs/*.yaml` → `experiments/runs/` (runs not committed)
-- Notebooks: `JUPYTER_PATH="$PWD/.venv/share/jupyter" .venv/bin/python -m jupyter nbconvert
-  --to notebook --execute notebooks/01_eda.ipynb --output 01_eda.ipynb --output-dir notebooks`
-  (D-015; the env var selects the project kernel)
+- Notebooks: `make notebook` (D-015; sets `JUPYTER_PATH` so nbconvert uses the project kernel,
+  checks the raw CSV, and writes executed outputs in place); guard test
+  `tests/unit/test_notebook_artifacts.py`.
 - OpenCode: `/models` (session model), Tab (agents), `@review`/`@research`, `opencode -m`
 - Infra: OpenCode 2.5.1 (v1 `provider`/`agent` config accepted; D-014), llama-swap v282 installed
   user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-13 — Owner manual review returned CHANGES REQUESTED (notebook defects + dashboard
+  bugs/bad UI/UX). Loaded `systematic-debugging`, `ui-ux-pro-max`, `test-driven-development`,
+  and `verification-before-completion`. Proved the notebook failed because plain nbconvert used
+  the system kernel; added `make notebook`, rewrote the executed EDA with 3 inline figures and
+  a JSON guard test. Rebuilt the dashboard: independent endpoint loading with retry/skeletons,
+  ARIA tabs, mobile card tables with fixed captions, compact mobile cost chart, grouped 6-section
+  predictor form, sticky result, design tokens, 75.1% higher-risk preset. Evidence: `make verify`
+  127 passed at `76cc6f4`; fresh clone 62 passed / 14 skipped; `make notebook` exit 0; build exit
+  0; `npm audit --omit=dev` 0; 30/30 browser checks at 1440/390. Gate §2.2 updated; **awaiting
+  owner APPROVED / CHANGES REQUESTED — no Phase 5 work started**.
 - 2026-12-13 — Senior-QA audit of Phase 4 (owner request): 34/34 deep checks passed; all cited
   numbers re-derived (fairness exact, API tables verbatim, locked-split hashes, train-only
   corruption probe) and the dashboard exercised in headless Chromium (all four tabs, median

@@ -46,10 +46,12 @@
 - [x] Integrate SHAP explorer and performance pages.
 - **Done when:** end-to-end demo works locally from a clean clone. — Met: API + dashboard demo
   verified locally (live `/health`, `/summary`, SHAP/fairness endpoints, median-profile predict
-  p=0.209, headless-browser all four tabs, `make dashboard-build`); `make verify` 124 passed at
-  `25ba7d8`; independent QA audit 34/34; gate report `reports/gate_phase_4.md` written and
-  **awaiting owner approval**. Demo extras (`.[ml,api]`, npm install, local UCI CSV) are documented
-  in `README.md`; a dev-only clean clone still passes `make verify` (API/ml tests skip).
+  p=0.209, headless-browser all four tabs, `make dashboard-build`); `make verify` 127 passed at
+  `76cc6f4`; fresh clone at `76cc6f4` 62 passed / 14 skipped; independent QA audit 34/34; owner
+  review fixes (notebook + dashboard UI/UX, 30/30 browser checks) recorded in gate §2.2; gate
+  report `reports/gate_phase_4.md` re-presented and **awaiting owner approval**. Demo extras
+  (`.[ml,api]`, npm install, local UCI CSV) are documented in `README.md`; a dev-only clean
+  clone still passes `make verify` (API/ml tests skip).
 
 ## Phase 5 — Documentation & polish (week 6–7)
 - [ ] README with architecture diagram, results, screenshots, limitations.

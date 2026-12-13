@@ -127,11 +127,11 @@ Reproduce with `uv pip install -e ".[dev,ml]" && make phase2` (run artifacts und
 ## 7. Reproduction
 
 ```bash
-JUPYTER_PATH="$PWD/.venv/share/jupyter" .venv/bin/python -m jupyter nbconvert \
-  --to notebook --execute notebooks/01_eda.ipynb \
-  --output 01_eda.ipynb --output-dir notebooks
+make notebook
 ```
 
-The `JUPYTER_PATH` prefix makes nbconvert use the project `.venv` kernel instead of a system
-kernel (D-015). Raw data is gitignored, so re-execution requires the CSV at
-`data/raw/uci_697/data.csv` (checksum in D-009).
+`make notebook` makes nbconvert use the project `.venv` kernel instead of a system kernel
+(D-015) and fails clearly if the raw CSV is missing. Raw data is gitignored, so re-execution
+requires the CSV at `data/raw/uci_697/data.csv` (checksum in D-009). The committed notebook is
+executed, error-free, and contains three inline figures; `tests/unit/test_notebook_artifacts.py`
+guards those properties.
