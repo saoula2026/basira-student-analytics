@@ -1,6 +1,6 @@
 # PROJECT MEMORY — Basira
 
-_Last updated: 2026-12-13 by agent (Phase 4 owner-review defects fixed; gate re-presented, approval pending)._
+_Last updated: 2026-12-13 by agent (Part 1 / P1.1: RQ1 test-set contamination fixed on train split)._
 
 ## 1. Identity
 - Name: Basira (بصيرة) — Cost-Aware, Explainable Student Analytics Framework
@@ -116,6 +116,14 @@ _Last updated: 2026-12-13 by agent (Phase 4 owner-review defects fixed; gate re-
   user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-13 — Part 1 (P1.1) remediation: fixed RQ1 test-set contamination in
+  `scripts/run_rq1_outliers.py` and `experiments/configs/phase3_rq1.yaml` so
+  `evaluate_outlier_policies` runs strictly on the locked 2,904-row training split via
+  `stratified_split` (leaving the 726-row test split untouched); added
+  `tests/leakage/test_rq1_train_only.py`; regenerated `reports/tables/rq1_outliers.csv`,
+  `reports/rq1_outliers.md`, `reports/figures/rq1_outlier_effect.png`, and
+  `reports/figures/archify-algorithms/05_rq1_outliers.png` (and aligned the pinned assertion in
+  `scripts/plot_algorithm_tables.py`). Baseline `none` rows now match `phase2_cv_stability.csv`.
 - 2026-12-13 — Owner required full (unskipped) verification and real evidence, then requested
   Archify diagrams of project status + plots for every algorithm. Loaded `archify` (+ reused
   `systematic-debugging`, `ui-ux-pro-max`, `test-driven-development`,

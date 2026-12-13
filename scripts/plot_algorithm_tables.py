@@ -159,7 +159,7 @@ detector_labels = {
     "pca_dbscan": "PCA + DBSCAN",
 }
 lr_none = rq1[(rq1["model"] == "logistic_regression") & (rq1["detector"] == "none")].iloc[0]
-assert close(lr_none["macro_f1_mean"], 0.881101)
+assert close(lr_none["macro_f1_mean"], 0.879319)
 
 fig, ax = plt.subplots(figsize=(9.5, 4.6))
 x = np.arange(3)

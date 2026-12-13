@@ -23,8 +23,9 @@ import yaml
 
 from basira.anomaly.outliers import evaluate_outlier_policies
 from basira.config import ROOT
-from basira.data.loaders import load_uci697_dropout
+from basira.data.loaders import frame_hash, load_uci697_dropout
 from basira.features.prediction_point import assert_prediction_point_cutoff
+from basira.pipelines.splitting import stratified_split
 from basira.reporting.plots import DETECTOR_LABELS, MODEL_LABELS, plot_outlier_effect
 
 DEFAULT_CONFIG = ROOT / "experiments" / "configs" / "phase3_rq1.yaml"
@@ -85,10 +86,13 @@ def _reading(table: pd.DataFrame) -> list[str]:
         if baseline.empty:
             continue
         reference = baseline.iloc[0]
-        best = subset.sort_values("macro_f1_mean", ascending=False).iloc[0]
+        alternatives = subset[subset["detector"] != "none"]
+        if alternatives.empty:
+            continue
+        best = alternatives.sort_values("macro_f1_mean", ascending=False).iloc[0]
         delta = float(best["macro_f1_mean"] - reference["macro_f1_mean"])
         noise = float(reference["macro_f1_std"])
-        if best["detector"] == "none" or abs(delta) <= noise:
+        if abs(delta) <= noise:
             lines.append(
                 f"- **{_label(model)}:** no removal policy beats the reference beyond fold noise "
                 f"(best alternative: {DETECTOR_LABELS.get(best['detector'], best['detector'])}, "
@@ -107,7 +111,9 @@ def _reading(table: pd.DataFrame) -> list[str]:
 def render_report(
     table: pd.DataFrame,
     *,
-    rows: int,
+    train_rows: int,
+    test_rows: int,
+    total_rows: int,
     seed: int,
     seeds: tuple[int, ...],
     n_splits: int,
@@ -118,9 +124,12 @@ def render_report(
         "",
         f"- Date: {date.today().isoformat()}",
         "- Prediction point: end of 1st semester",
-        f"- Data: UCI #697, {rows:,} rows, 30 features, seed {seed}",
-        f"- Protocol: {n_splits}-fold stratified CV repeated with seeds {list(seeds)}; "
-        "detectors fitted inside each training fold; validation folds unfiltered.",
+        f"- Data: UCI #697, {train_rows:,} training rows "
+        f"(locked test split of {test_rows:,} rows excluded; {total_rows:,} total binary rows), "
+        f"30 features, seed {seed}",
+        f"- Protocol: {n_splits}-fold stratified CV repeated with seeds {list(seeds)} on the "
+        "training split only; detectors fitted inside each training fold; "
+        "validation folds unfiltered.",
         "",
         "## Results",
         "",
@@ -153,6 +162,8 @@ def run(config: dict[str, Any], data_path: Path, out_dir: Path) -> dict[str, Any
 
     features, target = load_uci697_dropout(data_path, apply_cutoff=True)
     assert_prediction_point_cutoff(features.columns)
+    test_size = float(config.get("test_size", 0.2))
+    split = stratified_split(features, target, test_size=test_size, seed=seed)
 
     cv_config = config["cv"]
     seeds = tuple(int(value) for value in cv_config["seeds"])
@@ -162,8 +173,8 @@ def run(config: dict[str, Any], data_path: Path, out_dir: Path) -> dict[str, Any
     dbscan = dict(config.get("dbscan", {}))
 
     table = evaluate_outlier_policies(
-        features,
-        target,
+        split.X_train,
+        split.y_train,
         model_names=models,
         seeds=seeds,
         detectors=detectors,
@@ -192,7 +203,15 @@ def run(config: dict[str, Any], data_path: Path, out_dir: Path) -> dict[str, Any
 
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
     REPORT_PATH.write_text(
-        render_report(table, rows=len(features), seed=seed, seeds=seeds, n_splits=n_splits),
+        render_report(
+            table,
+            train_rows=len(split.X_train),
+            test_rows=len(split.X_test),
+            total_rows=len(features),
+            seed=seed,
+            seeds=seeds,
+            n_splits=n_splits,
+        ),
         encoding="utf-8",
     )
 
@@ -203,10 +222,21 @@ def run(config: dict[str, Any], data_path: Path, out_dir: Path) -> dict[str, Any
         "data": {
             "path": str(data_path),
             "rows": int(len(features)),
+            "train_rows": int(len(split.X_train)),
             "features": [str(column) for column in features.columns],
             "target_counts": {
                 str(int(label)): int(count) for label, count in target.value_counts().items()
             },
+            "train_target_counts": {
+                str(int(label)): int(count) for label, count in split.y_train.value_counts().items()
+            },
+        },
+        "split": {
+            "test_fraction": test_size,
+            "train_size": int(len(split.X_train)),
+            "test_size": int(len(split.X_test)),
+            "train_hash": frame_hash(split.X_train),
+            "test_hash": frame_hash(split.X_test),
         },
         "protocol": {
             "seeds": list(seeds),
