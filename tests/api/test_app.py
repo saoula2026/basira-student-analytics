@@ -219,3 +219,21 @@ def test_predict_unavailable_without_data(tmp_path: Path) -> None:
     assert response.status_code == 503
     health = missing_client.get("/health")
     assert health.json()["prediction_ready"] is False
+
+
+def test_unreadable_data_reports_not_ready_and_returns_503(tmp_path: Path) -> None:
+    tables = _write_reports(tmp_path / "tables")
+    bad_data = tmp_path / "bad.csv"
+    pd.DataFrame({"Target": ["Dropout"], "Only": [1]}).to_csv(bad_data, sep=";", index=False)
+    bad_client = TestClient(
+        create_app(reports_dir=tables, data_path=bad_data),
+        raise_server_exceptions=False,
+    )
+    features = {column: 1 for column in PREDICTION_POINT_FEATURES}
+
+    health = bad_client.get("/health")
+    prediction = bad_client.post("/api/v1/predict", json={"features": features})
+
+    assert health.status_code == 200
+    assert health.json()["prediction_ready"] is False
+    assert prediction.status_code == 503

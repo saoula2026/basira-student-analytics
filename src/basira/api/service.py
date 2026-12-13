@@ -126,11 +126,28 @@ class Predictor:
         self._pipeline: Any | None = None
 
     def ready(self) -> bool:
-        try:
-            self._ensure_pipeline()
+        """Check local inputs without fitting the model.
+
+        Validation reads the CSV and verifies the cutoff schema; the pipeline is
+        fitted lazily on the first prediction. This keeps ``/health`` read-only
+        and prevents malformed local data from surfacing as a 500.
+        """
+        if self._pipeline is not None:
             return True
-        except PredictorUnavailable:
+        if not self.data_path.is_file():
             return False
+        try:
+            from basira.data.loaders import load_uci697_dropout
+            from basira.models.baselines import MODEL_NAMES
+        except ImportError:  # pragma: no cover - exercised only without ml extra
+            return False
+        if SELECTED_MODEL not in MODEL_NAMES:
+            return False
+        try:
+            features, _ = load_uci697_dropout(self.data_path, apply_cutoff=True)
+        except Exception:
+            return False
+        return list(features.columns) == list(PREDICTION_POINT_FEATURES)
 
     def _ensure_pipeline(self) -> Any:
         if self._pipeline is not None:
@@ -149,9 +166,14 @@ class Predictor:
                 'the ml extra is not installed; run: uv pip install -e ".[dev,ml,api]"'
             ) from exc
 
-        features, target = load_uci697_dropout(self.data_path, apply_cutoff=True)
-        split = stratified_split(features, target, test_size=0.2, seed=SEED)
-        self._pipeline = build_model(SELECTED_MODEL).fit(split.X_train, split.y_train)
+        try:
+            features, target = load_uci697_dropout(self.data_path, apply_cutoff=True)
+            split = stratified_split(features, target, test_size=0.2, seed=SEED)
+            self._pipeline = build_model(SELECTED_MODEL).fit(split.X_train, split.y_train)
+        except Exception as exc:
+            raise PredictorUnavailable(
+                f"failed to prepare the predictor from {self.data_path}: {exc}"
+            ) from exc
         return self._pipeline
 
     @staticmethod
