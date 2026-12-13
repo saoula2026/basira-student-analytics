@@ -121,6 +121,36 @@ findings only; no model, split, API contract, or dependency changed.
   retry, no console/page errors or failed requests); `make verify` **127 passed** at `76cc6f4`;
   fresh clone at `76cc6f4` setup + verify exit 0 (**62 passed / 14 skipped**).
 
+### 2.3 Archify diagrams and algorithm plots (owner request, 2026-12-13)
+
+At the owner's request, seven evidence-bound Archify diagrams were generated from the pinned
+repository (`c2c54f87801033b106d322d410d85a246a83f6a1`, SSH origin recorded as `local-only`).
+Every component carries `sources` line references into the code it claims; no node, edge, or
+number was invented. Each diagram ran the full `finalize` pipeline (validate → deliver → strict
+check → real-browser check) at `showcase` quality with Chromium
+(`ARCHIFY_CHROME` + `ARCHIFY_CHROME_NO_SANDBOX=1` on this lab):
+
+| Diagram | Type | Gates |
+|---|---|---|
+| `basira-system-architecture.html` | architecture | pass (advisory only: one dashed edge uses extra bends) |
+| `phase-gates-lifecycle.html` | lifecycle | pass |
+| `ml-pipeline-dataflow.html` | dataflow | pass |
+| `predict-request-sequence.html` | sequence | pass |
+| `baselines-evaluation-workflow.html` | workflow | pass |
+| `rq1-rq2-workflow.html` + `shap-fairness-workflow.html` | workflow ×2 | pass |
+
+Candidates, receipts, and HTML live under the gitignored `.archify/<type>-<slug>-20261213-145755/`
+folders (viewer bundles stay local); regenerate any diagram with
+`ARCHIFY_CHROME=<chromium> ARCHIFY_CHROME_NO_SANDBOX=1 node ~/.opencode/skills/archify/bin/archify.mjs finalize <type> <candidate.json> <output.html> --repo-root . --quality showcase`.
+
+Separately, nine real-data plots were generated from the committed tables by
+`scripts/plot_algorithm_tables.py` (assertions pin every cited value) into
+`reports/figures/archify-algorithms/`: locked-test metrics with CIs, CV stability, FN:FP cost
+frontier, RQ3 size/fit frontier, RQ1 outlier policies, RQ2 transfer, SHAP global importance
+(LR top 12), SHAP rank stability, and the fairness recall screen. Automated gates passed;
+perceptual review was limited to spot-checked plots and the browser-check evidence — no claim
+of full visual review is made.
+
 ## 3. Key results
 
 - **Demo works end-to-end locally:** dashboard → API → committed tables for all read pages

@@ -56,3 +56,7 @@ dashboard/dist/
 
 # OpenCode local state
 .opencode/cache/
+
+# Archify generated diagrams (viewer bundles + receipts stay local;
+# candidates and regeneration commands are recorded in reports/gate_phase_4.md §2.3)
+.archify/
