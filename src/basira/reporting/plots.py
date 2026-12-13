@@ -291,3 +291,37 @@ def plot_shap_local(cases: pd.DataFrame, path: str | Path) -> Path:
     fig.suptitle(f"Local SHAP drivers — prediction point: {PREDICTION_POINT_LABEL}")
     fig.tight_layout()
     return _save(fig, path)
+
+
+def plot_fairness(table: pd.DataFrame, path: str | Path) -> Path:
+    """Dropout precision/recall by subgroup attribute (suppressed groups omitted)."""
+    frame = table[table["attribute"] != "overall"].dropna(subset=["precision_pos", "recall_pos"])
+    attributes = list(frame["attribute"].drop_duplicates())
+    fig, axes = plt.subplots(2, 2, figsize=(10, 7), squeeze=False)
+    width = 0.35
+    for index, (axis, attribute) in enumerate(zip(axes.ravel(), attributes, strict=False)):
+        subset = frame[frame["attribute"] == attribute].reset_index(drop=True)
+        positions = np.arange(len(subset))
+        axis.bar(
+            positions - width / 2,
+            subset["precision_pos"],
+            width=width,
+            label="Precision (dropout)",
+        )
+        axis.bar(
+            positions + width / 2,
+            subset["recall_pos"],
+            width=width,
+            label="Recall (dropout)",
+        )
+        axis.set_xticks(positions, subset["group"].astype(str))
+        axis.set_ylim(0.0, 1.05)
+        axis.set_ylabel("Score at threshold 0.5 (train OOF)")
+        axis.set_title(str(attribute))
+        if index == 0:
+            axis.legend(fontsize=8)
+    for axis in axes.ravel()[len(attributes) :]:
+        axis.set_visible(False)
+    fig.suptitle(f"Subgroup screening — prediction point: {PREDICTION_POINT_LABEL}")
+    fig.tight_layout()
+    return _save(fig, path)

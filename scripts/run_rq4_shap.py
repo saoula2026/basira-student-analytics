@@ -454,6 +454,7 @@ def run(
     out_dir.mkdir(parents=True, exist_ok=True)
     importance.to_csv(out_dir / "importance.csv", index=False)
     stability.to_csv(out_dir / "stability.csv", index=False)
+    local_table.to_csv(out_dir / "local_cases.csv", index=False)
     global_figure = plot_shap_importance(
         importance, out_dir / "figures" / "rq4_shap_global.png", top_n=12
     )

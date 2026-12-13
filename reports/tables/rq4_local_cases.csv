@@ -1,0 +1,19 @@
+case_label,category,test_position,feature,contribution,rank
+"Logistic Regression — True positive — high-risk dropout correctly flagged (test row 582, p=1.000, y=1)",true_positive_high_risk,582,Curricular units 1st sem (approved),5.72310043864458,1
+"Logistic Regression — True positive — high-risk dropout correctly flagged (test row 582, p=1.000, y=1)",true_positive_high_risk,582,Tuition fees up to date,2.346656949946789,2
+"Logistic Regression — True positive — high-risk dropout correctly flagged (test row 582, p=1.000, y=1)",true_positive_high_risk,582,Course,1.306536285551774,3
+"Logistic Regression — True positive — high-risk dropout correctly flagged (test row 582, p=1.000, y=1)",true_positive_high_risk,582,Mother's occupation,1.0902735874983833,4
+"Logistic Regression — True positive — high-risk dropout correctly flagged (test row 582, p=1.000, y=1)",true_positive_high_risk,582,Father's occupation,-1.0598364656186443,5
+"Logistic Regression — True positive — high-risk dropout correctly flagged (test row 582, p=1.000, y=1)",true_positive_high_risk,582,Curricular units 1st sem (grade),0.9970021081114518,6
+"Logistic Regression — False negative — dropout missed by the model (test row 540, p=0.007, y=1)",false_negative_missed_dropout,540,Curricular units 1st sem (approved),-0.9316675132677229,1
+"Logistic Regression — False negative — dropout missed by the model (test row 540, p=0.007, y=1)",false_negative_missed_dropout,540,Course,-0.8046058186359981,2
+"Logistic Regression — False negative — dropout missed by the model (test row 540, p=0.007, y=1)",false_negative_missed_dropout,540,Scholarship holder,-0.5018690290522703,3
+"Logistic Regression — False negative — dropout missed by the model (test row 540, p=0.007, y=1)",false_negative_missed_dropout,540,Unemployment rate,0.4571064491492802,4
+"Logistic Regression — False negative — dropout missed by the model (test row 540, p=0.007, y=1)",false_negative_missed_dropout,540,Tuition fees up to date,-0.29003625224061436,5
+"Logistic Regression — False negative — dropout missed by the model (test row 540, p=0.007, y=1)",false_negative_missed_dropout,540,Displaced,-0.2830204040999438,6
+"Logistic Regression — True negative — graduate correctly low risk (test row 595, p=0.001, y=0)",true_negative_low_risk,595,Curricular units 1st sem (approved),-7.586435465180025,1
+"Logistic Regression — True negative — graduate correctly low risk (test row 595, p=0.001, y=0)",true_negative_low_risk,595,Curricular units 1st sem (enrolled),2.9519946141795725,2
+"Logistic Regression — True negative — graduate correctly low risk (test row 595, p=0.001, y=0)",true_negative_low_risk,595,Course,-1.578938868555372,3
+"Logistic Regression — True negative — graduate correctly low risk (test row 595, p=0.001, y=0)",true_negative_low_risk,595,Curricular units 1st sem (credited),1.352802099471341,4
+"Logistic Regression — True negative — graduate correctly low risk (test row 595, p=0.001, y=0)",true_negative_low_risk,595,Scholarship holder,-0.5018690290522703,5
+"Logistic Regression — True negative — graduate correctly low risk (test row 595, p=0.001, y=0)",true_negative_low_risk,595,Curricular units 1st sem (evaluations),0.39316031145348734,6

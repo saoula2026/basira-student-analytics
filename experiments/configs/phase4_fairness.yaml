@@ -1,0 +1,7 @@
+experiment_id: phase4_fairness_v1
+seed: 42
+data_path: data/raw/uci_697/data.csv
+phase2_run: experiments/runs/phase2_baselines_v1-seed42
+n_splits: 5
+min_rows: 30
+threshold: 0.5

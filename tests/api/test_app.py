@@ -149,6 +149,28 @@ def test_shap_importance_filters_by_model(client: TestClient) -> None:
     assert rows[0]["feature"] == "tuition"
 
 
+def test_fairness_endpoint_echoes_rows(client: TestClient, tmp_path: Path) -> None:
+    pd.DataFrame(
+        [
+            {
+                "attribute": "Scholarship holder",
+                "group": "1",
+                "n": 795,
+                "prevalence": 0.136,
+                "accuracy": 0.908,
+                "macro_f1": 0.761,
+                "precision_pos": 0.778,
+                "recall_pos": 0.454,
+            }
+        ]
+    ).to_csv(tmp_path / "tables" / "phase4_fairness.csv", index=False)
+
+    response = client.get("/api/v1/fairness")
+
+    assert response.status_code == 200
+    assert response.json()[0]["recall_pos"] == pytest.approx(0.454)
+
+
 def test_missing_fairness_table_returns_empty_list(client: TestClient) -> None:
     response = client.get("/api/v1/fairness")
 
