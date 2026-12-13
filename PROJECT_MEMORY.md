@@ -1,6 +1,6 @@
 # PROJECT MEMORY — Basira
 
-_Last updated: 2026-12-13 by agent (Phase 4 product demo complete; gate report written, approval pending)._
+_Last updated: 2026-12-13 by agent (Phase 4 independently QA-verified; gate report updated, approval pending)._
 
 ## 1. Identity
 - Name: Basira (بصيرة) — Cost-Aware, Explainable Student Analytics Framework
@@ -54,6 +54,12 @@ _Last updated: 2026-12-13 by agent (Phase 4 product demo complete; gate report w
 - Phase 4 gate report `reports/gate_phase_4.md` written — **awaiting owner approval; do not start Phase 5**.
   Demo: `uv pip install -e ".[dev,ml,api]"`, local UCI CSV at `data/raw/uci_697/data.csv`,
   then `make api` + `make dashboard` in two terminals.
+- Independent QA audit (2026-12-13): 34/34 deep checks — locked split hashes match Phase 2,
+  corrupted-test train-only probe leaves p unchanged, fairness recomputation exact, API serves
+  tables verbatim, error paths/CORS/503 pass, headless browser exercises all four tabs,
+  `npm audit --omit=dev` 0. Fixed `/health` 500 + training side effect (`7ef3289`), Predict-page
+  fairness disclosure and form/bar hardening (`25ba7d8`). `make verify` 124 passed at `25ba7d8`;
+  fresh clone at `25ba7d8` setup+verify exit 0 (59 passed / 14 skipped).
 
 ## 4. Locked decisions
 - D-001: Project name = Basira
@@ -99,6 +105,13 @@ _Last updated: 2026-12-13 by agent (Phase 4 product demo complete; gate report w
   user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-13 — Senior-QA audit of Phase 4 (owner request): 34/34 deep checks passed; all cited
+  numbers re-derived (fairness exact, API tables verbatim, locked-split hashes, train-only
+  corruption probe) and the dashboard exercised in headless Chromium (all four tabs, median
+  20.9%, higher-risk 100%, no console errors). Fixed `/health` 500 + training side effect
+  (`7ef3289`), Predict fairness disclosure + blank-input/NaN hardening (`25ba7d8`).
+  `make verify` 124 passed, fresh clone at 25ba7d8 59/14, `make dashboard-build` clean.
+  Gate report updated with §2.1; **awaiting owner APPROVED / CHANGES REQUESTED — no Phase 5 started**.
 - 2026-12-13 — Phase 4 complete (T-401–T-405): FastAPI (`e53b5aa`) over committed tables +
   train-only predictor; fairness screen + SHAP local cases (`c16ae4c`) — scholarship-holder
   train-OOF recall 0.454 vs 0.847 flagged, no test touch; React dashboard (`06fa2cc`,

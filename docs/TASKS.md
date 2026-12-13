@@ -171,7 +171,9 @@ explicitly approved).
 - Phase: 4 — Status: done
 - Goal: Report-table endpoints + train-only predictor with Pydantic I/O and tests.
 - Acceptance: `TestClient` tests pass locally; endpoints skip cleanly without the `api` extra.
-- Implemented: `src/basira/api/{app,schemas,service}.py`, `tests/api/test_app.py`, `make api`.
+- Implemented: `src/basira/api/{app,schemas,service}.py`, `tests/api/test_app.py` (11 tests),
+  `make api`; readiness validates inputs without fitting; unreadable data → health not-ready
+  and predict 503 (QA regression test).
 
 ### T-402 Fairness screen + SHAP local cases
 - Phase: 4 — Status: done
@@ -184,7 +186,9 @@ explicitly approved).
 - Phase: 4 — Status: done
 - Goal: Overview / Performance / SHAP Explorer / Predict pages over the API.
 - Acceptance: `npm run build` (tsc + Vite) passes; dev server serves the app.
-- Implemented: `dashboard/` (Vite 5 + React 18 + TS, CSS bars, no router/chart deps), `make dashboard`.
+- Implemented: `dashboard/` (Vite 5 + React 18 + TS, CSS bars, no router/chart deps),
+  `make dashboard`; headless-browser QA verified all four tabs, median-profile 20.9%,
+  higher-risk 100%, no console errors; fairness gap disclosed on Predict.
 
 ### T-404 End-to-end demo check
 - Phase: 4 — Status: done
@@ -196,5 +200,7 @@ explicitly approved).
 - Phase: 4 — Status: done (awaiting owner approval)
 - Goal: Gate evidence, honest limitations, Phase 5 proposal.
 - Acceptance: `reports/gate_phase_4.md` committed; owner approval requested before Phase 5.
-- Evidence: `make verify` 123 passed at the closeout tree; fresh clone at `68b78ff` exit 0
-  (59 passed / 14 skipped on `.[dev]`); live API/dashboard demo verified (predict p=0.209).
+- Evidence: `make verify` 124 passed at code HEAD `25ba7d8`; fresh clone at `25ba7d8` exit 0
+  (59 passed / 14 skipped on `.[dev]`); headless-browser demo (median p=0.209, higher-risk
+  100%, no console errors); independent QA audit 34/34 (locked-split hashes, train-only
+  corruption probe, fairness recomputation, API-vs-table diff).

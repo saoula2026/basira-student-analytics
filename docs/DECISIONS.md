@@ -313,6 +313,9 @@
     and `dashboard/dist/` gitignored; API base via `VITE_API_BASE_URL`.
   - `httpx>=0.27` added to the `dev` extra solely so FastAPI `TestClient` tests can run;
     API tests `importorskip("fastapi")` so dev-only clones still pass `make verify`.
+  - QA follow-up (2026-12-13): `/health` validates the local CSV, cutoff schema, and `ml`
+    availability without fitting; the first prediction fits lazily and preparation failures
+    return 503. The Predict page discloses the scholarship recall gap alongside scores.
 - Consequences: the demo needs the `.[ml,api]` extras, `npm install`, and the local UCI CSV
   for prediction; all read-only pages work from committed tables alone. The scholarship-holder
   recall gap found by the screen must be disclosed wherever scores are shown.
