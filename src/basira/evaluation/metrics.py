@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 
 
@@ -83,10 +85,97 @@ def _average_precision(y_true: np.ndarray, y_score: np.ndarray) -> float:
     return float(average_precision)
 
 
+def brier_score(y_true: np.ndarray, y_score: np.ndarray) -> float:
+    """Compute the Brier score (mean squared error of predicted probabilities)."""
+    true = np.asarray(y_true, dtype=float)
+    scores = np.asarray(y_score, dtype=float)
+    if len(true) == 0:
+        return 0.0
+    return float(np.mean((scores - true) ** 2))
+
+
+def log_loss(y_true: np.ndarray, y_score: np.ndarray, *, eps: float = 1e-15) -> float:
+    """Compute binary cross-entropy (log-loss) with probability clipping."""
+    true = np.asarray(y_true, dtype=float)
+    scores = np.clip(np.asarray(y_score, dtype=float), eps, 1.0 - eps)
+    if len(true) == 0:
+        return 0.0
+    return float(-np.mean(true * np.log(scores) + (1.0 - true) * np.log(1.0 - scores)))
+
+
+def reliability_curve(
+    y_true: np.ndarray,
+    y_score: np.ndarray,
+    *,
+    n_bins: int = 10,
+    strategy: str = "uniform",
+) -> dict[str, Any]:
+    """Compute reliability diagram bins, ECE, and MCE using numpy only."""
+    if n_bins < 1:
+        raise ValueError("n_bins must be at least 1")
+    if strategy not in {"uniform", "quantile"}:
+        raise ValueError(f"unknown reliability strategy {strategy!r}; use 'uniform' or 'quantile'")
+
+    true = np.asarray(y_true, dtype=float)
+    scores = np.asarray(y_score, dtype=float)
+    total = len(true)
+    if total == 0:
+        return {"n_bins": n_bins, "strategy": strategy, "ece": 0.0, "mce": 0.0, "bins": []}
+
+    if strategy == "uniform":
+        edges = np.linspace(0.0, 1.0, n_bins + 1)
+    else:
+        quantiles = np.linspace(0.0, 1.0, n_bins + 1)
+        edges = np.quantile(scores, quantiles)
+        edges[0] = min(float(edges[0]), 0.0)
+        edges[-1] = max(float(edges[-1]), 1.0)
+        edges = np.unique(edges)
+        if len(edges) < 2:
+            edges = np.array([0.0, 1.0])
+
+    bins: list[dict[str, float | int]] = []
+    ece = 0.0
+    mce = 0.0
+    actual_bins = len(edges) - 1
+    for bin_idx in range(actual_bins):
+        low = float(edges[bin_idx])
+        high = float(edges[bin_idx + 1])
+        if bin_idx == actual_bins - 1:
+            mask = (scores >= low) & (scores <= high)
+        else:
+            mask = (scores >= low) & (scores < high)
+        count = int(np.sum(mask))
+        if count == 0:
+            continue
+        mean_pred = float(np.mean(scores[mask]))
+        frac_pos = float(np.mean(true[mask]))
+        gap = abs(mean_pred - frac_pos)
+        ece += gap * (count / total)
+        mce = max(mce, gap)
+        bins.append(
+            {
+                "bin_index": bin_idx,
+                "lower": low,
+                "upper": high,
+                "count": count,
+                "mean_predicted": mean_pred,
+                "fraction_positive": frac_pos,
+            }
+        )
+
+    return {
+        "n_bins": actual_bins,
+        "strategy": strategy,
+        "ece": float(ece),
+        "mce": float(mce),
+        "bins": bins,
+    }
+
+
 def compute_metrics(
     y_true: np.ndarray, y_score: np.ndarray, *, threshold: float = 0.5
 ) -> dict[str, float]:
-    """Compute all imbalance-aware metrics at a fixed decision threshold."""
+    """Compute all imbalance-aware and calibration metrics at a fixed decision threshold."""
     true = np.asarray(y_true).astype(int)
     scores = np.asarray(y_score, dtype=float)
     predictions = (scores >= threshold).astype(int)
@@ -107,6 +196,8 @@ def compute_metrics(
         "f1_pos": f1_pos,
         "roc_auc": _roc_auc(true, scores),
         "pr_auc": _average_precision(true, scores),
+        "brier_score": brier_score(true, scores),
+        "log_loss": log_loss(true, scores),
     }
 
 
@@ -136,6 +227,34 @@ def threshold_for_recall_at_precision(
     if best is None:
         return float(np.max(scores)), 0.0, 0.0
     return best
+
+
+def threshold_for_min_cost(
+    y_true: np.ndarray, y_score: np.ndarray, *, fn_fp_ratio: float = 1.0
+) -> tuple[float, float]:
+    """Pick the threshold minimizing expected FP + fn_fp_ratio * FN per 1,000 rows."""
+    if fn_fp_ratio < 0:
+        raise ValueError("fn_fp_ratio must be non-negative")
+    true = np.asarray(y_true).astype(int)
+    scores = np.asarray(y_score, dtype=float)
+    total = len(true)
+    if total == 0:
+        return 0.5, 0.0
+
+    candidates = np.unique(np.concatenate(([0.0], scores, [float(np.max(scores)) + 1e-9])))
+    best_threshold = 0.5
+    best_cost = float("inf")
+    for threshold in candidates:
+        predictions = (scores >= threshold).astype(int)
+        counts = confusion_counts(true, predictions)
+        cost = float((counts["fp"] + fn_fp_ratio * counts["fn"]) / total * 1000.0)
+        if cost < best_cost - 1e-12 or (
+            abs(cost - best_cost) <= 1e-12
+            and abs(float(threshold) - 0.5) < abs(best_threshold - 0.5)
+        ):
+            best_cost = cost
+            best_threshold = float(threshold)
+    return float(best_threshold), float(best_cost)
 
 
 def recall_at_threshold(y_true: np.ndarray, y_score: np.ndarray, threshold: float) -> float:

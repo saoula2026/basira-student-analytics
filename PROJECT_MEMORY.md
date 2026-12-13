@@ -1,6 +1,6 @@
 # PROJECT MEMORY — Basira
 
-_Last updated: 2026-12-13 by agent (Part 1 / P1.1: RQ1 test-set contamination fixed on train split)._
+_Last updated: 2026-12-13 by agent (Part 2 / P1.2–P1.3: train-CV tuning, calibration metrics, threshold reconciliation)._
 
 ## 1. Identity
 - Name: Basira (بصيرة) — Cost-Aware, Explainable Student Analytics Framework
@@ -116,6 +116,14 @@ _Last updated: 2026-12-13 by agent (Part 1 / P1.1: RQ1 test-set contamination fi
   user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-13 — Part 2 (P1.2 & P1.3) remediation: added regularization/hyperparameter tuning
+  support (`normalize_model_params`, `expand_param_grid`, `tune_model_cv`) in
+  `src/basira/models/baselines.py` evaluated strictly via training CV (keeping `X_test`/`y_test`
+  locked); added numpy-only calibration metrics (`brier_score`, `log_loss`, `reliability_curve`)
+  and `threshold_for_min_cost` in `src/basira/evaluation/metrics.py`; reconciled `0.500` vs
+  train-OOF precision-floor and cost-optimal thresholds in `scripts/run_phase2.py` and
+  `scripts/run_rq3_cost.py`; regenerated `phase2_*` + `rq3_*` tables (`phase2_calibration.csv`,
+  `phase2_thresholds.csv`, `rq3_tuning_cv.csv`) and `reports/rq3_cost_frontier.md`.
 - 2026-12-13 — Part 1 (P1.1) remediation: fixed RQ1 test-set contamination in
   `scripts/run_rq1_outliers.py` and `experiments/configs/phase3_rq1.yaml` so
   `evaluate_outlier_policies` runs strictly on the locked 2,904-row training split via

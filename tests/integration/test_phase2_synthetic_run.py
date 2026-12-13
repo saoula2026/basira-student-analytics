@@ -85,17 +85,62 @@ def test_synthetic_phase2_run_writes_guarded_outputs(tmp_path: Path) -> None:
         "pr_auc",
         "roc_auc",
         "balanced_accuracy",
+        "brier_score",
+        "log_loss",
+        "ece",
         "precision_pos",
         "recall_pos",
         "macro_f1_low",
         "macro_f1_high",
+        "macro_f1_at_oof_threshold",
+        "precision_at_oof_threshold",
         "recall_at_oof_threshold",
     ):
         assert column in summary.columns
 
     costs = pd.read_csv(out_dir / "costs.csv")
     assert set(costs["ratio"]) == {1, 3, 5, 10}
+    assert "cost_per_1000_at_oof_threshold" in costs.columns
     assert len(costs) == 12
     assert (out_dir / "cv_stability.csv").exists()
+    calibration = pd.read_csv(out_dir / "calibration.csv")
+    assert set(calibration["model"]) == {"logistic_regression", "random_forest", "xgboost"}
+    thresholds = pd.read_csv(out_dir / "thresholds.csv")
+    assert {"default_0.500", "oof_precision_floor", "oof_cost_optimal_10:1"}.issubset(
+        set(thresholds["operating_point"])
+    )
     figures = list((out_dir / "figures").glob("phase2_*.png"))
     assert len(figures) == 5
+
+
+def test_synthetic_phase2_run_supports_train_cv_param_grid(tmp_path: Path) -> None:
+    data_path = tmp_path / "synthetic.csv"
+    _write_synthetic_csv(data_path)
+    config = {
+        "experiment_id": "synthetic_tuned",
+        "seed": 42,
+        "data_path": str(data_path),
+        "test_size": 0.2,
+        "cv": {"n_splits": 2, "seeds": [42]},
+        "bootstrap": {"n_resamples": 20},
+        "precision_floor": 0.5,
+        "cost_ratios": [1, 10],
+        "tuning": {"scoring": "macro_f1", "n_splits": 2, "cv_seeds": [42]},
+        "models": {
+            "logistic_regression": {
+                "params": {},
+                "param_grid": {"C": [0.1, 1.0], "penalty": ["l1", "l2"]},
+            },
+        },
+    }
+    config_path = tmp_path / "config_tuned.yaml"
+    config_path.write_text(yaml.safe_dump(config), encoding="utf-8")
+    out_dir = tmp_path / "run_tuned"
+
+    assert _load_script().main(["--config", str(config_path), "--out-dir", str(out_dir)]) == 0
+    tuning_cv = pd.read_csv(out_dir / "cv_tuning.csv")
+    assert len(tuning_cv) == 4
+    assert int(tuning_cv["selected"].sum()) == 1
+    results = json.loads((out_dir / "results.json").read_text(encoding="utf-8"))
+    assert results["split"]["train_size"] == 192
+    assert set(results["models"]["logistic_regression"]["params"]).issubset({"C", "penalty"})

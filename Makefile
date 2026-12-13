@@ -79,6 +79,8 @@ phase2:
 	cp $(PHASE2_RUN)/summary.csv reports/tables/phase2_model_summary.csv
 	cp $(PHASE2_RUN)/cv_stability.csv reports/tables/phase2_cv_stability.csv
 	cp $(PHASE2_RUN)/costs.csv reports/tables/phase2_costs.csv
+	cp $(PHASE2_RUN)/calibration.csv reports/tables/phase2_calibration.csv
+	cp $(PHASE2_RUN)/thresholds.csv reports/tables/phase2_thresholds.csv
 	cp $(PHASE2_RUN)/figures/phase2_*.png reports/figures/
 
 rq1:
@@ -95,6 +97,7 @@ rq2:
 rq3:
 	$(PY) scripts/run_rq3_cost.py --config experiments/configs/phase3_rq3.yaml
 	cp $(RQ3_RUN)/frontier.csv reports/tables/rq3_cost_frontier.csv
+	@if [ -f $(RQ3_RUN)/tuning_cv.csv ]; then cp $(RQ3_RUN)/tuning_cv.csv reports/tables/rq3_tuning_cv.csv; fi
 	cp $(RQ3_RUN)/figures/rq3_cost_frontier.png reports/figures/
 
 rq4:

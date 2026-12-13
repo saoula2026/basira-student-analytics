@@ -30,7 +30,7 @@ from basira.data.loaders import frame_hash, load_uci697_dropout
 from basira.evaluation.metrics import compute_metrics
 from basira.evaluation.selection import model_size, select_model
 from basira.features.prediction_point import assert_prediction_point_cutoff
-from basira.models.baselines import MODEL_NAMES, build_model
+from basira.models.baselines import MODEL_NAMES, build_model, tune_model_cv
 from basira.pipelines.splitting import SplitData, repeated_cv_splits, stratified_split
 from basira.reporting.plots import MODEL_LABELS, plot_cost_frontier
 
@@ -156,6 +156,8 @@ def _evaluate_cv_variant(
 ) -> dict[str, float | int]:
     macro_f1_values: list[float] = []
     pr_auc_values: list[float] = []
+    brier_values: list[float] = []
+    log_loss_values: list[float] = []
     y_values = y_train.to_numpy()
 
     for _, train_index, validation_index in repeated_cv_splits(
@@ -168,14 +170,22 @@ def _evaluate_cv_variant(
         metrics = compute_metrics(y_values[validation_index], scores)
         macro_f1_values.append(metrics["macro_f1"])
         pr_auc_values.append(metrics["pr_auc"])
+        brier_values.append(metrics["brier_score"])
+        log_loss_values.append(metrics["log_loss"])
 
     macro_f1_mean, macro_f1_std = _mean_std(macro_f1_values)
     pr_auc_mean, pr_auc_std = _mean_std(pr_auc_values)
+    brier_mean, brier_std = _mean_std(brier_values)
+    log_loss_mean, log_loss_std = _mean_std(log_loss_values)
     return {
         "cv_macro_f1_mean": macro_f1_mean,
         "cv_macro_f1_std": macro_f1_std,
         "cv_pr_auc_mean": pr_auc_mean,
         "cv_pr_auc_std": pr_auc_std,
+        "cv_brier_mean": brier_mean,
+        "cv_brier_std": brier_std,
+        "cv_log_loss_mean": log_loss_mean,
+        "cv_log_loss_std": log_loss_std,
         "n_folds": len(macro_f1_values),
     }
 
@@ -194,19 +204,24 @@ def _baseline_rows(
     for name in MODEL_NAMES:
         if name not in phase2_results["models"]:
             continue
-        params = dict(model_configs.get(name, {}).get("params", {}))
-        size, _ = _fit_train_model(name, params, X_train, y_train)
         model_result = phase2_results["models"][name]
+        params = dict(model_result.get("params", model_configs.get(name, {}).get("params", {})))
+        size, _ = _fit_train_model(name, params, X_train, y_train)
         cv = dict(model_result.get("cv", {}))
         test = dict(model_result.get("test", {}))
         costs = dict(test.get("costs", {}))
         row: dict[str, Any] = {
             "model": name,
             "variant": "baseline",
+            "params_json": json.dumps(params, sort_keys=True),
             "cv_macro_f1_mean": float(cv.get("macro_f1_mean", np.nan)),
             "cv_macro_f1_std": float(cv.get("macro_f1_std", np.nan)),
             "cv_pr_auc_mean": float(cv.get("pr_auc_mean", np.nan)),
             "cv_pr_auc_std": float(cv.get("pr_auc_std", np.nan)),
+            "cv_brier_mean": float(cv.get("brier_score_mean", np.nan)),
+            "cv_brier_std": float(cv.get("brier_score_std", np.nan)),
+            "cv_log_loss_mean": float(cv.get("log_loss_mean", np.nan)),
+            "cv_log_loss_std": float(cv.get("log_loss_std", np.nan)),
             "n_folds": int(cv.get("folds", 0)),
             "fit_seconds": float(model_result.get("fit_seconds", np.nan)),
             "model_size": int(size),
@@ -249,10 +264,15 @@ def _balanced_rows(
         row: dict[str, Any] = {
             "model": name,
             "variant": "class_weight_balanced",
+            "params_json": json.dumps(params, sort_keys=True),
             "cv_macro_f1_mean": float(cv["cv_macro_f1_mean"]),
             "cv_macro_f1_std": float(cv["cv_macro_f1_std"]),
             "cv_pr_auc_mean": float(cv["cv_pr_auc_mean"]),
             "cv_pr_auc_std": float(cv["cv_pr_auc_std"]),
+            "cv_brier_mean": float(cv["cv_brier_mean"]),
+            "cv_brier_std": float(cv["cv_brier_std"]),
+            "cv_log_loss_mean": float(cv["cv_log_loss_mean"]),
+            "cv_log_loss_std": float(cv["cv_log_loss_std"]),
             "n_folds": int(cv["n_folds"]),
             "fit_seconds": float(fit_seconds),
             "model_size": int(size),
@@ -267,6 +287,84 @@ def _balanced_rows(
             row[f"cost_{ratio}"] = np.nan
         rows.append(row)
     return rows
+
+
+def _tuned_rows(
+    baseline_rows: list[dict[str, Any]],
+    phase2_results: dict[str, Any],
+    X_train: pd.DataFrame,
+    y_train: pd.Series,
+    *,
+    tuning_config: dict[str, Any],
+    seeds: tuple[int, ...],
+    n_splits: int,
+    cost_ratios: tuple[int, ...],
+) -> tuple[list[dict[str, Any]], pd.DataFrame]:
+    grids = dict(tuning_config.get("grids", {}))
+    if not grids:
+        return [], pd.DataFrame()
+
+    scoring = str(tuning_config.get("scoring", "macro_f1"))
+    tuning_seeds = tuple(int(value) for value in tuning_config.get("cv_seeds", [seeds[0]]))
+    tuning_splits = int(tuning_config.get("n_splits", n_splits))
+
+    phase2_config = dict(phase2_results.get("config", {}))
+    model_configs = dict(phase2_config.get("models", {}))
+    baselines = {str(row["model"]): row for row in baseline_rows}
+
+    rows: list[dict[str, Any]] = []
+    candidate_frames: list[pd.DataFrame] = []
+
+    for name, grid in grids.items():
+        if name not in baselines or not grid:
+            continue
+        base_params = dict(model_configs.get(name, {}).get("params", {}))
+        tuning_result = tune_model_cv(
+            name,
+            X_train,
+            y_train,
+            grid,
+            base_params=base_params,
+            seeds=tuning_seeds,
+            n_splits=tuning_splits,
+            scoring=scoring,
+        )
+        candidate_frames.append(tuning_result["candidates"].drop(columns=["params"]))
+        best_params = {**base_params, **tuning_result["best_params"]}
+        cv = _evaluate_cv_variant(
+            name, best_params, X_train, y_train, seeds=seeds, n_splits=n_splits
+        )
+        size, fit_seconds = _fit_train_model(name, best_params, X_train, y_train)
+        row: dict[str, Any] = {
+            "model": name,
+            "variant": "tuned_cv",
+            "params_json": json.dumps(best_params, sort_keys=True),
+            "cv_macro_f1_mean": float(cv["cv_macro_f1_mean"]),
+            "cv_macro_f1_std": float(cv["cv_macro_f1_std"]),
+            "cv_pr_auc_mean": float(cv["cv_pr_auc_mean"]),
+            "cv_pr_auc_std": float(cv["cv_pr_auc_std"]),
+            "cv_brier_mean": float(cv["cv_brier_mean"]),
+            "cv_brier_std": float(cv["cv_brier_std"]),
+            "cv_log_loss_mean": float(cv["cv_log_loss_mean"]),
+            "cv_log_loss_std": float(cv["cv_log_loss_std"]),
+            "n_folds": int(cv["n_folds"]),
+            "fit_seconds": float(fit_seconds),
+            "model_size": int(size),
+            "test_macro_f1": np.nan,
+            "test_pr_auc": np.nan,
+            "test_roc_auc": np.nan,
+            "test_recall_pos": np.nan,
+            "eligible": False,
+            "selected": False,
+        }
+        for ratio in cost_ratios:
+            row[f"cost_{ratio}"] = np.nan
+        rows.append(row)
+
+    candidates = (
+        pd.concat(candidate_frames, ignore_index=True) if candidate_frames else pd.DataFrame()
+    )
+    return rows, candidates
 
 
 def _apply_selection(
@@ -314,6 +412,7 @@ def render_report(
     """Render the RQ3 report with the selection rule and honest caveats."""
     baseline = table[table["variant"] == "baseline"].copy()
     balanced = table[table["variant"] == "class_weight_balanced"].copy()
+    tuned = table[table["variant"] == "tuned_cv"].copy()
     cv_range = float(baseline["cv_macro_f1_mean"].max() - baseline["cv_macro_f1_mean"].min())
     best_std = float(baseline.loc[baseline["cv_macro_f1_mean"].idxmax(), "cv_macro_f1_std"])
 
@@ -370,6 +469,58 @@ def render_report(
             f"| {_fmt(row.fit_seconds)} | {_fmt_int(row.model_size)} | {row.n_folds} |"
         )
 
+    if not tuned.empty:
+        lines.extend(
+            [
+                "",
+                "## Hyperparameter & regularization tuning (training CV only)",
+                "",
+                "| Model | Best params (train CV) | CV macro-F1 | Δ vs baseline | CV PR-AUC "
+                "| CV Brier | CV Log-loss | Fit (s) | Size | Folds |",
+                "|---|---|---|---|---|---|---|---|---|---|",
+            ]
+        )
+        for row in tuned.itertuples(index=False):
+            reference = baseline_by_model.loc[row.model]
+            lines.append(
+                f"| {_label(row.model)} (tuned) | `{row.params_json}` "
+                f"| {_fmt(row.cv_macro_f1_mean)} "
+                f"| {float(row.cv_macro_f1_mean - reference['cv_macro_f1_mean']):+.3f} "
+                f"| {_fmt(row.cv_pr_auc_mean)} | {_fmt(row.cv_brier_mean)} "
+                f"| {_fmt(row.cv_log_loss_mean)} | {_fmt(row.fit_seconds)} "
+                f"| {_fmt_int(row.model_size)} | {row.n_folds} |"
+            )
+
+    lines.extend(
+        [
+            "",
+            "## Calibration & operating-point reconciliation (Phase 2)",
+            "",
+            "| Model | Test Brier | Test Log-loss | Test ECE | OOF floor thresh "
+            "| Recall@OOF | Macro-F1@OOF | Cost@0.5 (10:1) "
+            "| OOF cost thresh (10:1) | Cost@OOF (10:1) |",
+            "|---|---|---|---|---|---|---|---|---|---|",
+        ]
+    )
+    for name in MODEL_NAMES:
+        if name not in phase2_results.get("models", {}):
+            continue
+        m_res = phase2_results["models"][name]
+        m_test = dict(m_res.get("test", {}))
+        m_oof = dict(m_res.get("oof", {}))
+        m_cost_opt = dict(m_oof.get("cost_optimal", {})).get("10", {})
+        m_costs_oof = dict(m_test.get("costs_at_oof_threshold", {}))
+        m_costs_05 = dict(m_test.get("costs", {}))
+        lines.append(
+            f"| {_label(name)} | {_fmt(m_test.get('brier_score'))} "
+            f"| {_fmt(m_test.get('log_loss'))} | {_fmt(m_test.get('ece'))} "
+            f"| {_fmt(m_oof.get('threshold'))} | {_fmt(m_test.get('recall_at_oof_threshold'))} "
+            f"| {_fmt(m_test.get('macro_f1_at_oof_threshold'))} "
+            f"| {_fmt(m_costs_05.get('10'), 1)} "
+            f"| {_fmt(m_cost_opt.get('threshold'))} "
+            f"| {_fmt(m_costs_oof.get('10'), 1)} |"
+        )
+
     cheapest_by_ratio: list[str] = []
     for ratio in (1, 3, 5, 10):
         column = f"cost_{ratio}"
@@ -410,6 +561,23 @@ def render_report(
                 "as a screening signal, not a significance test."
             )
 
+    for row in tuned.itertuples(index=False):
+        reference = baseline_by_model.loc[row.model]
+        delta = float(row.cv_macro_f1_mean - reference["cv_macro_f1_mean"])
+        reference_std = float(reference["cv_macro_f1_std"])
+        if abs(delta) <= reference_std:
+            lines.append(
+                f"- **{_label(row.model)} tuned (`{row.params_json}`):** no clear training-CV "
+                f"change (Δ macro-F1 {delta:+.3f} vs baseline fold std {reference_std:.3f}); "
+                "default complexity remains sufficient."
+            )
+        else:
+            direction = "higher" if delta > 0 else "lower"
+            lines.append(
+                f"- **{_label(row.model)} tuned (`{row.params_json}`):** {direction} training-CV "
+                f"macro-F1 by {delta:+.3f} versus baseline (fold std {reference_std:.3f})."
+            )
+
     lines.extend(
         [
             "",
@@ -419,10 +587,11 @@ def render_report(
             "  estimate. Model size counts coefficients/tree nodes, not serialized bytes.",
             "- The selection rule is a documented heuristic. It does not prove statistical",
             "  superiority and it does not optimize a monetary cost matrix.",
-            "- FN:FP costs are relative units per 1,000 students at threshold 0.5. A real",
-            "  deployment would need elicited costs, calibration, monitoring, and governance.",
-            "- Balanced variants were not evaluated on the locked test split; no test claim is",
-            "  made for them. No causal interpretation is attached to model choice.",
+            "- FN:FP costs are relative units per 1,000 students. Both fixed 0.500 and train-OOF",
+            "  operating points (precision-floor and cost-optimal) are reported without tuning",
+            "  thresholds on the locked test split.",
+            "- Balanced and tuned variants were evaluated on training CV only (locked test split",
+            "  untouched). No causal interpretation is attached to model choice.",
             "",
         ]
     )
@@ -462,6 +631,17 @@ def run(
             cost_ratios=cost_ratios,
         )
     )
+    tuned_rows, tuning_candidates = _tuned_rows(
+        rows,
+        phase2_results,
+        X_train,
+        y_train,
+        tuning_config=dict(config.get("tuning", {})),
+        seeds=seeds,
+        n_splits=n_splits,
+        cost_ratios=cost_ratios,
+    )
+    rows.extend(tuned_rows)
     baseline_count = len([row for row in rows if row["variant"] == "baseline"])
     baseline_rows = rows[:baseline_count]
     decision = _apply_selection(baseline_rows, dict(config.get("selection", {})))
@@ -472,6 +652,10 @@ def run(
     out_dir.mkdir(parents=True, exist_ok=True)
     table.to_csv(out_dir / "frontier.csv", index=False)
     costs.to_csv(out_dir / "costs.csv", index=False)
+    if not tuning_candidates.empty:
+        tuning_candidates.drop(columns=["params"], errors="ignore").to_csv(
+            out_dir / "tuning_cv.csv", index=False
+        )
     figure = plot_cost_frontier(costs, out_dir / "figures" / "rq3_cost_frontier.png")
 
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
