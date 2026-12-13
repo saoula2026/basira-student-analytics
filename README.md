@@ -74,6 +74,16 @@ make dashboard-build  # production build/typecheck only (dashboard/dist, gitigno
 Read endpoints serve the committed `reports/tables/*.csv` artefacts, so they work without raw
 data; `POST /api/v1/predict` additionally needs the local UCI CSV and the `ml` extra.
 
+EDA notebook (needs `.[dev,ml]` and the local raw CSV):
+
+```bash
+make notebook   # executes notebooks/01_eda.ipynb in the project venv and commits its outputs
+```
+
+`make notebook` sets `JUPYTER_PATH` so the notebook uses the project kernel. Opening it with the
+system Python kernel fails by design with a message telling you to use `make notebook`; do not
+"fix" it by installing the project into the system interpreter.
+
 Optional local inference (requires an approved llama.cpp install and model):
 
 ```bash

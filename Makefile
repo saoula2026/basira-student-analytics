@@ -12,7 +12,7 @@ FAIRNESS_RUN ?= experiments/runs/phase4_fairness_v1-seed42
 .PHONY: setup test lint format format-check typecheck verify verify-fast \
         check-structure check-docs check-secrets check-repro check-config \
         hooks train api dashboard dashboard-build swap-up swap-down bench-local clean \
-        audit-data qa-render phase2 rq1 rq2 rq3 rq4 phase3 fairness
+        audit-data qa-render notebook phase2 rq1 rq2 rq3 rq4 phase3 fairness
 
 setup:
 	@command -v $(UV) >/dev/null 2>&1 || curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -64,6 +64,15 @@ audit-data:
 
 qa-render:
 	$(PY) scripts/render_qa_reports.py
+
+notebook:
+	@command -v $(PY) >/dev/null 2>&1 || (echo "Virtualenv missing. Run: make setup"; exit 1)
+	@test -f data/raw/uci_697/data.csv || (echo "Raw UCI #697 CSV missing at data/raw/uci_697/data.csv (see README.md)"; exit 1)
+	JUPYTER_PATH="$(PWD)/.venv/share/jupyter" $(PY) -m jupyter nbconvert \
+		--to notebook --execute notebooks/01_eda.ipynb \
+		--output 01_eda.ipynb --output-dir notebooks \
+		--ExecutePreprocessor.timeout=300
+	@echo "NOTEBOOK: execution complete (outputs committed in notebooks/01_eda.ipynb)"
 
 phase2:
 	$(PY) scripts/run_phase2.py --config experiments/configs/phase2_baselines.yaml

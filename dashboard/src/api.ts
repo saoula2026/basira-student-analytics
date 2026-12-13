@@ -24,7 +24,10 @@ export interface PredictResponse {
 async function getJson<T>(path: string): Promise<T> {
   const response = await fetch(`${BASE}${path}`);
   if (!response.ok) {
-    throw new Error(`GET ${path} failed (${response.status})`);
+    const payload = (await response.json().catch(() => ({}))) as { detail?: unknown };
+    const detail =
+      typeof payload.detail === "string" ? payload.detail : response.statusText;
+    throw new Error(`GET ${path} failed (${response.status}): ${detail}`);
   }
   return (await response.json()) as T;
 }
