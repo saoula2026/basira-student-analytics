@@ -11,7 +11,7 @@ FAIRNESS_RUN ?= experiments/runs/phase4_fairness_v1-seed42
 
 .PHONY: setup test lint format format-check typecheck verify verify-fast \
         check-structure check-docs check-secrets check-repro check-config \
-        hooks train api dashboard swap-up swap-down bench-local clean \
+        hooks train api dashboard dashboard-build swap-up swap-down bench-local clean \
         audit-data qa-render phase2 rq1 rq2 rq3 rq4 phase3 fairness
 
 setup:
@@ -113,8 +113,14 @@ api:
 	$(PY) -m uvicorn basira.api.app:app --host 127.0.0.1 --port 8000
 
 dashboard:
-	@echo "React dashboard lands in Phase 4"
-	@exit 0
+	@command -v npm >/dev/null 2>&1 || (echo "npm not found. Install Node.js 18+ first."; exit 1)
+	npm --prefix dashboard install
+	npm --prefix dashboard run dev
+
+dashboard-build:
+	@command -v npm >/dev/null 2>&1 || (echo "npm not found. Install Node.js 18+ first."; exit 1)
+	npm --prefix dashboard install
+	npm --prefix dashboard run build
 
 swap-up:
 	llama-swap --config config/llama-swap/config.yaml
