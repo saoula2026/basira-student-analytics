@@ -1,3 +1,5 @@
+import type { CodeOption } from "./codebook";
+import { UCI_CODE_OPTIONS } from "./codebook";
 import type { Lang } from "./i18n";
 
 export type FeatureKind = "numeric" | "categorical" | "binary";
@@ -10,10 +12,7 @@ export type GroupId =
   | "semester"
   | "context";
 
-export interface FeatureOption {
-  value: number;
-  label: string;
-}
+export type FeatureOption = CodeOption;
 
 export interface FeatureSpec {
   /** Exact UCI #697 column name expected by the API. Never rename: the
@@ -36,6 +35,10 @@ export interface FeatureSpec {
    * score would extrapolate) but are not blocked. Informational only. */
   observedMin?: number;
   observedMax?: number;
+  /** Secondary/contextual field the user may omit; the API fills it with
+   * the locked-train baseline and reports it as imputed. Mirrors the
+   * backend `OPTIONAL_FEATURES` list. */
+  optional?: boolean;
 }
 
 export interface FeatureGroup {
@@ -44,15 +47,8 @@ export interface FeatureGroup {
   description: string;
 }
 
-const YES_NO: FeatureOption[] = [
-  { value: 1, label: "Yes" },
-  { value: 0, label: "No" },
-];
-
-const ATTENDANCE: FeatureOption[] = [
-  { value: 1, label: "Daytime" },
-  { value: 0, label: "Evening" },
-];
+const YES_NO: FeatureOption[] = UCI_CODE_OPTIONS["International"];
+const ATTENDANCE: FeatureOption[] = UCI_CODE_OPTIONS["Daytime/evening attendance"];
 
 export const FEATURE_GROUPS: FeatureGroup[] = [
   {
@@ -93,8 +89,9 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
  * Labels use general completed-semester wording for manual entry; the
  * `name` keys keep the dataset's exact column names the API requires.
  * Defaults are locked-train medians (numeric) / modes (categorical codes).
- * Binary meanings are the documented UCI 0/1 flags; the Gender coding is not
- * asserted because the dataset documentation is ambiguous.
+ * Binary meanings are the documented UCI 0/1 flags; Gender follows the
+ * UCI codebook (1 = male, 0 = female, verified Part 4). Categorical code
+ * fields are dropdowns whose labels come from `codebook.ts`.
  * `observedMin/observedMax` are the full-dataset (4,424 rows) observed
  * ranges, verified against the local UCI CSV; they drive warnings only.
  */
@@ -106,6 +103,7 @@ export const FEATURES: FeatureSpec[] = [
     defaultValue: 1,
     group: "background",
     hint: "UCI code, whole number 1–6",
+    options: UCI_CODE_OPTIONS["Marital status"],
     min: 1,
     max: 6,
     integer: true,
@@ -116,7 +114,8 @@ export const FEATURES: FeatureSpec[] = [
     kind: "categorical",
     defaultValue: 0,
     group: "background",
-    hint: "UCI code as stored, 0 or 1; semantics not asserted",
+    hint: "UCI codebook: 1 = male, 0 = female",
+    options: UCI_CODE_OPTIONS["Gender"],
     min: 0,
     max: 1,
     integer: true,
@@ -141,7 +140,8 @@ export const FEATURES: FeatureSpec[] = [
     kind: "categorical",
     defaultValue: 1,
     group: "background",
-    hint: "UCI nationality code (whole number) — enter the code, not a country name",
+    hint: "UCI nationality code — choose from the list",
+    options: UCI_CODE_OPTIONS["Nacionality"],
     min: 1,
     integer: true,
   },
@@ -175,7 +175,8 @@ export const FEATURES: FeatureSpec[] = [
     kind: "categorical",
     defaultValue: 1,
     group: "application",
-    hint: "UCI code (whole number) — enter the code",
+    hint: "UCI application-mode code — choose from the list",
+    options: UCI_CODE_OPTIONS["Application mode"],
     min: 1,
     integer: true,
   },
@@ -185,7 +186,8 @@ export const FEATURES: FeatureSpec[] = [
     kind: "categorical",
     defaultValue: 1,
     group: "application",
-    hint: "Preference order: whole number 0–9",
+    hint: "Preference order: 0 = first choice … 9 = last choice (UCI codebook)",
+    options: UCI_CODE_OPTIONS["Application order"],
     min: 0,
     max: 9,
     integer: true,
@@ -196,7 +198,8 @@ export const FEATURES: FeatureSpec[] = [
     kind: "categorical",
     defaultValue: 9500,
     group: "application",
-    hint: "UCI course code (whole number, e.g. 9500) — enter the code, not a course name",
+    hint: "UCI course/program code — choose from the list",
+    options: UCI_CODE_OPTIONS["Course"],
     min: 1,
     integer: true,
   },
@@ -214,7 +217,8 @@ export const FEATURES: FeatureSpec[] = [
     kind: "categorical",
     defaultValue: 1,
     group: "application",
-    hint: "UCI code (whole number) — enter the code",
+    hint: "UCI previous-qualification code — choose from the list",
+    options: UCI_CODE_OPTIONS["Previous qualification"],
     min: 1,
     integer: true,
   },
@@ -248,9 +252,11 @@ export const FEATURES: FeatureSpec[] = [
     kind: "categorical",
     defaultValue: 37,
     group: "family",
-    hint: "UCI code (whole number) — enter the code",
+    hint: "UCI qualification code — choose from the list, or leave not provided",
+    options: UCI_CODE_OPTIONS["Mother's qualification"],
     min: 1,
     integer: true,
+    optional: true,
   },
   {
     name: "Father's qualification",
@@ -258,9 +264,11 @@ export const FEATURES: FeatureSpec[] = [
     kind: "categorical",
     defaultValue: 37,
     group: "family",
-    hint: "UCI code (whole number) — enter the code",
+    hint: "UCI qualification code — choose from the list, or leave not provided",
+    options: UCI_CODE_OPTIONS["Father's qualification"],
     min: 1,
     integer: true,
+    optional: true,
   },
   {
     name: "Mother's occupation",
@@ -268,9 +276,11 @@ export const FEATURES: FeatureSpec[] = [
     kind: "categorical",
     defaultValue: 9,
     group: "family",
-    hint: "UCI code (whole number) — enter the code",
+    hint: "UCI occupation code — choose from the list, or leave not provided",
+    options: UCI_CODE_OPTIONS["Mother's occupation"],
     min: 0,
     integer: true,
+    optional: true,
   },
   {
     name: "Father's occupation",
@@ -278,9 +288,11 @@ export const FEATURES: FeatureSpec[] = [
     kind: "categorical",
     defaultValue: 9,
     group: "family",
-    hint: "UCI code (whole number) — enter the code",
+    hint: "UCI occupation code — choose from the list, or leave not provided",
+    options: UCI_CODE_OPTIONS["Father's occupation"],
     min: 0,
     integer: true,
+    optional: true,
   },
   {
     name: "Scholarship holder",
@@ -388,6 +400,7 @@ export const FEATURES: FeatureSpec[] = [
     max: 100,
     observedMin: 7.6,
     observedMax: 16.2,
+    optional: true,
   },
   {
     name: "Inflation rate",
@@ -399,6 +412,7 @@ export const FEATURES: FeatureSpec[] = [
     unit: "%",
     observedMin: -0.8,
     observedMax: 3.7,
+    optional: true,
   },
   {
     name: "GDP",
@@ -410,6 +424,7 @@ export const FEATURES: FeatureSpec[] = [
     unit: "%",
     observedMin: -4.06,
     observedMax: 3.51,
+    optional: true,
   },
 ];
 

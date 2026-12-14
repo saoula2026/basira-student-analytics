@@ -60,6 +60,19 @@ ORDINAL_FEATURES: tuple[str, ...] = ("Application order",)
 # mismatches, Part 3). Kept in the 30-feature input schema; excluded from
 # model features under refined encoding.
 REDUNDANT_FEATURES: tuple[str, ...] = ("International",)
+# Secondary/contextual features a manual user may explicitly omit. The API
+# fills omitted/null optional features with locked-train baselines (median
+# for numeric, mode for categorical) and reports them as imputed; core
+# features remain required. Mirrored by `optional: true` in the dashboard.
+OPTIONAL_FEATURES: tuple[str, ...] = (
+    "Mother's qualification",
+    "Father's qualification",
+    "Mother's occupation",
+    "Father's occupation",
+    "Unemployment rate",
+    "Inflation rate",
+    "GDP",
+)
 
 
 def assert_prediction_point_cutoff(columns: Iterable[str]) -> None:

@@ -1,3 +1,5 @@
+import type { Dict } from "./i18n";
+
 const BASE =
   (import.meta.env.VITE_API_BASE_URL as string | undefined) ??
   "http://127.0.0.1:8000";
@@ -19,25 +21,55 @@ export interface PredictResponse {
   predicted_label: number;
   threshold: number;
   model: string;
+  /** Optional features filled server-side with locked-train baselines. */
+  imputed_features?: string[];
+  imputed_count?: number;
 }
 
-const UNREACHABLE_MESSAGE =
-  "Cannot reach the API server. Check that it is running, then retry.";
+export type ApiErrorCode = "unreachable" | "unavailable" | "rejected" | "http";
 
 /**
- * User-facing API errors are deliberately mapped to plain messages here.
- * Backend `detail` strings can embed internal paths and setup details, so
- * they are never shown to users verbatim.
+ * Coded API failure. The transport layer maps every failure to a code
+ * (never echoing backend `detail`, which can embed internal paths);
+ * UI layers render the code through the active language dictionary.
  */
+export class ApiClientError extends Error {
+  readonly code: ApiErrorCode;
+  readonly status?: number;
+
+  constructor(code: ApiErrorCode, status?: number) {
+    super(code === "http" && status !== undefined ? `http ${status}` : code);
+    this.name = "ApiClientError";
+    this.code = code;
+    this.status = status;
+  }
+}
+
+export function localizedApiError(reason: unknown, apiErrors: Dict["apiErrors"]): string {
+  if (reason instanceof ApiClientError) {
+    switch (reason.code) {
+      case "unreachable":
+        return apiErrors.unreachable;
+      case "unavailable":
+        return apiErrors.unavailable;
+      case "rejected":
+        return apiErrors.rejected;
+      case "http":
+        return apiErrors.http(reason.status ?? 0);
+    }
+  }
+  return reason instanceof Error ? reason.message : String(reason);
+}
+
 async function getJson<T>(path: string): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${BASE}${path}`);
   } catch {
-    throw new Error(UNREACHABLE_MESSAGE);
+    throw new ApiClientError("unreachable");
   }
   if (!response.ok) {
-    throw new Error(`The API could not complete this request (${response.status}).`);
+    throw new ApiClientError("http", response.status);
   }
   return (await response.json()) as T;
 }
@@ -93,25 +125,16 @@ export async function predict(
       body: JSON.stringify({ features }),
     });
   } catch {
-    throw new Error(
-      "Cannot reach the API server. Check that it is running, then try scoring again.",
-    );
+    throw new ApiClientError("unreachable");
   }
   if (!response.ok) {
     if (response.status === 503) {
-      throw new Error(
-        "Scoring is unavailable right now: the server cannot prepare the model. " +
-          "Your profile was not scored.",
-      );
+      throw new ApiClientError("unavailable", 503);
     }
     if (response.status === 422) {
-      throw new Error(
-        "The server did not accept some inputs. Check the hint under each field and try again.",
-      );
+      throw new ApiClientError("rejected", 422);
     }
-    throw new Error(
-      `Scoring failed (${response.status}). Your profile was not scored.`,
-    );
+    throw new ApiClientError("http", response.status);
   }
   return (await response.json()) as PredictResponse;
 }

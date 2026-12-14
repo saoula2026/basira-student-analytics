@@ -8,7 +8,9 @@ CSV is present locally; it never fits on test rows.
 
 from __future__ import annotations
 
+import math
 import os
+import warnings
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +19,7 @@ import pandas as pd
 from basira.config import ROOT, SEED
 from basira.features.prediction_point import (
     NUMERIC_FEATURES,
+    OPTIONAL_FEATURES,
     PREDICTION_POINT_FEATURES,
     assert_prediction_point_cutoff,
 )
@@ -124,6 +127,9 @@ class Predictor:
     def __init__(self, data_path: str | Path) -> None:
         self.data_path = Path(data_path)
         self._pipeline: Any | None = None
+        # Locked-train baselines for omitted optional features, computed
+        # from the same training split the pipeline is fitted on.
+        self._baseline: dict[str, Any] = {}
 
     def ready(self) -> bool:
         """Check local inputs without fitting the model.
@@ -170,26 +176,70 @@ class Predictor:
             features, target = load_uci697_dropout(self.data_path, apply_cutoff=True)
             split = stratified_split(features, target, test_size=0.2, seed=SEED)
             self._pipeline = build_model(SELECTED_MODEL).fit(split.X_train, split.y_train)
+            for column in PREDICTION_POINT_FEATURES:
+                series = split.X_train[column]
+                value = series.median() if column in NUMERIC_FEATURES else series.mode().iloc[0]
+                self._baseline[column] = value.item() if hasattr(value, "item") else value
         except Exception as exc:
             raise PredictorUnavailable(f"failed to prepare the predictor: {exc}") from exc
         return self._pipeline
 
     @staticmethod
-    def _validate_features(features: dict[str, Any]) -> None:
+    def _coerce_code(value: Any) -> Any:
+        """Normalize integral categorical codes sent as 9500.0 / "9500" / true."""
+        if isinstance(value, bool):
+            return int(value)
+        if isinstance(value, float) and value.is_integer():
+            return int(value)
+        if isinstance(value, str):
+            try:
+                parsed = float(value.strip())
+            except ValueError:
+                return value
+            return int(parsed) if parsed.is_integer() else value
+        return value
+
+    def _prepare_row(self, features: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
+        """Validate one payload and fill omitted optional features.
+
+        Post-cutoff and unknown keys are rejected; missing/null core
+        features are rejected; missing/null optional features are filled
+        with locked-train baselines and reported in the imputed list.
+        """
         assert_prediction_point_cutoff(features.keys())
         expected = set(PREDICTION_POINT_FEATURES)
-        provided = set(features.keys())
-        missing = sorted(expected - provided)
-        extra = sorted(provided - expected)
-        if missing:
-            raise ValueError(f"missing required features: {missing}")
+        extra = sorted(set(features) - expected)
         if extra:
             raise ValueError(f"unexpected features: {extra}")
 
-    def predict(self, features: dict[str, Any]) -> float:
-        self._validate_features(features)
+        row: dict[str, Any] = {}
+        imputed: list[str] = []
+        missing: list[str] = []
+        for column in PREDICTION_POINT_FEATURES:
+            raw = features.get(column)
+            is_absent = (
+                column not in features
+                or raw is None
+                or (isinstance(raw, float) and math.isnan(raw))
+            )
+            if is_absent:
+                if column in OPTIONAL_FEATURES:
+                    row[column] = self._baseline[column]
+                    imputed.append(column)
+                else:
+                    missing.append(column)
+            else:
+                row[column] = raw
+        if missing:
+            raise ValueError(f"missing required features: {sorted(missing)}")
+        return row, imputed
+
+    def predict_detailed(self, features: dict[str, Any]) -> tuple[float, list[str]]:
         pipeline = self._ensure_pipeline()
-        row = {column: features[column] for column in PREDICTION_POINT_FEATURES}
+        row, imputed = self._prepare_row(features)
+        for column in PREDICTION_POINT_FEATURES:
+            if column not in NUMERIC_FEATURES:
+                row[column] = self._coerce_code(row[column])
         frame = pd.DataFrame([row], columns=list(PREDICTION_POINT_FEATURES))
         for column in NUMERIC_FEATURES:
             try:
@@ -198,5 +248,13 @@ class Predictor:
                 raise ValueError(
                     f"feature {column!r} must be numeric: {features[column]!r}"
                 ) from exc
-        scores = pipeline.predict_proba(frame)
-        return float(scores[0, 1])
+        with warnings.catch_warnings():
+            # Unseen UCI codes are expected input (encoder ignores them);
+            # keep the warning out of server logs for those cases.
+            warnings.filterwarnings("ignore", message="Found unknown categories.*")
+            scores = pipeline.predict_proba(frame)
+        return float(scores[0, 1]), imputed
+
+    def predict(self, features: dict[str, Any]) -> float:
+        probability, _imputed = self.predict_detailed(features)
+        return probability

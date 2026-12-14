@@ -1,6 +1,6 @@
 # PROJECT MEMORY — Basira
 
-_Last updated: 2026-12-14 by agent (Dashboard remediation Part 3: Arabic RTL + dark mode, dashboard-scoped, on `feature/p2-methodology-design`; Part 4 awaits owner confirmation. Phase 4 gate still awaiting approval)._
+_Last updated: 2026-12-14 by agent (Dashboard remediation Part 4 complete: end-to-end predict contract, UCI dropdowns, optional omission, full semantic Arabic — single-pass execution on `feature/p2-methodology-design`. Phase 4 gate still awaiting approval)._
 
 ## 1. Identity
 - Name: Basira (بصيرة) — Cost-Aware, Explainable Student Analytics Framework
@@ -146,6 +146,23 @@ _Last updated: 2026-12-14 by agent (Dashboard remediation Part 3: Arabic RTL + d
   user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-14 — Dashboard remediation Part 4 (owner single-pass ultra execution, all pillars):
+  backend contract hardened without touching weights/splits — omitted/null optional features
+  (family quals/occupations + macro) filled with locked-train baselines computed in
+  `Predictor._ensure_pipeline`, reported as `imputed_features/count`; core missing/null,
+  unknown and post-cutoff keys are clean 422s; integral codes coerced; unseen codes safe via
+  `handle_unknown="ignore"` (D-024). Frontend: 11 categorical fields are now verified UCI
+  codebook `<select>` dropdowns (`codebook.ts` from the official UCI variables API,
+  cross-checked vs the 4,424-row CSV; Gender 1=male/0=female); optional fields have
+  "Not provided — use dataset baseline" toggles inside collapsible family/context groups;
+  result panel shows server-confirmed imputed-count precision notice; standalone fairness
+  box replaced by one-line advisory. Full Arabic for Overview/Performance/Explanations,
+  components/charts, coded localized API errors, connection-partial plural grammar
+  (1/2/3-10/11+), SHAP feature labels. Tests: `tests/api/test_predict_contract.py` (10,
+  RED first) + `tests/unit/test_dashboard_part4_full.py`; earlier guards updated for
+  relocation. Real-data round-trip verified (complete 0.6563; 3 omitted imputed 0.5536;
+  unseen Course 0.9084). `make verify` 263 passed. Dashboard remediation Parts 1–4 complete;
+  Phase 4 gate approval still pending — no Phase 5.
 - 2026-12-14 — Dashboard remediation Part 3 (owner-approved, one part per turn): Arabic
   RTL + English and light/dark themes scoped to the dashboard root wrapper (`.dash-root`
   carries `lang`/`dir`/`data-theme`; `index.html` untouched). New `i18n.ts` dictionary +

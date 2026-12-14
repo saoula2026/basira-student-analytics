@@ -12,7 +12,8 @@ import {
   Skeleton,
   type Column,
 } from "../components";
-import { caseCategoryLabel, caseOptionLabel, fmt, modelLabel, num } from "../format";
+import { caseCategoryLabel, fmt, modelLabel, num } from "../format";
+import { usePreferences } from "../preferences";
 
 export function Explanations({
   importance,
@@ -29,6 +30,12 @@ export function Explanations({
   error?: string;
   onRetry: () => void;
 }) {
+  const { t, lang } = usePreferences();
+  const ex = t.explanations;
+  const featureText = (name: string) =>
+    lang === "ar" ? (t.features[name]?.label ?? name) : name;
+  const categoryText = (raw: string) =>
+    ex.caseCategories[raw] ?? caseCategoryLabel(raw);
   const modelNames = useMemo(
     () => [...new Set(importance.map((row) => String(row["model"])))],
     [importance],
@@ -61,12 +68,12 @@ export function Explanations({
   const caseMeta = drivers[0];
 
   const stabilityColumns: Column[] = [
-    { key: "model", label: "Model" },
-    { key: "seed_a", label: "Seed A", numeric: true, render: (row) => fmt(row["seed_a"], 0) },
-    { key: "seed_b", label: "Seed B", numeric: true, render: (row) => fmt(row["seed_b"], 0) },
+    { key: "model", label: ex.columns.model },
+    { key: "seed_a", label: ex.columns.seedA, numeric: true, render: (row) => fmt(row["seed_a"], 0) },
+    { key: "seed_b", label: ex.columns.seedB, numeric: true, render: (row) => fmt(row["seed_b"], 0) },
     {
       key: "spearman",
-      label: "Spearman rank correlation",
+      label: ex.columns.spearman,
       numeric: true,
       render: (row) => {
         const value = num(row, "spearman");
@@ -79,21 +86,21 @@ export function Explanations({
     <>
       {error ? (
         <ErrorBox
-          title="Some explanation data could not load"
+          title={ex.errorTitle}
           message={error}
-          hint="Sections load independently, so stability and local cases can still be current. Retry, or check the API logs for the failing endpoint."
+          hint={ex.errorHint}
           onRetry={onRetry}
         />
       ) : null}
 
       <Panel
-        eyebrow="RQ4 · global"
-        title="What drives the model overall?"
-        description="Mean absolute SHAP per original feature (one-hot columns are summed signed per student, then averaged). Magnitudes compare within a model, not across model families."
+        eyebrow={ex.globalEyebrow}
+        title={ex.globalTitle}
+        description={ex.globalDescription}
         actions={
           modelNames.length > 0 ? (
             <label className="select-field">
-              <span>Model</span>
+              <span>{ex.modelSelectLabel}</span>
               <select value={activeModel} onChange={(event) => setModel(event.target.value)}>
                 {modelNames.map((name) => (
                   <option key={name} value={name}>
@@ -108,35 +115,32 @@ export function Explanations({
         {loading && importance.length === 0 ? (
           <Skeleton lines={8} />
         ) : top.length === 0 ? (
-          <EmptyNote>Global importance data is unavailable. Use Retry above.</EmptyNote>
+          <EmptyNote>{ex.emptyGlobal}</EmptyNote>
         ) : (
           <>
             {top.map((row) => (
               <BarRow
                 key={String(row["feature"])}
-                label={String(row["feature"])}
+                label={featureText(String(row["feature"]))}
                 value={num(row, "mean_abs_shap")}
                 max={maxTop}
               />
             ))}
-            <p className="table-note">
-              Top 12 features by mean |SHAP|. First-semester approved units dominate; that is a
-              property of this fitted model at this prediction point, not a causal claim.
-            </p>
+            <p className="table-note">{ex.topNote}</p>
           </>
         )}
       </Panel>
 
       <Panel
-        eyebrow="RQ4 · stability"
-        title="Do rankings survive refits?"
-        description="Spearman correlation of global feature rankings between two refit seeds. Values near 1 mean the explanation is stable across reruns."
+        eyebrow={ex.stabilityEyebrow}
+        title={ex.stabilityTitle}
+        description={ex.stabilityDescription}
       >
         {loading && stability.length === 0 ? (
           <Skeleton lines={4} />
         ) : (
           <DataTable
-            caption="Rank stability across refit seeds"
+            caption={ex.stabilityCaption}
             columns={stabilityColumns}
             rows={stability.map((row) => ({ ...row, model: modelLabel(String(row["model"])) }))}
           />
@@ -144,13 +148,13 @@ export function Explanations({
       </Panel>
 
       <Panel
-        eyebrow="RQ5 · local"
-        title="Why did this case score the way it did?"
-        description="Signed SHAP contributions for illustrative test cases, selected by fixed criteria. Positive bars push the dropout score up; negative bars push it down."
+        eyebrow={ex.localEyebrow}
+        title={ex.localTitle}
+        description={ex.localDescription}
         actions={
           caseLabels.length > 0 ? (
             <label className="select-field">
-              <span>Case</span>
+              <span>{ex.caseSelectLabel}</span>
               <select value={activeCase} onChange={(event) => setCaseLabel(event.target.value)}>
                 {cases
                   .filter(
@@ -161,7 +165,7 @@ export function Explanations({
                   )
                   .map((row) => (
                     <option key={String(row["case_label"])} value={String(row["case_label"])}>
-                      {caseOptionLabel(String(row["category"]), row["test_position"])}
+                      {`${categoryText(String(row["category"]))} · ${ex.testRow(String(row["test_position"]))}`}
                     </option>
                   ))}
               </select>
@@ -172,13 +176,13 @@ export function Explanations({
         {loading && cases.length === 0 ? (
           <Skeleton lines={8} />
         ) : drivers.length === 0 ? (
-          <p className="empty-note">No local cases available from the API yet.</p>
+          <p className="empty-note">{ex.noCases}</p>
         ) : (
           <>
             <div className="case-meta">
-              <span className="chip">{caseCategoryLabel(String(caseMeta["category"]))}</span>
+              <span className="chip">{categoryText(String(caseMeta["category"]))}</span>
               <span className="chip chip-quiet">
-                test row {String(caseMeta["test_position"])}
+                {ex.testRow(String(caseMeta["test_position"]))}
               </span>
               <span className="chip chip-quiet">
                 {modelLabel(activeCase.split(" — ")[0] ?? "")}
@@ -186,33 +190,26 @@ export function Explanations({
             </div>
             <div className="signed-legend" aria-hidden="true">
               <span>
-                <span className="legend-swatch danger" /> pushes dropout up
+                <span className="legend-swatch danger" /> {ex.pushesUp}
               </span>
               <span>
-                <span className="legend-swatch brand" /> pushes dropout down
+                <span className="legend-swatch brand" /> {ex.pushesDown}
               </span>
             </div>
             {drivers.map((row) => (
               <SignedBar
                 key={String(row["feature"])}
-                label={String(row["feature"])}
+                label={featureText(String(row["feature"]))}
                 value={num(row, "contribution")}
                 maxAbs={maxAbs}
               />
             ))}
-            <p className="table-note">
-              Cases are extreme anecdotes chosen by fixed criteria — not a representative sample,
-              and not evidence that changing a feature would change the outcome.
-            </p>
+            <p className="table-note">{ex.casesNote}</p>
           </>
         )}
       </Panel>
 
-      <Caveat title="SHAP is not causality.">
-        Explanations describe the fitted model, not the dropout process. Correlated
-        first-semester variables share credit across models, and sensitive or proxy attributes
-        must never be used to justify differential treatment.
-      </Caveat>
+      <Caveat title={ex.caveatTitle}>{ex.caveatBody}</Caveat>
     </>
   );
 }

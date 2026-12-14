@@ -8,15 +8,8 @@ import {
   Skeleton,
   type Column,
 } from "../components";
-import {
-  detectorLabel,
-  fmt,
-  fmtInt,
-  modelLabel,
-  num,
-  percent,
-  scenarioLabel,
-} from "../format";
+import { detectorLabel, fmt, fmtInt, modelLabel, num, percent } from "../format";
+import { usePreferences } from "../preferences";
 
 function ConfidenceInterval({ row, metric }: { row: Row; metric: string }) {
   const value = num(row, metric);
@@ -32,39 +25,7 @@ function ConfidenceInterval({ row, metric }: { row: Row; metric: string }) {
   );
 }
 
-const METRIC_COLUMNS: Column[] = [
-  { key: "model", label: "Model" },
-  {
-    key: "macro_f1",
-    label: "Macro-F1 (95% CI)",
-    numeric: true,
-    render: (row) => <ConfidenceInterval row={row} metric="macro_f1" />,
-  },
-  {
-    key: "pr_auc",
-    label: "PR-AUC (95% CI)",
-    numeric: true,
-    render: (row) => <ConfidenceInterval row={row} metric="pr_auc" />,
-  },
-  {
-    key: "roc_auc",
-    label: "ROC-AUC",
-    numeric: true,
-    render: (row) => fmt(num(row, "roc_auc")),
-  },
-  {
-    key: "recall_pos",
-    label: "Dropout recall",
-    numeric: true,
-    render: (row) => fmt(num(row, "recall_pos")),
-  },
-  {
-    key: "fit_seconds",
-    label: "Fit (s)",
-    numeric: true,
-    render: (row) => fmt(num(row, "fit_seconds"), 3),
-  },
-];
+
 
 export function Performance({
   models,
@@ -85,55 +46,91 @@ export function Performance({
   error?: string;
   onRetry: () => void;
 }) {
+  const { t } = usePreferences();
+  const perf = t.performance;
+  const cols = perf.columns;
+  const metricColumns: Column[] = [
+    { key: "model", label: cols.model },
+    {
+      key: "macro_f1",
+      label: cols.macroF1CI,
+      numeric: true,
+      render: (row) => <ConfidenceInterval row={row} metric="macro_f1" />,
+    },
+    {
+      key: "pr_auc",
+      label: cols.prAucCI,
+      numeric: true,
+      render: (row) => <ConfidenceInterval row={row} metric="pr_auc" />,
+    },
+    {
+      key: "roc_auc",
+      label: cols.rocAuc,
+      numeric: true,
+      render: (row) => fmt(num(row, "roc_auc")),
+    },
+    {
+      key: "recall_pos",
+      label: cols.dropoutRecall,
+      numeric: true,
+      render: (row) => fmt(num(row, "recall_pos")),
+    },
+    {
+      key: "fit_seconds",
+      label: cols.fitS,
+      numeric: true,
+      render: (row) => fmt(num(row, "fit_seconds"), 3),
+    },
+  ];
   const baseline = frontier.filter((row) => row["variant"] === "baseline");
   const selectedName = String(
     baseline.find((row) => row["selected"] === true)?.["model"] ?? "",
   );
 
   const frontierColumns: Column[] = [
-    { key: "model", label: "Model" },
+    { key: "model", label: cols.model },
     {
       key: "cv_macro_f1_mean",
-      label: "CV macro-F1",
+      label: cols.cvMacroF1,
       numeric: true,
       render: (row) => fmt(num(row, "cv_macro_f1_mean")),
     },
     {
       key: "cv_macro_f1_std",
-      label: "CV std",
+      label: cols.cvStd,
       numeric: true,
       render: (row) => fmt(num(row, "cv_macro_f1_std")),
     },
     {
       key: "fit_seconds",
-      label: "Fit (s)",
+      label: cols.fitS,
       numeric: true,
       render: (row) => fmt(num(row, "fit_seconds")),
     },
     {
       key: "model_size",
-      label: "Parameters",
+      label: cols.parameters,
       numeric: true,
       render: (row) => fmtInt(row["model_size"]),
     },
     {
       key: "cost_1",
-      label: "Cost 1:1",
+      label: cols.cost11,
       numeric: true,
       render: (row) => fmt(num(row, "cost_1")),
     },
     {
       key: "cost_10",
-      label: "Cost 10:1",
+      label: cols.cost101,
       numeric: true,
       render: (row) => fmt(num(row, "cost_10")),
     },
     {
       key: "selected",
-      label: "Rule",
+      label: cols.rule,
       render: (row) =>
         row["selected"] === true ? (
-          <span className="chip chip-good">Selected</span>
+          <span className="chip chip-good">{perf.selectedChip}</span>
         ) : (
           <span className="muted-dash">—</span>
         ),
@@ -141,38 +138,38 @@ export function Performance({
   ];
 
   const costColumns: Column[] = [
-    { key: "model", label: "Model" },
-    { key: "ratio", label: "FN:FP", numeric: true, render: (row) => `${fmtInt(row["ratio"])}:1` },
+    { key: "model", label: cols.model },
+    { key: "ratio", label: cols.fnfp, numeric: true, render: (row) => `${fmtInt(row["ratio"])}:1` },
     {
       key: "cost_per_1000",
-      label: "Cost / 1,000",
+      label: cols.costPer1000,
       numeric: true,
       render: (row) => fmt(num(row, "cost_per_1000")),
     },
   ];
 
   const outlierColumns: Column[] = [
-    { key: "model", label: "Model" },
+    { key: "model", label: cols.model },
     {
       key: "detector",
-      label: "Policy",
-      render: (row) => detectorLabel(String(row["detector"])),
+      label: cols.policy,
+      render: (row) => perf.detectors[String(row["detector"])] ?? detectorLabel(String(row["detector"])),
     },
     {
       key: "macro_f1_mean",
-      label: "CV macro-F1",
+      label: cols.cvMacroF1,
       numeric: true,
       render: (row) => fmt(num(row, "macro_f1_mean")),
     },
     {
       key: "macro_f1_std",
-      label: "Std",
+      label: cols.std,
       numeric: true,
       render: (row) => fmt(num(row, "macro_f1_std")),
     },
     {
       key: "removed_fraction",
-      label: "Removed",
+      label: cols.removed,
       numeric: true,
       render: (row) => percent(num(row, "removed_fraction")),
     },
@@ -181,34 +178,40 @@ export function Performance({
   const transferColumns: Column[] = [
     {
       key: "scenario",
-      label: "Scenario",
-      render: (row) => scenarioLabel(String(row["scenario"])),
+      label: cols.scenario,
+      render: (row) => {
+        const raw = String(row["scenario"]);
+        const sensitivity = raw.endsWith("_sensitivity");
+        const base = sensitivity ? raw.slice(0, -"_sensitivity".length) : raw;
+        const [source, target] = base.split("_to_");
+        return perf.scenarioText(source ?? raw, target ?? "", sensitivity);
+      },
     },
     {
       key: "source",
-      label: "Train",
+      label: cols.train,
       render: (row) => String(row["source"]).toUpperCase(),
     },
     {
       key: "target",
-      label: "Test",
+      label: cols.test,
       render: (row) => String(row["target"]).toUpperCase(),
     },
     {
       key: "macro_f1",
-      label: "Macro-F1",
+      label: cols.macroF1,
       numeric: true,
       render: (row) => fmt(num(row, "macro_f1")),
     },
     {
       key: "pr_auc",
-      label: "PR-AUC",
+      label: cols.prAuc,
       numeric: true,
       render: (row) => fmt(num(row, "pr_auc")),
     },
     {
       key: "roc_auc",
-      label: "ROC-AUC",
+      label: cols.rocAuc,
       numeric: true,
       render: (row) => fmt(num(row, "roc_auc")),
     },
@@ -216,34 +219,34 @@ export function Performance({
 
   return (
     <>
-      <nav className="jump-nav" aria-label="Performance sections">
-        <a href="#metrics">Test metrics</a>
-        <a href="#cost">Cost frontier</a>
-        <a href="#rq1">RQ1 outliers</a>
-        <a href="#rq2">RQ2 transfer</a>
+      <nav className="jump-nav" aria-label={perf.jumpAria}>
+        <a href="#metrics">{perf.jumpMetrics}</a>
+        <a href="#cost">{perf.jumpCost}</a>
+        <a href="#rq1">{perf.jumpRq1}</a>
+        <a href="#rq2">{perf.jumpRq2}</a>
       </nav>
 
       {error ? (
         <ErrorBox
-          title="Some performance tables could not load"
+          title={perf.errorTitle}
           message={error}
-          hint="Sections load independently, so any table above with data is current. Retry this page, or check the API logs for the failing endpoint."
+          hint={perf.errorHint}
           onRetry={onRetry}
         />
       ) : null}
 
       <Panel
         id="metrics"
-        eyebrow="Locked split"
-        title="Test metrics"
-        description="One evaluation per model on the Phase 2 test split. Bootstrap confidence intervals overlap, so this split cannot rank models decisively."
+        eyebrow={perf.metricsEyebrow}
+        title={perf.metricsTitle}
+        description={perf.metricsDescription}
       >
         {loading && models.length === 0 ? (
           <Skeleton lines={5} />
         ) : (
           <DataTable
-            caption="Phase 2 test metrics (threshold 0.5)"
-            columns={METRIC_COLUMNS}
+            caption={perf.metricsCaption}
+            columns={metricColumns}
             rows={models.map((row) => ({ ...row, model: modelLabel(String(row["model"])) }))}
             rowClassName={(row) =>
               String(row["model"]) === modelLabel(selectedName) ? "row-selected" : undefined
@@ -255,8 +258,8 @@ export function Performance({
       <Panel
         id="cost"
         eyebrow="RQ3"
-        title="Cost frontier"
-        description="Relative cost per 1,000 students for each false-negative : false-positive cost assumption (FP = 1). The crossover is the decision-relevant part."
+        title={perf.costTitle}
+        description={perf.costDescription}
       >
         {loading && costs.length === 0 ? (
           <Skeleton lines={6} />
@@ -265,23 +268,19 @@ export function Performance({
         )}
 
         <DataTable
-          caption="Cost-aware selection table (baseline variants)"
+          caption={perf.frontierCaption}
           columns={frontierColumns}
           rows={baseline.map((row) => ({ ...row, model: modelLabel(String(row["model"])) }))}
           rowClassName={(row) =>
             String(row["model"]) === modelLabel(selectedName) ? "row-selected" : undefined
           }
         />
-        <p className="table-note">
-          Cheapest depends on the assumption: Random Forest at 1:1, Logistic Regression at ≥3:1.
-          Costs are relative units, not money. The selected row is the cheapest model within one
-          standard deviation of the best CV macro-F1.
-        </p>
+        <p className="table-note">{perf.costNote}</p>
 
         <details className="table-disclosure">
-          <summary>Show all FN:FP ratios</summary>
+          <summary>{perf.showAllRatios}</summary>
           <DataTable
-            caption="Cost per 1,000 students for every ratio and baseline model"
+            caption={perf.costTableCaption}
             columns={costColumns}
             rows={costs.map((row) => ({ ...row, model: modelLabel(String(row["model"])) }))}
           />
@@ -291,8 +290,8 @@ export function Performance({
       <Panel
         id="rq1"
         eyebrow="RQ1"
-        title="Does outlier removal help?"
-        description="Repeated-CV macro-F1 under no removal, Isolation Forest, and PCA + DBSCAN. Detectors are fitted inside each training fold."
+        title={perf.rq1Title}
+        description={perf.rq1Description}
       >
         {loading && outliers.length === 0 ? (
           <Skeleton lines={5} />
@@ -302,38 +301,30 @@ export function Performance({
             rows={outliers.map((row) => ({ ...row, model: modelLabel(String(row["model"])) }))}
           />
         )}
-        <p className="table-note">
-          Every policy stays within fold noise (Δ macro-F1 ≤ 0.001). The honest conclusion is
-          “no measured improvement from removal”; flagging at-risk rows is the safer default.
-        </p>
+        <p className="table-note">{perf.rq1Note}</p>
       </Panel>
 
       <Panel
         id="rq2"
         eyebrow="RQ2"
-        title="Does the model transfer across datasets?"
-        description="Five harmonized features only; preprocessing is fitted on the source training split. UCI and OULAD were never merged."
+        title={perf.rq2Title}
+        description={perf.rq2Description}
       >
         {loading && transfer.length === 0 ? (
           <Skeleton lines={5} />
         ) : (
           <DataTable
-            caption="Within-dataset vs cross-dataset transfer (primary target)"
+            caption={perf.rq2Caption}
             columns={transferColumns}
             rows={transfer.map((row) => ({ ...row }))}
           />
         )}
         <p className="table-note">
-          Transfer drops modestly (macro-F1 0.802 UCI → OULAD, 0.770 OULAD → UCI). Sensitivity
-          rows change the OULAD <code>Fail</code> label handling; read them as a robustness check,
-          not a second headline result.
+          {perf.rq2NoteBefore} <code>Fail</code> {perf.rq2NoteAfter}
         </p>
       </Panel>
 
-      <Caveat title="How to read this tab.">
-        Test metrics are one locked-split evaluation, not a ranking contest. CV stability and the
-        cost assumption are the safer comparison. No number here is a causal effect.
-      </Caveat>
+      <Caveat title={perf.caveatTitle}>{perf.caveatBody}</Caveat>
     </>
   );
 }

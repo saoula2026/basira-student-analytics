@@ -1,6 +1,6 @@
 import { useRef, useState, type CSSProperties } from "react";
-import type { PredictResponse, Row } from "../api";
-import { predict } from "../api";
+import type { PredictResponse } from "../api";
+import { localizedApiError, predict } from "../api";
 import { Caveat, Icon, Panel, Skeleton } from "../components";
 import {
   FEATURES,
@@ -12,7 +12,7 @@ import {
   validateFeatureValue,
   type FeatureSpec,
 } from "../features";
-import { modelLabel, num, percent } from "../format";
+import { modelLabel } from "../format";
 import { usePreferences } from "../preferences";
 
 function fieldId(feature: FeatureSpec): string {
@@ -22,14 +22,12 @@ function fieldId(feature: FeatureSpec): string {
 export function Predict({
   ready,
   unreachable = false,
-  fairness,
   onRetry,
 }: {
   ready: boolean | null;
   /** True when the summary request itself failed: the API cannot be
    * reached, so scorer availability is unknown (distinct from `ready`). */
   unreachable?: boolean;
-  fairness: Row[];
   onRetry?: () => void;
 }) {
   const { t, lang } = usePreferences();
@@ -40,14 +38,15 @@ export function Predict({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [activePreset, setActivePreset] = useState<string | null>("median");
+  const [omitted, setOmitted] = useState<Record<string, boolean>>({});
   const resultRef = useRef<HTMLDivElement | null>(null);
 
-  const scholarship = fairness.find(
-    (row) => row["attribute"] === "Scholarship holder" && String(row["group"]) === "1",
-  );
-  const nonScholarship = fairness.find(
-    (row) => row["attribute"] === "Scholarship holder" && String(row["group"]) === "0",
-  );
+  function toggleOmitted(name: string, checked: boolean) {
+    setOmitted((previous) => ({ ...previous, [name]: checked }));
+    setActivePreset(null);
+    setResult(null);
+    setError(null);
+  }
 
   function update(name: string, value: string) {
     setRaw((previous) => ({ ...previous, [name]: value }));
@@ -65,6 +64,7 @@ export function Predict({
       ),
     );
     setActivePreset(preset.id);
+    setOmitted({});
     setResult(null);
     setError(null);
   }
@@ -76,6 +76,7 @@ export function Predict({
       ),
     );
     setActivePreset("median");
+    setOmitted({});
     setResult(null);
     setError(null);
   }
@@ -83,6 +84,9 @@ export function Predict({
   async function onSubmit() {
     const features: Record<string, number> = {};
     for (const feature of FEATURES) {
+      if (feature.optional && omitted[feature.name]) {
+        continue; // omitted optional: backend fills its locked-train baseline
+      }
       const text = raw[feature.name] ?? "";
       const copy = t.features[feature.name];
       const displayFeature = copy ? { ...feature, label: copy.label } : feature;
@@ -110,7 +114,7 @@ export function Predict({
       }
     } catch (reason) {
       setResult(null);
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setError(localizedApiError(reason, t.apiErrors));
     } finally {
       setBusy(false);
     }
@@ -196,16 +200,9 @@ export function Predict({
           <div className="form-groups">
             {FEATURE_GROUPS.map((group) => {
               const fields = FEATURES.filter((feature) => feature.group === group.id);
-              return (
-                <fieldset
-                  key={group.id}
-                  className="form-group"
-                  disabled={ready !== true || busy}
-                >
-                  <legend>
-                    <span>{(t.groups[group.id] ?? group).title}</span>
-                    <small>{(t.groups[group.id] ?? group).description}</small>
-                  </legend>
+              const groupCopy = t.groups[group.id] ?? group;
+              const collapsible = group.id === "family" || group.id === "context";
+              const grid = (
                   <div className="form-grid">
                     {fields.map((feature) => {
                       const text = raw[feature.name] ?? "";
@@ -215,9 +212,12 @@ export function Predict({
                       const displayFeature = copy
                         ? { ...feature, label: displayLabel }
                         : feature;
-                      const hardError = validateFeatureValue(displayFeature, text, lang);
+                      const isOmitted = Boolean(feature.optional && omitted[feature.name]);
+                      const hardError = isOmitted
+                        ? null
+                        : validateFeatureValue(displayFeature, text, lang);
                       const showError = hardError !== null && text.trim() !== "";
-                      const warning = showError ? null : rangeWarning(displayFeature, text, lang);
+                      const warning = showError || isOmitted ? null : rangeWarning(displayFeature, text, lang);
                       const hintId = `${fieldId(feature)}-hint`;
                       const errorId = `${fieldId(feature)}-error`;
                       const warningId = `${fieldId(feature)}-warning`;
@@ -229,32 +229,28 @@ export function Predict({
                         .filter(Boolean)
                         .join(" ");
                       return (
-                        <label className="field" key={feature.name}>
-                          <span className="field-label">
+                        <div className="field" key={feature.name}>
+                          <label className="field-label" htmlFor={fieldId(feature)}>
                             {displayLabel}
                             {feature.unit ? (
                               <span className="field-unit"> ({feature.unit})</span>
                             ) : null}
-                            {feature.kind === "categorical" ? (
-                              <span className="field-code">code</span>
+                            {feature.kind === "categorical" && !feature.options ? (
+                              <span className="field-code">{lang === "ar" ? "رمز" : "code"}</span>
                             ) : null}
-                          </span>
+                          </label>
                           {feature.options ? (
                             <select
                               id={fieldId(feature)}
                               aria-describedby={describedBy || undefined}
+                              aria-invalid={showError || undefined}
+                              disabled={isOmitted || ready !== true || busy}
                               value={text}
                               onChange={(event) => update(feature.name, event.target.value)}
                             >
                               {feature.options.map((option) => (
                                 <option key={option.value} value={String(option.value)}>
-                                  {feature.name === "Daytime/evening attendance"
-                                    ? option.value === 1
-                                      ? t.options.daytime
-                                      : t.options.evening
-                                    : option.value === 1
-                                      ? t.options.yes
-                                      : t.options.no}
+                                  {lang === "ar" ? option.ar : option.en}
                                 </option>
                               ))}
                             </select>
@@ -268,6 +264,7 @@ export function Predict({
                               max={feature.max}
                               aria-describedby={describedBy || undefined}
                               aria-invalid={showError || undefined}
+                              disabled={isOmitted || ready !== true || busy}
                               autoComplete="off"
                               value={text}
                               onChange={(event) => update(feature.name, event.target.value)}
@@ -287,10 +284,43 @@ export function Predict({
                               {warning}
                             </span>
                           ) : null}
-                        </label>
+                          {feature.optional ? (
+                            <label className="field-omit">
+                              <input
+                                type="checkbox"
+                                checked={isOmitted}
+                                disabled={ready !== true || busy}
+                                onChange={(event) =>
+                                  toggleOmitted(feature.name, event.target.checked)
+                                }
+                              />
+                              <span>{t.predict.notProvided}</span>
+                            </label>
+                          ) : null}
+                        </div>
                       );
                     })}
                   </div>
+              );
+              return collapsible ? (
+                <details key={group.id} className="form-group collapsible-group">
+                  <summary className="group-summary">
+                    <span>{groupCopy.title}</span>
+                    <small>{groupCopy.description}</small>
+                  </summary>
+                  {grid}
+                </details>
+              ) : (
+                <fieldset
+                  key={group.id}
+                  className="form-group"
+                  disabled={ready !== true || busy}
+                >
+                  <legend>
+                    <span>{groupCopy.title}</span>
+                    <small>{groupCopy.description}</small>
+                  </legend>
+                  {grid}
                 </fieldset>
               );
             })}
@@ -326,27 +356,13 @@ export function Predict({
               <p className="empty-note">{t.predict.emptyNote}</p>
             )}
           </div>
+          {result && result.imputed_count ? (
+            <p className="result-imputed-notice" role="status">
+              {t.predict.imputedNotice(result.imputed_count)}
+            </p>
+          ) : null}
+          <p className="result-advisory">{t.predict.resultAdvisory}</p>
         </Panel>
-
-        <div className="aside-card fairness-note">
-          <div className="aside-card-head">
-            <Icon name="users" size={18} />
-            <h2>{t.predict.fairnessTitle}</h2>
-          </div>
-          <p>
-            {scholarship && nonScholarship ? (
-              <>
-                {t.predict.fairnessBefore}{" "}
-                <strong>{percent(num(scholarship, "recall_pos"))}</strong> {t.predict.fairnessVs}{" "}
-                <strong>{percent(num(nonScholarship, "recall_pos"))}</strong>{" "}
-                {t.predict.fairnessForNonHolders}
-              </>
-            ) : (
-              <>{t.predict.fairnessFallback}</>
-            )}{" "}
-            {t.predict.fairnessClosing}
-          </p>
-        </div>
 
         <Caveat title={t.predict.caveatTitle}>{t.predict.caveatBody}</Caveat>
       </aside>

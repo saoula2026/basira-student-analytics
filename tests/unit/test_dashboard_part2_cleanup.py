@@ -34,7 +34,10 @@ def _text(path: Path) -> str:
 
 def test_api_client_maps_errors_to_friendly_messages() -> None:
     api = _text(API_TS)
-    assert "Cannot reach the API server" in api
+    i18n = (SRC / "i18n.ts").read_text(encoding="utf-8")
+    # Part 4: failures are coded (ApiClientError) and localised via i18n.
+    assert "ApiClientError" in api
+    assert "Cannot reach the API server" in i18n
     assert "Prediction failed (${response.status}): ${detail}" not in api
     assert "GET ${path} failed" not in api
 
@@ -78,9 +81,12 @@ def test_app_and_preset_copy_is_plain() -> None:
 
 def test_overview_fairness_copy_is_plain() -> None:
     overview = _text(OVERVIEW)
+    i18n = (SRC / "i18n.ts").read_text(encoding="utf-8")
     assert "train OOF" not in overview
     assert "out-of-fold predictions on train rows only" not in overview
-    assert "Scoring model not available" in overview
+    # Copy now lives in the i18n dictionary (Part 3/4).
+    assert "Scoring model not available" in i18n
+    assert "ov.predictorUnavailableSub" in overview
 
 
 def test_errorbox_default_hint_has_no_raw_commands() -> None:

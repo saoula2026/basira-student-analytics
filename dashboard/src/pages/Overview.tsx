@@ -10,29 +10,7 @@ import {
   type Column,
 } from "../components";
 import { fmt, fmtInt, modelLabel, num, percent } from "../format";
-
-const FINDINGS = [
-  {
-    tag: "RQ1",
-    title: "Outliers do not need removing",
-    body: "Isolation Forest and PCA + DBSCAN removal stay within fold noise (Δ macro-F1 ≤ 0.001). Flag at-risk rows; do not delete them by default.",
-  },
-  {
-    tag: "RQ2",
-    title: "Transfer drops, so no merge",
-    body: "Cross-dataset macro-F1 is 0.802 (UCI → OULAD) and 0.770 (OULAD → UCI), vs 0.824 / 0.815 within dataset. Evaluated across, never merged.",
-  },
-  {
-    tag: "RQ3",
-    title: "Complexity buys no clear gain",
-    body: "The cheapest eligible model — Logistic Regression — wins under the 1-standard-deviation rule. The cost frontier is shown on the Performance tab.",
-  },
-  {
-    tag: "RQ4 / RQ5",
-    title: "Explanations are stable, not causal",
-    body: "First-semester approved units dominate SHAP rankings across refit seeds. Explanations prompt human review; they do not prove what causes dropout.",
-  },
-];
+import { usePreferences } from "../preferences";
 
 export function Overview({
   summary,
@@ -49,6 +27,8 @@ export function Overview({
   error?: string;
   onRetry: () => void;
 }) {
+  const { t } = usePreferences();
+  const ov = t.overview;
   const baseline = frontier.filter((row) => row["variant"] === "baseline");
   const selected = baseline.find((row) => row["selected"] === true);
   const scholarship = fairness.find(
@@ -59,24 +39,24 @@ export function Overview({
   );
 
   const columns: Column[] = [
-    { key: "attribute", label: "Attribute" },
-    { key: "group", label: "Group" },
-    { key: "n", label: "n", numeric: true, format: "int" },
+    { key: "attribute", label: ov.fairnessColumns.attribute },
+    { key: "group", label: ov.fairnessColumns.group },
+    { key: "n", label: ov.fairnessColumns.n, numeric: true, format: "int" },
     {
       key: "prevalence",
-      label: "Prevalence",
+      label: ov.fairnessColumns.prevalence,
       numeric: true,
       render: (row) => percent(num(row, "prevalence")),
     },
     {
       key: "precision_pos",
-      label: "Precision",
+      label: ov.fairnessColumns.precision,
       numeric: true,
       render: (row) => fmt(num(row, "precision_pos")),
     },
     {
       key: "recall_pos",
-      label: "Recall",
+      label: ov.fairnessColumns.recall,
       numeric: true,
       render: (row) => {
         const recall = num(row, "recall_pos");
@@ -92,46 +72,46 @@ export function Overview({
 
   return (
     <>
-      <section className="stat-grid" aria-label="Key study indicators">
+      <section className="stat-grid" aria-label={ov.statsAria}>
         <StatCard
           icon="layers"
-          label="Selected model (RQ3)"
+          label={ov.selectedModelLabel}
           value={summary ? modelLabel(summary.selected_model) : "—"}
           sub={
             selected
-              ? `${fmtInt(selected["model_size"])} parameters · ${fmt(selected["fit_seconds"])} s fit`
-              : "Cost-aware 1-std rule"
+              ? ov.selectedSub(fmtInt(selected["model_size"]), fmt(selected["fit_seconds"]))
+              : ov.costAwareRule
           }
           loading={loading && !summary}
         />
         <StatCard
           icon="gauge"
-          label="CV macro-F1"
+          label={ov.cvLabel}
           value={fmt(summary?.cv_macro_f1_mean)}
-          sub="3×5 repeated stratified CV, train only"
+          sub={ov.cvSub}
           loading={loading && !summary}
         />
         <StatCard
           icon="target"
-          label="Test macro-F1"
+          label={ov.testLabel}
           value={fmt(summary?.test_macro_f1)}
-          sub="Held-back test students · 50% cutoff"
+          sub={ov.testSub}
           loading={loading && !summary}
         />
         <StatCard
           icon="pulse"
-          label="Predictor"
+          label={ov.predictorLabel}
           value={
             loading && !summary
-              ? "Checking…"
+              ? ov.checking
               : summary?.prediction_ready
-                ? "Ready"
-                : "Unavailable"
+                ? ov.ready
+                : ov.unavailable
           }
           sub={
             summary?.prediction_ready
-              ? "Scoring model available on this server"
-              : "Scoring model not available on this server"
+              ? ov.predictorReadySub
+              : ov.predictorUnavailableSub
           }
           tone={summary?.prediction_ready ? "ok" : "warn"}
           loading={loading && !summary}
@@ -140,20 +120,20 @@ export function Overview({
 
       {error ? (
         <ErrorBox
-          title="Summary unavailable"
+          title={ov.summaryUnavailableTitle}
           message={error}
-          hint="The page needs the API for summary and fairness data. Start it with make api, then retry."
+          hint={ov.summaryUnavailableHint}
           onRetry={onRetry}
         />
       ) : null}
 
       <Panel
-        eyebrow="Research questions"
-        title="What the study found"
-        description="Four results from Phases 2–3, each tied to a report table you can inspect."
+        eyebrow={ov.findingsEyebrow}
+        title={ov.findingsTitle}
+        description={ov.findingsDescription}
       >
         <div className="finding-grid">
-          {FINDINGS.map((finding) => (
+          {ov.findings.map((finding) => (
             <article className="finding-card" key={finding.tag}>
               <span className="chip">{finding.tag}</span>
               <h3>{finding.title}</h3>
@@ -164,38 +144,34 @@ export function Overview({
       </Panel>
 
       <Panel
-        eyebrow="Fairness screen"
-        title="Subgroup recall is not uniform"
-        description="Each training student's score came from a model that had not trained on that student, using a 50% cutoff. Screening only — not a fairness certification."
+        eyebrow={ov.fairnessEyebrow}
+        title={ov.fairnessTitle}
+        description={ov.fairnessDescription}
         actions={
           scholarship && nonScholarship ? (
-            <span className="flag-badge">Scholarship gap flagged</span>
+            <span className="flag-badge">{ov.scholarshipFlag}</span>
           ) : undefined
         }
       >
         {scholarship && nonScholarship ? (
           <div className="fairness-callout" role="note">
             <div>
-              <span className="callout-label">Dropout recall · scholarship holders</span>
+              <span className="callout-label">{ov.calloutLabel}</span>
               <strong className="callout-value">
                 {percent(num(scholarship, "recall_pos"))}
               </strong>
               <span className="callout-context">
-                vs {percent(num(nonScholarship, "recall_pos"))} for non-holders
+                {ov.calloutVs(percent(num(nonScholarship, "recall_pos")))}
               </span>
             </div>
-            <p>
-              The model misses more scholarship-holding dropouts at the 50% cutoff. This is a
-              screening finding from the training-student check above; it does not justify
-              using different cutoffs for different groups or any automated action.
-            </p>
+            <p>{ov.calloutBody}</p>
           </div>
         ) : loading && fairness.length === 0 ? (
           <Skeleton lines={5} />
         ) : null}
 
         <DataTable
-          caption="Dropout precision and recall by subgroup (training-student check, 50% cutoff)"
+          caption={ov.fairnessCaption}
           columns={columns}
           rows={fairness.filter((row) => row["attribute"] !== "overall")}
           rowClassName={(row) =>
@@ -204,18 +180,10 @@ export function Overview({
               : undefined
           }
         />
-        <p className="table-note">
-          Group values are shown as stored in UCI #697; this demo does not redefine their
-          semantics. The fairness runner suppresses groups with fewer than 30 rows or a single
-          class. Gender coding is deliberately not labelled.
-        </p>
+        <p className="table-note">{ov.tableNote}</p>
       </Panel>
 
-      <Caveat title="Scope.">
-        Basira is a production-oriented research prototype. Scores are associational model
-        outputs at the end-of-first-semester prediction point — not causal effects, not a
-        fairness certificate, and not automated decisions about students.
-      </Caveat>
+      <Caveat title={ov.caveatTitle}>{ov.caveatBody}</Caveat>
     </>
   );
 }

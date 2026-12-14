@@ -266,7 +266,6 @@ export default function App() {
                     : false
               }
               unreachable={connection.unreachable}
-              fairness={data.fairness}
               onRetry={() => void reload()}
             />
           </div>

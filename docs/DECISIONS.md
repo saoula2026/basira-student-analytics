@@ -496,3 +496,34 @@
 - Consequences: Arabic users see Predict fully localised while research pages stay English
   until Part 4; RTL arrow-key tab navigation follows the reversed visual order.
 - Revisit when: Part 4 completes the translation layer, or browser-based visual QA is run.
+
+## D-024 End-to-end predict contract: UCI dropdowns, optional omission, full Arabic (Part 4)
+- Date: 2026-12-14
+- Status: accepted (owner-approved dashboard remediation, Part 4 of 4)
+- Context: The frontend sent raw UCI codes typed by hand, the API required the exact
+  30-key set, and Overview/Performance/Explanations copy remained English. The owner
+  required one end-to-end pass aligning frontend, API, and the model pipeline with real
+  UCI #697 data only, plus complete semantic Arabic.
+- Decision:
+  - Backend (`service.py`/`schemas.py`, no weights/split/metric changes): optional
+    features (`prediction_point.OPTIONAL_FEATURES`: family qualification/occupation +
+    macro indicators) may be omitted or null and are filled with locked-train baselines
+    computed in `Predictor._ensure_pipeline` from the same training split the pipeline
+    fits on; the response reports `imputed_features`/`imputed_count`. Core missing/null,
+    unknown, and post-cutoff keys are clean 422s with no paths; integral codes sent as
+    floats/strings are coerced; unseen categories rely on the existing
+    `OneHotEncoder(handle_unknown="ignore")`.
+  - Frontend categorical fields are `<select>` dropdowns from `codebook.ts` (labels from
+    the official UCI #697 codebook via the UCI variables API, codes cross-checked against
+    the local 4,424-row CSV; Gender 1=male/0=female per codebook). Optional fields carry a
+    "Not provided — use dataset baseline" toggle and live in collapsible groups; the
+    result panel reports the server-confirmed imputed count with a precision notice.
+  - The standalone Predict fairness box is replaced by a one-line advisory in the result
+    panel pointing to Overview. All remaining pages/components (incl. API errors via
+    coded `ApiClientError`) are localised; Arabic plural rules for the connection pill
+    cover 1/2/3-10/11+.
+- Consequences: complete-profile predictions are unchanged (verified identical defaults
+  and round-trip probabilities); omitted-optional predictions use train baselines and say
+  so; dropdown labels are longer but exact. Browser visual QA across en/ar x light/dark
+  remains outstanding.
+- Revisit when: browser QA is run, or the backend gains schema-level request models.

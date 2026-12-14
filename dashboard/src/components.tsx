@@ -257,9 +257,13 @@ export interface Column {
   render?: (row: Row) => ReactNode;
 }
 
-function cellText(value: unknown, column: Column): string {
+function cellText(
+  value: unknown,
+  column: Column,
+  yesNo: { yes: string; no: string },
+): string {
   if (value === null || value === undefined) return "—";
-  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "boolean") return value ? yesNo.yes : yesNo.no;
   if (column.format === "int") return fmtInt(value);
   if (typeof value === "number") return fmt(value, column.digits ?? 3);
   return String(value);
@@ -276,15 +280,16 @@ export function DataTable({
   caption?: string;
   rowClassName?: (row: Row, index: number) => string | undefined;
 }) {
+  const { t } = usePreferences();
   if (rows.length === 0) {
-    return <EmptyNote>No data available from the API yet.</EmptyNote>;
+    return <EmptyNote>{t.shared.noData}</EmptyNote>;
   }
   return (
     <div
       className="table-scroll"
       tabIndex={0}
       role="region"
-      aria-label={caption ?? "Data table"}
+      aria-label={caption ?? t.shared.dataTableAria}
     >
       <table className="data-table">
         {caption ? <caption>{caption}</caption> : null}
@@ -310,7 +315,9 @@ export function DataTable({
                   data-label={column.label}
                   className={column.numeric ? "num" : undefined}
                 >
-                  {column.render ? column.render(row) : cellText(row[column.key], column)}
+                  {column.render
+                    ? column.render(row)
+                    : cellText(row[column.key], column, t.options)}
                 </td>
               ))}
             </tr>
@@ -431,11 +438,13 @@ function useMediaQuery(query: string): boolean {
 }
 
 export function CostChart({ costs }: { costs: Row[] }) {
+  const { t } = usePreferences();
+  const chart = t.shared.costChart;
   const compact = useMediaQuery("(max-width: 700px)");
   const ratios = [1, 3, 5, 10];
   const models = [...new Set(costs.map((row) => String(row["model"])))];
   if (models.length === 0) {
-    return <EmptyNote>No cost rows available from the API yet.</EmptyNote>;
+    return <EmptyNote>{chart.empty}</EmptyNote>;
   }
 
   const series = models.map((model) => ({
@@ -494,7 +503,7 @@ export function CostChart({ costs }: { costs: Row[] }) {
           viewBox={`0 0 ${width} ${height}`}
           className="cost-chart"
           role="img"
-          aria-label="Cost per 1,000 students by false-negative to false-positive cost ratio"
+          aria-label={chart.aria}
         >
           {ticks.map((tick) => (
             <g key={tick.value}>
@@ -527,14 +536,14 @@ export function CostChart({ costs }: { costs: Row[] }) {
             textAnchor="middle"
             className="chart-axis-title"
           >
-            FN:FP cost ratio
+            {chart.axisX}
           </text>
           <text
             transform={`translate(${compact ? 12 : 18} ${margin.top + plotHeight / 2}) rotate(-90)`}
             textAnchor="middle"
             className="chart-axis-title"
           >
-            Cost per 1,000 students (FP = 1)
+            {chart.axisY}
           </text>
           {series.map((entry) => {
             const points = entry.points
@@ -557,7 +566,7 @@ export function CostChart({ costs }: { costs: Row[] }) {
                     fill={color}
                   >
                     <title>
-                      {`${modelLabel(entry.model)} at ${point.ratio}:1 — ${point.value.toFixed(3)}`}
+                      {chart.pointTitle(modelLabel(entry.model), point.ratio, point.value.toFixed(3))}
                     </title>
                   </circle>
                 ))}
@@ -571,10 +580,7 @@ export function CostChart({ costs }: { costs: Row[] }) {
           })}
         </svg>
       </div>
-      <figcaption>
-        Y-axis is zoomed to the observed range so small differences stay visible; exact values
-        are in the table. Costs are relative units, not money.
-      </figcaption>
+      <figcaption>{chart.figcaption}</figcaption>
     </figure>
   );
 }

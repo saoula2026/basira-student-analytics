@@ -22,3 +22,7 @@ class PredictResponse(BaseModel):
     predicted_label: int
     threshold: float = 0.5
     model: str
+    # Optional features the user omitted (or sent as null) and the server
+    # filled with locked-train baselines. Empty for complete profiles.
+    imputed_features: list[str] = Field(default_factory=list)
+    imputed_count: int = Field(default=0, ge=0)

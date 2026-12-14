@@ -69,7 +69,11 @@ def test_semester_counts_are_non_negative_integers_with_observed_maxima() -> Non
 def test_every_plain_input_has_a_range_or_scale_hint() -> None:
     blocks = _feature_blocks()
     plain = {name: block for name, block in blocks.items() if "options:" not in block}
-    assert len(plain) >= 20
+    dropdowns = {name: block for name, block in blocks.items() if "options:" in block}
+    # Part 4: categorical codes became <select> dropdowns (18 fields);
+    # the remaining plain numeric inputs still require scale hints.
+    assert len(plain) >= 10
+    assert len(dropdowns) >= 18
     for name, block in plain.items():
         assert "hint:" in block, f"{name} is a plain input without a hint"
 

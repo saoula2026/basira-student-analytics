@@ -105,7 +105,7 @@ def create_app(
     @app.post("/api/v1/predict", response_model=PredictResponse)
     def predict(payload: PredictRequest) -> dict[str, Any]:
         try:
-            probability = predictor.predict(payload.features)
+            probability, imputed = predictor.predict_detailed(payload.features)
         except PredictorUnavailable as exc:
             raise HTTPException(status_code=503, detail=str(exc)) from exc
         except ValueError as exc:
@@ -115,6 +115,8 @@ def create_app(
             "predicted_label": int(probability >= 0.5),
             "threshold": 0.5,
             "model": SELECTED_MODEL,
+            "imputed_features": imputed,
+            "imputed_count": len(imputed),
         }
 
     return app

@@ -12,7 +12,9 @@ import {
   getTransfer,
   type Row,
   type Summary,
+  localizedApiError,
 } from "./api";
+import { usePreferences } from "./preferences";
 
 export interface DashboardData {
   summary: Summary | null;
@@ -43,8 +45,8 @@ const EMPTY_DATA: DashboardData = {
   fairness: [],
 };
 
-function errorMessage(reason: unknown): string {
-  return reason instanceof Error ? reason.message : String(reason);
+function errorMessage(reason: unknown, apiErrors: Parameters<typeof localizedApiError>[1]): string {
+  return localizedApiError(reason, apiErrors);
 }
 
 /**
@@ -62,6 +64,7 @@ export function useDashboardData(): {
   const [data, setData] = useState<DashboardData>(EMPTY_DATA);
   const [errors, setErrors] = useState<DashboardErrors>({});
   const [loading, setLoading] = useState(true);
+  const { t } = usePreferences();
 
   const reload = useCallback(async () => {
     setLoading(true);
@@ -83,30 +86,30 @@ export function useDashboardData(): {
     const update: Partial<DashboardData> = {};
 
     if (summary.status === "fulfilled") update.summary = summary.value;
-    else nextErrors.summary = errorMessage(summary.reason);
+    else nextErrors.summary = errorMessage(summary.reason, t.apiErrors);
     if (models.status === "fulfilled") update.models = models.value;
-    else nextErrors.models = errorMessage(models.reason);
+    else nextErrors.models = errorMessage(models.reason, t.apiErrors);
     if (costs.status === "fulfilled") update.costs = costs.value;
-    else nextErrors.costs = errorMessage(costs.reason);
+    else nextErrors.costs = errorMessage(costs.reason, t.apiErrors);
     if (frontier.status === "fulfilled") update.frontier = frontier.value;
-    else nextErrors.frontier = errorMessage(frontier.reason);
+    else nextErrors.frontier = errorMessage(frontier.reason, t.apiErrors);
     if (outliers.status === "fulfilled") update.outliers = outliers.value;
-    else nextErrors.outliers = errorMessage(outliers.reason);
+    else nextErrors.outliers = errorMessage(outliers.reason, t.apiErrors);
     if (transfer.status === "fulfilled") update.transfer = transfer.value;
-    else nextErrors.transfer = errorMessage(transfer.reason);
+    else nextErrors.transfer = errorMessage(transfer.reason, t.apiErrors);
     if (importance.status === "fulfilled") update.importance = importance.value;
-    else nextErrors.importance = errorMessage(importance.reason);
+    else nextErrors.importance = errorMessage(importance.reason, t.apiErrors);
     if (stability.status === "fulfilled") update.stability = stability.value;
-    else nextErrors.stability = errorMessage(stability.reason);
+    else nextErrors.stability = errorMessage(stability.reason, t.apiErrors);
     if (cases.status === "fulfilled") update.cases = cases.value;
-    else nextErrors.cases = errorMessage(cases.reason);
+    else nextErrors.cases = errorMessage(cases.reason, t.apiErrors);
     if (fairness.status === "fulfilled") update.fairness = fairness.value;
-    else nextErrors.fairness = errorMessage(fairness.reason);
+    else nextErrors.fairness = errorMessage(fairness.reason, t.apiErrors);
 
     setData((previous) => ({ ...previous, ...update }));
     setErrors(nextErrors);
     setLoading(false);
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void reload();
