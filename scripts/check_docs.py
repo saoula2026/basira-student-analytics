@@ -9,43 +9,29 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 REQUIRED_DOCS = [
-    "AGENTS.md",
-    "CLAUDE.md",
-    "PROJECT_MEMORY.md",
+    "README.md",
     "docs/ARCHITECTURE.md",
-    "docs/AGENT_PROTOCOL.md",
-    "docs/CREDENTIALS.md",
     "docs/DATASET_STRATEGY.md",
     "docs/DECISIONS.md",
     "docs/ETHICS.md",
-    "docs/GIT_FLOW.md",
-    "docs/MASTER_PROMPT.md",
     "docs/METHODOLOGY.md",
-    "docs/MODEL_PROVIDERS.md",
     "docs/MODEL_SELECTION.md",
-    "docs/OPENCODE_SETUP.md",
     "docs/PITCH.md",
-    "docs/PLAN_MARGIN_NOTES.md",
     "docs/PRODUCT_SPEC.md",
     "docs/RESEARCH_QUESTIONS.md",
     "docs/ROADMAP.md",
-    "docs/TASKS.md",
 ]
 
 REQUIRED_CONTENT = [
-    ("AGENTS.md", "Skills policy"),
-    ("AGENTS.md", "Model-Agnostic"),
+    ("README.md", "production-oriented research prototype"),
     ("docs/DECISIONS.md", "D-006"),
     ("docs/DECISIONS.md", "D-007"),
     ("docs/DECISIONS.md", "D-008"),
-    ("docs/MODEL_PROVIDERS.md", "OpenRouter"),
-    ("docs/CREDENTIALS.md", "multi-key"),
-    ("PROJECT_MEMORY.md", "Last updated"),
 ]
 
 
 def main() -> int:
-    if not (ROOT / "AGENTS.md").exists() and not (ROOT / "docs" / "ARCHITECTURE.md").exists():
+    if not (ROOT / "docs" / "ARCHITECTURE.md").exists():
         print("DOC CHECK SKIPPED (documentation split not yet created)")
         return 0
 

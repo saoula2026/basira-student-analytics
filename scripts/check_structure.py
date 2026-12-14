@@ -25,8 +25,6 @@ REQUIRED_PATHS = [
     "data/processed",
     "data/external",
     "models",
-    "reports/figures",
-    "reports/tables",
     "notebooks",
     "dashboard",
 ]
@@ -71,6 +69,8 @@ def main() -> int:
             failures.append(f"forbidden tracked data file: {path}")
         if path.startswith("models/") and not path.endswith(".gitkeep"):
             failures.append(f"forbidden tracked model artifact: {path}")
+        if path.startswith("reports/"):
+            failures.append(f"internal reports must not be tracked: {path}")
         if path.startswith("experiments/runs/") and not path.endswith(".gitkeep"):
             failures.append(f"forbidden tracked experiment output: {path}")
 

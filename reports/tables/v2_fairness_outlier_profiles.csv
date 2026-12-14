@@ -1,9 +1,0 @@
-detector,scholarship,outcome,n,flagged_n,flag_rate
-isolation_forest,0,1,1029,57,0.05539358600583091
-isolation_forest,0,0,1080,78,0.07222222222222222
-isolation_forest,1,1,108,0,0.0
-isolation_forest,1,0,687,11,0.01601164483260553
-pca_dbscan,0,1,1029,37,0.03595724003887269
-pca_dbscan,0,0,1080,22,0.020370370370370372
-pca_dbscan,1,1,108,0,0.0
-pca_dbscan,1,0,687,4,0.005822416302765648

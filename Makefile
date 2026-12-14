@@ -90,6 +90,7 @@ notebooks:
 	@echo "NOTEBOOKS: execution complete (outputs committed in notebooks/)"
 
 phase2:
+	@mkdir -p reports/tables reports/figures
 	$(PY) scripts/run_phase2.py --config experiments/configs/phase2_baselines.yaml
 	cp $(PHASE2_RUN)/summary.csv reports/tables/phase2_model_summary.csv
 	cp $(PHASE2_RUN)/cv_stability.csv reports/tables/phase2_cv_stability.csv
@@ -99,23 +100,27 @@ phase2:
 	cp $(PHASE2_RUN)/figures/phase2_*.png reports/figures/
 
 rq1:
+	@mkdir -p reports/tables reports/figures
 	$(PY) scripts/run_rq1_outliers.py --config experiments/configs/phase3_rq1.yaml
 	cp $(RQ1_RUN)/results.csv reports/tables/rq1_outliers.csv
 	cp $(RQ1_RUN)/figures/rq1_outlier_effect.png reports/figures/
 
 rq2:
+	@mkdir -p reports/tables reports/figures
 	$(PY) scripts/run_rq2_cross_dataset.py --config experiments/configs/phase3_rq2.yaml
 	cp $(RQ2_RUN)/transfer.csv reports/tables/rq2_transfer.csv
 	cp $(RQ2_RUN)/shift.csv reports/tables/rq2_shift.csv
 	cp $(RQ2_RUN)/figures/rq2_*.png reports/figures/
 
 rq3:
+	@mkdir -p reports/tables reports/figures
 	$(PY) scripts/run_rq3_cost.py --config experiments/configs/phase3_rq3.yaml
 	cp $(RQ3_RUN)/frontier.csv reports/tables/rq3_cost_frontier.csv
 	@if [ -f $(RQ3_RUN)/tuning_cv.csv ]; then cp $(RQ3_RUN)/tuning_cv.csv reports/tables/rq3_tuning_cv.csv; fi
 	cp $(RQ3_RUN)/figures/rq3_cost_frontier.png reports/figures/
 
 rq4:
+	@mkdir -p reports/tables reports/figures
 	$(PY) scripts/run_rq4_shap.py --config experiments/configs/phase3_rq4.yaml
 	cp $(RQ4_RUN)/importance.csv reports/tables/rq4_shap_importance.csv
 	cp $(RQ4_RUN)/stability.csv reports/tables/rq4_shap_stability.csv
@@ -131,6 +136,7 @@ phase3: rq1 rq2 rq3 rq4
 	@echo "PHASE3: RQ1-RQ4 experiments complete"
 
 fairness:
+	@mkdir -p reports/tables reports/figures
 	$(PY) scripts/run_phase4_fairness.py --config experiments/configs/phase4_fairness.yaml
 	cp $(FAIRNESS_RUN)/fairness.csv reports/tables/phase4_fairness.csv
 	cp $(FAIRNESS_RUN)/p2_fairness_metrics_ci.csv reports/tables/p2_fairness_metrics_ci.csv
@@ -145,6 +151,7 @@ fairness:
 	cp $(FAIRNESS_RUN)/figures/p2_fairness_calibration.png reports/figures/
 
 uncertainty:
+	@mkdir -p reports/tables reports/figures
 	$(PY) scripts/run_p2_uncertainty.py --config experiments/configs/p2_uncertainty.yaml
 	cp $(UNCERTAINTY_RUN)/test_metrics_ci.csv reports/tables/p2_test_metrics_ci.csv
 	cp $(UNCERTAINTY_RUN)/paired_differences.csv reports/tables/p2_paired_differences.csv
@@ -155,6 +162,7 @@ uncertainty:
 	cp $(UNCERTAINTY_RUN)/figures/p2_threshold_curves.png reports/figures/
 
 validity:
+	@mkdir -p reports/tables reports/figures
 	$(PY) scripts/run_p2_validity.py --config experiments/configs/p2_validity.yaml
 	@for f in $(VALIDITY_RUN)/tables/*.csv; do \
 		cp "$$f" "reports/tables/p2_$$(basename "$$f")"; \
@@ -165,6 +173,7 @@ validity:
 	@echo "VALIDITY: P2.1 audit + sensitivity tables/figures copied to reports/"
 
 encoding:
+	@mkdir -p reports/tables reports/figures
 	$(PY) scripts/run_p3_encoding.py --config experiments/configs/p3_encoding.yaml
 	cp $(ENCODING_RUN)/cv.csv reports/tables/p3_encoding_cv.csv
 	cp $(ENCODING_RUN)/summary.csv reports/tables/p3_encoding_summary.csv
@@ -173,6 +182,7 @@ encoding:
 V2_OOF_RUN ?= experiments/runs/v2_oof_persistence_v1-seed42
 
 v2-oof:
+	@mkdir -p reports/tables reports/figures
 	$(PY) scripts/run_v2_oof_persistence.py --config experiments/configs/v2_oof_persistence.yaml
 	cp $(V2_OOF_RUN)/oof_predictions.csv reports/tables/v2_oof_predictions.csv
 	@echo "V2-OOF: persisted OOF predictions copied to reports/tables/v2_oof_predictions.csv"
@@ -180,6 +190,7 @@ v2-oof:
 V2_DIAG_RUN ?= experiments/runs/v2_fairness_diagnostics_v1-seed42
 
 v2-diagnosis:
+	@mkdir -p reports/tables reports/figures
 	$(PY) scripts/run_v2_fairness_diagnostics.py --config experiments/configs/v2_fairness_diagnostics.yaml
 	cp $(V2_DIAG_RUN)/score_distributions.csv reports/tables/v2_fairness_score_distributions.csv
 	cp $(V2_DIAG_RUN)/ranking_calibration.csv reports/tables/v2_fairness_ranking_calibration.csv
@@ -193,6 +204,7 @@ v2-diagnosis:
 V2_MODELS_RUN ?= experiments/runs/v2_model_comparison_v1-seed42
 
 v2-models:
+	@mkdir -p reports/tables reports/figures
 	$(PY) scripts/run_v2_model_comparison.py --config experiments/configs/v2_model_comparison.yaml
 	cp $(V2_MODELS_RUN)/metrics.csv reports/tables/v2_model_metrics.csv
 	cp $(V2_MODELS_RUN)/costs.csv reports/tables/v2_model_costs.csv
@@ -204,6 +216,7 @@ v2-models:
 V2_TRANSFER_RUN ?= experiments/runs/v2_transfer_v1-seed42
 
 v2-transfer:
+	@mkdir -p reports/tables reports/figures
 	$(PY) scripts/run_v2_transfer.py --config experiments/configs/v2_transfer.yaml
 	cp $(V2_TRANSFER_RUN)/dictionary.csv reports/tables/v2_transfer_dictionary.csv
 	cp $(V2_TRANSFER_RUN)/mapping_confidence.csv reports/tables/v2_transfer_mapping_confidence.csv
@@ -216,6 +229,7 @@ v2-transfer:
 V2_ROBUST_RUN ?= experiments/runs/v2_robustness_v1-seed42
 
 v2-robustness:
+	@mkdir -p reports/tables reports/figures
 	$(PY) scripts/run_v2_robustness.py --config experiments/configs/v2_robustness.yaml
 	cp $(V2_ROBUST_RUN)/model_robustness.csv reports/tables/v2_robustness_model.csv
 	cp $(V2_ROBUST_RUN)/product_robustness.csv reports/tables/v2_robustness_product.csv

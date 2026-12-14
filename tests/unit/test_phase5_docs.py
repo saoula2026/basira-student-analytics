@@ -25,14 +25,14 @@ def test_readme_status_reflects_approval_and_v2() -> None:
 
 def test_readme_references_existing_screenshots() -> None:
     readme = _read("README.md")
-    assert "reports/figures/phase5_screenshots/" in readme
+    assert "assets/screenshots/" in readme
     for name in (
         "phase5_overview_en.png",
         "phase5_performance_en.png",
         "phase5_explanations_en.png",
         "phase5_predict_en.png",
     ):
-        assert (ROOT / "reports/figures/phase5_screenshots" / name).is_file(), name
+        assert (ROOT / "assets/screenshots" / name).is_file(), name
 
 
 def test_readme_has_results_and_limitations_sections() -> None:

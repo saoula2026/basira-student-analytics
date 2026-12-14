@@ -60,3 +60,22 @@ dashboard/dist/
 # Archify generated diagrams (viewer bundles + receipts stay local;
 # candidates and regeneration commands are recorded in reports/gate_phase_4.md §2.3)
 .archify/
+
+# Public-repo exclusions (kept locally, never tracked in the public tree)
+reports/
+/AGENTS.md
+/CLAUDE.md
+/PROJECT_MEMORY.md
+/BASIRA_PROJECT_BRIEF.md
+/opencode.json
+/config/
+docs/TASKS.md
+docs/AGENT_PROTOCOL.md
+docs/GIT_FLOW.md
+docs/OPENCODE_SETUP.md
+docs/MASTER_PROMPT.md
+docs/PLAN_MARGIN_NOTES.md
+docs/MODEL_PROVIDERS.md
+docs/CREDENTIALS.md
+docs/QA_REPORTS.md
+docs/superpowers/
