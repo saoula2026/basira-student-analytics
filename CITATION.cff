@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: "Basira — Cost-Aware, Explainable Student Analytics Framework"
+message: "If you use this software, please cite it as below."
+authors:
+  - family-names: "Saoula"
+    given-names: "Youcef"
+  - name: "Basira contributors"
+version: 0.2.0
+date-released: 2026-12-15
+url: "https://github.com/saoula2026/basira-student-analytics"
+repository-code: "https://github.com/saoula2026/basira-student-analytics"
+license: MIT
+abstract: >-
+  Basira is a cost-aware, explainable machine-learning research prototype for
+  early student-dropout risk analysis. It studies simple-first modelling,
+  leakage-safe pipelines, subgroup fairness, SHAP attribution, cross-dataset
+  transfer, and honest negative results on public datasets (UCI #697 primary,
+  OULAD cross-evaluation only), with a FastAPI + React decision-support dashboard.
+keywords:
+  - machine learning
+  - student dropout prediction
+  - explainable AI
+  - cost-aware model selection
+  - fairness
+  - research prototype
