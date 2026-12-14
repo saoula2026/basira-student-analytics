@@ -1,0 +1,15 @@
+scenario,status,probability,delta_vs_complete,imputed_count
+complete,scored,0.200381399713738,0.0,0.0
+omit_optional:Mother's qualification,scored,0.200381399713738,0.0,1.0
+omit_optional:Father's qualification,scored,0.200381399713738,0.0,1.0
+omit_optional:Mother's occupation,scored,0.200381399713738,0.0,1.0
+omit_optional:Father's occupation,scored,0.200381399713738,0.0,1.0
+omit_optional:Unemployment rate,scored,0.200381399713738,0.0,1.0
+omit_optional:Inflation rate,scored,0.200381399713738,0.0,1.0
+omit_optional:GDP,scored,0.200381399713738,0.0,1.0
+omit_all_optional,scored,0.200381399713738,0.0,7.0
+null_optional:Mother's qualification,scored,0.200381399713738,0.0,1.0
+omit_core:Age at enrollment,rejected,,,
+unknown:Course=9999,scored,0.2337242117560838,0.03334281204234579,0.0
+unknown:all_categorical=9999,scored,1.2987888566471304e-21,-0.200381399713738,0.0
+post_cutoff_key,rejected,,,

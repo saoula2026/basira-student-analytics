@@ -342,7 +342,7 @@ selection, calibration, or primary claims.
 - Acceptance: every mapping graded; five-feature limitations stated.
 
 ### T-506 Stage G — Robustness evaluation (to do)
-- Phase: V2 — Status: todo (depends T-502)
+- Phase: V2 — Status: done
 - Goal: Product-level omission/unknown handling vs model-level noise/unknown degradation curves;
   `reports/v2_robustness.md`.
 - Acceptance: degradation tables committed; product/model claims separated.

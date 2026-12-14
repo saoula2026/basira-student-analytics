@@ -213,6 +213,14 @@ v2-transfer:
 	cp $(V2_TRANSFER_RUN)/shift.csv reports/tables/v2_transfer_shift.csv
 	@echo "V2-TRANSFER: tables copied; report at reports/v2_transfer.md"
 
+V2_ROBUST_RUN ?= experiments/runs/v2_robustness_v1-seed42
+
+v2-robustness:
+	$(PY) scripts/run_v2_robustness.py --config experiments/configs/v2_robustness.yaml
+	cp $(V2_ROBUST_RUN)/model_robustness.csv reports/tables/v2_robustness_model.csv
+	cp $(V2_ROBUST_RUN)/product_robustness.csv reports/tables/v2_robustness_product.csv
+	@echo "V2-ROBUSTNESS: tables copied; report at reports/v2_robustness.md"
+
 train:
 	@echo "No standalone train target; use: make phase2 (locked-split baselines)"
 	@exit 0
