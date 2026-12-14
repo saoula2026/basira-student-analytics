@@ -146,6 +146,15 @@ _Last updated: 2026-12-14 by agent (Dashboard remediation Part 2: API status fee
   user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-14 — Pre-Part-3 focused step (owner instruction, hard stop before Part 3):
+  extracted Part 2's scattered App.tsx status logic into the explicit pure pipeline layer
+  `dashboard/src/connection.ts` (`deriveConnectionStatus`, `ConnectionStatus/Kind`,
+  `PredictorAvailability`, `UNREACHABLE_THRESHOLD`) with a header comment pinning its exact
+  position (`api.ts` -> `data.ts/useDashboardData` -> `connection.ts` -> `App.tsx` ->
+  `Predict.tsx`), what it does (hook outputs -> pill/retry/predictor state; no fetching,
+  no `/health` call), and why it matters (unreachable vs unavailable cannot be conflated).
+  App now only renders the derived object; behaviour preserved. Guard
+  `tests/unit/test_dashboard_connection_layer.py` (RED first). Part 3 NOT started.
 - 2026-12-14 — Dashboard remediation Part 2 (owner instruction: Step A verify Part 1 +
   API status, then Part 2 only): Step A confirmed Part 1 (`a041e21`+`ecf2c47`, guard tests
   + build green) and found the summary-failure state mislabelled as scorer-unavailable

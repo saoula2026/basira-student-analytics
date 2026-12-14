@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { ErrorBox, Icon, StatusPill, type IconName, type Tone } from "./components";
+import { ErrorBox, Icon, StatusPill, type IconName } from "./components";
+import { deriveConnectionStatus } from "./connection";
 import { useDashboardData } from "./data";
 import { Explanations } from "./pages/Explanations";
 import { Overview } from "./pages/Overview";
@@ -87,24 +88,16 @@ export default function App() {
     tabRefs.current[nextIndex]?.focus();
   }
 
-  const failedCount = Object.keys(errors).length;
-  const offline = failedCount >= 5;
-  const status: { label: string; tone: Tone } = loading
-    ? { label: "Connecting…", tone: "neutral" }
-    : offline
-      ? { label: "API unreachable", tone: "bad" }
-      : failedCount > 0
-        ? { label: `${failedCount} endpoint${failedCount === 1 ? "" : "s"} unavailable`, tone: "warn" }
-        : { label: "API connected", tone: "ok" };
-
-  const readiness = data.summary
-    ? data.summary.prediction_ready
-    : errors.summary
-      ? false
-      : null;
-  // The summary request itself failed: we cannot know whether the scorer is
-  // available, so Predict must say "unreachable" — not "scorer unavailable".
-  const summaryUnreachable = !loading && !data.summary && Boolean(errors.summary);
+  // Connection/readiness derivation lives in ./connection (see its header
+  // comment for the exact pipeline position). App only renders the result:
+  // pill + retry in the top bar, offline banner, and Predict props below.
+  const connection = deriveConnectionStatus({
+    loading,
+    failedCount: Object.keys(errors).length,
+    hasSummary: Boolean(data.summary),
+    summaryError: errors.summary,
+    summaryReady: data.summary ? data.summary.prediction_ready : null,
+  });
 
   const overviewError = errors.summary ?? errors.fairness ?? errors.frontier;
   const performanceError =
@@ -141,8 +134,8 @@ export default function App() {
             </span>
           </a>
           <div className="topbar-actions">
-            <StatusPill tone={status.tone}>{status.label}</StatusPill>
-            {failedCount > 0 && !loading ? (
+            <StatusPill tone={connection.pillTone}>{connection.pillLabel}</StatusPill>
+            {connection.showRetry ? (
               <button
                 type="button"
                 className="button ghost small"
@@ -195,7 +188,7 @@ export default function App() {
           })}
         </nav>
 
-        {offline ? (
+        {connection.kind === "unreachable" ? (
           <ErrorBox
             title="Cannot reach the API"
             message={errors.summary ?? "All report endpoints failed."}
@@ -266,8 +259,14 @@ export default function App() {
             className="tab-panel"
           >
             <Predict
-              ready={readiness}
-              unreachable={summaryUnreachable}
+              ready={
+                connection.predictor === "ready"
+                  ? true
+                  : connection.predictor === "checking"
+                    ? null
+                    : false
+              }
+              unreachable={connection.unreachable}
               fairness={data.fairness}
               onRetry={() => void reload()}
             />
