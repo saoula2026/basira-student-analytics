@@ -1,6 +1,6 @@
 # PROJECT MEMORY — Basira
 
-_Last updated: 2026-12-14 by agent (V2 Stages A-H complete on `feature/p2-methodology-design`: train-only nested evaluation, no intervention adopted, additive product contract; final report `reports/v2_final_execution_report.md`. Phase 4 gate still awaiting approval)._
+_Last updated: 2026-12-14 by agent (V2 Stages A-H complete on `feature/p2-methodology-design`: train-only nested evaluation, no intervention adopted, additive product contract; final report `reports/v2_final_execution_report.md`. Phase 4 APPROVED by owner 2026-12-14 (gate closure note; M3-M5 outstanding non-blocking; Phase 5 not started)._
 
 ## 1. Identity
 - Name: Basira (بصيرة) — Cost-Aware, Explainable Student Analytics Framework
@@ -17,8 +17,9 @@ _Last updated: 2026-12-14 by agent (V2 Stages A-H complete on `feature/p2-method
 - Model-agnostic: OpenCode is the only LLM gateway; no provider/model dependency in code.
 
 ## 3. Current state
-- Phase: 4 (Product) — Phase 3 gate approved 2026-12-13; Phase 4 gate re-presented and
-  **awaiting owner approval; do not start Phase 5**.
+- Phase: 4 (Product) — Phase 3 gate approved 2026-12-13; **Phase 4 gate APPROVED by owner
+  2026-12-14** (closure note in `reports/gate_phase_4.md`; M3-M5 outstanding non-blocking).
+  Phase 5 not started — requires separate owner instruction.
 - Done: UCI #697 selected (D-009), audit + strict pandera schema, unified loader/mapping/
   validation APIs with leakage-safety tests, OULAD mapping draft (no merge), consolidated QA
   report (`reports/qa/qa_report.json` + HTML), clean-clone `make verify` (exact HEAD 6034ff1
@@ -60,7 +61,8 @@ _Last updated: 2026-12-14 by agent (V2 Stages A-H complete on `feature/p2-method
   train-only LR predictor (`make api`), train-OOF fairness screen flagging a scholarship-holder
   recall gap (0.454 vs 0.847), React dashboard (Overview/Performance/SHAP/Predict,
   `make dashboard`), live demo verified (median profile p=0.209). See D-017.
-- Phase 4 gate report `reports/gate_phase_4.md` written — **awaiting owner approval; do not start Phase 5**.
+- Phase 4 gate report `reports/gate_phase_4.md` — **APPROVED by owner 2026-12-14** (closure
+  note appended; Phase 5 not started).
   Demo: `uv pip install -e ".[dev,ml,api]"`, local UCI CSV at `data/raw/uci_697/data.csv`,
   then `make api` + `make dashboard` in two terminals.
 - Independent QA audit (2026-12-13): 34/34 deep checks — locked split hashes match Phase 2,
@@ -154,6 +156,14 @@ _Last updated: 2026-12-14 by agent (V2 Stages A-H complete on `feature/p2-method
   user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-14 — Phase 4 APPROVED by owner after evidence-based review (reviewer
+  recommendation: APPROVED; minor findings M1-M5). Documentation-only cleanup commit:
+  M1 corrected (largest macro-F1 point gain = weighted RF +0.0029; no-adoption
+  conclusion unchanged), M2 corrected (recalibration MCE worsened 0.318->0.340),
+  M3-M5 recorded outstanding in gate closure note + final-report addendum (current-HEAD
+  browser/clean-clone visual QA outstanding; selectable-but-unsupported dropdown codes
+  vs locked-train support; equal budget = candidate effort, not wall-clock). No model/
+  pipeline/config/data/V1 changes. Phase 5 NOT started; merge is a separate decision.
 - 2026-12-14 — V2 full execution complete (Stages A-H + final gate, D-025, commits
   `d9c46d6..86462bb` + final): Phase 0 checkpoint pushed (tag + branch @ `e8cfb38`);
   strategy in `reports/v2_execution_strategy.md`. Stage C persisted row-linked OOF

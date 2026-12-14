@@ -49,7 +49,7 @@
   p=0.209, headless-browser all four tabs, `make dashboard-build`); `make verify` 127 passed at
   `76cc6f4`; fresh clone at `76cc6f4` 62 passed / 14 skipped; independent QA audit 34/34; owner
   review fixes (notebook + dashboard UI/UX, 30/30 browser checks) recorded in gate §2.2; gate
-  report `reports/gate_phase_4.md` re-presented and **awaiting owner approval**. Owner remediation Parts 1–6 (2026-12-14) are complete on
+  report `reports/gate_phase_4.md` **APPROVED by owner 2026-12-14** (see gate closure note; Phase 5 not started — separate instruction required). Owner remediation Parts 1–6 (2026-12-14) are complete on
   `feature/p2-methodology-design`; Part 5 refined encoding supersedes legacy-encoding
   numbers in the gate reports (see `reports/p3_encoding_plotting.md`). Demo extras
   (`.[ml,api]`, npm install, local UCI CSV) are documented in `README.md`; a dev-only clean

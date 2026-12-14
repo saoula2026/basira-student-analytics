@@ -160,3 +160,37 @@ no `main`/`develop` writes). Merge remains an owner decision (see
    (ranking transfers; probabilities do not) and grade mapping confidence.
 5. **Decide the Phase 4 gate**, then either start Phase 5 or commission a
    fresh confirmatory protocol before touching the 726 rows again.
+
+
+---
+
+## Post-review closure addendum (2026-12-14) — Phase 4 APPROVED; documentation corrections M1–M5
+
+An evidence-based review of this report and `reports/v2_*.md` was accepted by
+the owner, who **APPROVED Phase 4** on 2026-12-14. This addendum is appended
+without rewriting the historical results above. Documentation-only corrections
+in the same commit as this addendum:
+
+- **M1 corrected** in `reports/v2_model_comparison.md`: the largest macro-F1
+  point gain vs same-model baseline is weighted Random Forest (+0.0029,
+  CI [-0.0039, +0.0094]), not calibrated XGBoost (+0.0028). The conclusion is
+  unchanged: every paired macro-F1 CI crosses zero, so no intervention was
+  adopted. (The "best point" line in Results above is superseded by this note.)
+- **M2 corrected** in `reports/v2_transfer.md`: diagnostic recalibration
+  ** worsened MCE from 0.318 to 0.340** while Brier/ECE barely moved. The
+  zero-shot vs target-adapted distinction is preserved and was already explicit.
+- **M3 recorded outstanding (not resolved):** at current HEAD, browser
+  visual QA (en/ar × light/dark) and a fresh clean-clone browser pass remain
+  outstanding; gate assurance is layered (verify at HEAD + build/guards +
+  historical browser evidence at `76cc6f4`). No claim is made that this is resolved.
+- **M4 recorded outstanding (not resolved):** some full-data UCI codes are
+  absent from locked-train support in 7 categorical fields; if selectable in
+  dropdowns they are scored-but-flagged via `unsupported_features`. Accurate
+  messaging; mismatch recorded, not fixed here.
+- **M5 recorded (definition clarified):** Stage E "equal budget" =
+  equal candidate/evaluation effort (6 candidates/model), **not** equal
+  wall-clock runtime. Not resolved away — the definition stands as recorded in D-025.
+
+Phase 4 approval is separate from merge/release decisions. **Phase 5 has not
+been started** and requires a separate owner instruction. No model behavior,
+pipeline, configuration, dataset, or V1 artifact was changed by this cleanup.

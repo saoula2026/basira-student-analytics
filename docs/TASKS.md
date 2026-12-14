@@ -202,7 +202,7 @@ explicitly approved).
 - Evidence: median profile predicted p=0.209 (label graduate) against the live API.
 
 ### T-405 Phase 4 gate report
-- Phase: 4 — Status: done (awaiting owner approval)
+- Phase: 4 — Status: done (**APPROVED by owner 2026-12-14**; gate closure note records M3–M5 as outstanding non-blocking observations; Phase 5 not started)
 - Goal: Gate evidence, honest limitations, Phase 5 proposal.
 - Acceptance: `reports/gate_phase_4.md` committed; owner approval requested before Phase 5.
 - Evidence: `make verify` 127 passed at code HEAD `76cc6f4`; fresh clone at `76cc6f4` exit 0

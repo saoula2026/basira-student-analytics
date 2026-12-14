@@ -20,7 +20,7 @@
 
 Zero-shot UCI→OULAD macro-F1 0.802 (95% CI [0.791, 0.813]) vs within-OULAD 0.815: a transfer drop, as in RQ2, now with calibration detail.
 Transfer calibration (zero-shot, OULAD test): Brier 0.147, ECE 0.108, MCE 0.318.
-Diagnostic recalibration (Platt fitted on **OULAD-train** scores, applied to the student-disjoint OULAD test — adaptation, not zero-shot): Brier 0.144, ECE 0.105. Any gain uses target-train labels and must be described as such.
+Diagnostic recalibration (Platt fitted on **OULAD-train** scores, applied to the student-disjoint OULAD test — adaptation, not zero-shot): Brier 0.144, ECE 0.105, but **MCE worsened from 0.318 (zero-shot) to 0.340**. Any gain uses target-train labels and must be described as such; this remains a target-adapted diagnostic, distinct from the zero-shot result above.
 
 Interpretation addendum (from the committed tables):
 
@@ -28,8 +28,8 @@ Interpretation addendum (from the committed tables):
   within-OULAD (0.815), but ROC-AUC drops more (0.767 vs 0.869) and calibration is poor
   (ECE 0.108, MCE 0.318). Thresholded decisions at 0.5 therefore transfer worse than the
   ranking suggests; probabilities from the UCI model must not be read as OULAD-calibrated.
-- **Diagnostic recalibration barely helps** (Brier 0.147 → 0.144, ECE 0.108 → 0.105 on the
-  student-disjoint test). A monotone Platt map fitted on OULAD-train scores cannot repair
+- **Diagnostic recalibration barely helps overall** (Brier 0.147 → 0.144, ECE 0.108 → 0.105
+  on the student-disjoint test, but **MCE worsens 0.318 → 0.340**). A monotone Platt map fitted on OULAD-train scores cannot repair
   a shift that is not a simple monotone miscalibration — an honest negative for cheap
   target adaptation with this feature set.
 - **Reverse direction** (OULAD-train → UCI locked-train rows, external to that model):

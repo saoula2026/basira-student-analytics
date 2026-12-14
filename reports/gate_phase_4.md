@@ -219,7 +219,7 @@ of full visual review is made.
 
 **Re-presented for approval after the owner's manual-review changes were applied (§2.2).**
 
-- [ ] Approved by owner — Phase 5 may start
+- [x] Approved by owner — Phase 5 may start *(only on a separate owner instruction to start it; approval alone does not start Phase 5 — see closure note below)*
 - [ ] Changes requested (list below)
 
 No Phase 5 task may begin before approval. Demo reproduction:
@@ -261,3 +261,32 @@ bear on this gate:
   helps. Robustness degrades gracefully to 10% noise; all-unseen-categorical
   inputs previously scored ≈0 silently — now surfaced via
   `unsupported_features`.
+
+
+### Closure note — Phase 4 APPROVED by owner (2026-12-14); non-blocking observations M3–M5
+
+The owner accepted the evidence-based review recommendation and **APPROVED**
+Phase 4 on 2026-12-14. This approval is separate from any merge or release
+decision; no merge into `develop`/`main` is made by it, and Phase 5 has
+**not** been started.
+
+Recorded transparently as **outstanding, non-blocking** (not resolved, not
+claimed resolved):
+
+- **M3 — Evidence layering at current HEAD:** gate §2 browser (30/30) and
+  fresh-clone evidence anchor at `76cc6f4`. Current-HEAD (`83ebcff` at
+  approval) assurance is layered — `make verify` 297 passed, dashboard
+  build + guard suites, API round-trip — rather than one fresh
+  clean-clone + browser visual-QA run at HEAD. Browser visual QA across
+  en/ar × light/dark remains outstanding (per D-024).
+- **M4 — Selectable-but-unsupported dropdown values:** some legitimate UCI
+  codes present in the full 4,424-row data are absent from locked-train
+  support (7 categorical fields, e.g. `Father's occupation` 101/152/195,
+  `Nacionality` 21). If offered by the full-codebook dropdowns and selected,
+  the API scores the profile while reporting those fields in
+  `unsupported_features` (encoder ignores unseen codes). Messaging is
+  accurate; the UI-offering vs train-support mismatch is recorded, not fixed here.
+- **M5 — "Equal budget" definition:** Stage E equal budget means equal
+  candidate/evaluation effort (6 pre-registered candidates per model), not
+  equal wall-clock runtime (e.g. tuned RF ≈107 s vs tuned LR ≈9 s measured).
+  Recorded so the term is not misread as equal compute.

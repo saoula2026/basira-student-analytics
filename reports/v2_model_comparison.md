@@ -79,7 +79,8 @@
 **No intervention earns adoption over the V1 reference (baseline Logistic
 Regression, refined encoding).** Every strategy's paired macro-F1 difference vs
 its same-model baseline has a 95% CI crossing zero (largest point gain:
-calibrated XGBoost +0.0028, CI [−0.0025, +0.0083]). Specifically:
+weighted Random Forest +0.0029, CI [−0.0039, +0.0094]; calibrated XGBoost is
+next at +0.0028). Specifically:
 
 - **Class weighting does not help.** Weighted LR loses macro-F1 (−0.0040) and
   significantly worsens Brier (+0.0036, CI excludes 0); weighted RF/XGBoost
