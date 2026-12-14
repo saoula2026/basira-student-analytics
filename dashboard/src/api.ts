@@ -24,6 +24,10 @@ export interface PredictResponse {
   /** Optional features filled server-side with locked-train baselines. */
   imputed_features?: string[];
   imputed_count?: number;
+  /** Probability within the near-threshold band of the demo cutoff (Stage H). */
+  near_threshold?: boolean;
+  /** Categorical codes unseen in locked training data (encoder ignored them). */
+  unsupported_features?: string[];
 }
 
 export type ApiErrorCode = "unreachable" | "unavailable" | "rejected" | "http";

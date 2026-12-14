@@ -361,6 +361,19 @@ export function Predict({
               {t.predict.imputedNotice(result.imputed_count)}
             </p>
           ) : null}
+          {result && result.near_threshold ? (
+            <p className="result-imputed-notice" role="status">
+              {t.predict.nearThresholdNotice}
+            </p>
+          ) : null}
+          {result && result.unsupported_features && result.unsupported_features.length > 0 ? (
+            <p className="result-imputed-notice" role="status">
+              {t.predict.unsupportedNotice(result.unsupported_features.length)}
+            </p>
+          ) : null}
+          {result ? (
+            <p className="result-advisory">{t.predict.probabilityPolicyNote}</p>
+          ) : null}
           <p className="result-advisory">{t.predict.resultAdvisory}</p>
         </Panel>
 

@@ -348,7 +348,7 @@ selection, calibration, or primary claims.
 - Acceptance: degradation tables committed; product/model claims separated.
 
 ### T-507 Stage H — Product contract and release readiness (to do)
-- Phase: V2 — Status: todo (depends T-502; informed by T-503–T-506)
+- Phase: V2 — Status: done (additive contract; gate addendum appended)
 - Goal: Additive API fields (`near_threshold`, `unsupported_features`), dashboard
   probability-vs-policy surfacing (EN/AR/RTL/dark preserved), gate addendum.
 - Acceptance: contract tests RED→GREEN; complete-profile predictions unchanged; build passes.

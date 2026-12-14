@@ -25,6 +25,30 @@ from basira.features.prediction_point import (
 )
 
 SELECTED_MODEL = "logistic_regression"
+# Stage H (D-025): probabilities within this band of the 0.5 demo threshold
+# are flagged near-threshold. The threshold is a demo decision policy,
+# separate from the probability estimate itself.
+NEAR_THRESHOLD_BAND = 0.1
+
+
+def is_near_threshold(probability: float, band: float = NEAR_THRESHOLD_BAND) -> bool:
+    return abs(float(probability) - 0.5) <= float(band)
+
+
+def _norm_code(value: Any) -> Any:
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, float) and float(value).is_integer():
+        return int(value)
+    # numpy scalars without importing numpy typing helpers here
+    item = getattr(value, "item", None)
+    if callable(item):
+        try:
+            native = item()
+        except (TypeError, ValueError):
+            return value
+        return _norm_code(native)
+    return value
 
 
 class PredictorUnavailable(RuntimeError):
@@ -130,6 +154,9 @@ class Predictor:
         # Locked-train baselines for omitted optional features, computed
         # from the same training split the pipeline is fitted on.
         self._baseline: dict[str, Any] = {}
+        # Locked-train categorical values, used to surface unseen codes
+        # the one-hot encoder would otherwise ignore silently (Stage H).
+        self._categorical_values: dict[str, set[Any]] = {}
 
     def ready(self) -> bool:
         """Check local inputs without fitting the model.
@@ -180,6 +207,8 @@ class Predictor:
                 series = split.X_train[column]
                 value = series.median() if column in NUMERIC_FEATURES else series.mode().iloc[0]
                 self._baseline[column] = value.item() if hasattr(value, "item") else value
+                if column not in NUMERIC_FEATURES:
+                    self._categorical_values[column] = {_norm_code(v) for v in series.tolist()}
         except Exception as exc:
             raise PredictorUnavailable(f"failed to prepare the predictor: {exc}") from exc
         return self._pipeline
@@ -235,11 +264,28 @@ class Predictor:
         return row, imputed
 
     def predict_detailed(self, features: dict[str, Any]) -> tuple[float, list[str]]:
+        probability, imputed, _unsupported = self.predict_with_contract(features)
+        return probability, imputed
+
+    def predict_with_contract(self, features: dict[str, Any]) -> tuple[float, list[str], list[str]]:
+        """Predict plus contract metadata: imputed and unsupported features.
+
+        Unsupported = categorical codes absent from the locked training
+        split. The encoder ignores them (all-zero one-hot); the contract
+        surfaces them instead of scoring silently.
+        """
         pipeline = self._ensure_pipeline()
         row, imputed = self._prepare_row(features)
         for column in PREDICTION_POINT_FEATURES:
             if column not in NUMERIC_FEATURES:
                 row[column] = self._coerce_code(row[column])
+        unsupported = [
+            column
+            for column in PREDICTION_POINT_FEATURES
+            if column not in NUMERIC_FEATURES
+            and column in self._categorical_values
+            and _norm_code(row[column]) not in self._categorical_values[column]
+        ]
         frame = pd.DataFrame([row], columns=list(PREDICTION_POINT_FEATURES))
         for column in NUMERIC_FEATURES:
             try:
@@ -253,7 +299,7 @@ class Predictor:
             # keep the warning out of server logs for those cases.
             warnings.filterwarnings("ignore", message="Found unknown categories.*")
             scores = pipeline.predict_proba(frame)
-        return float(scores[0, 1]), imputed
+        return float(scores[0, 1]), imputed, unsupported
 
     def predict(self, features: dict[str, Any]) -> float:
         probability, _imputed = self.predict_detailed(features)

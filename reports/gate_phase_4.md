@@ -225,3 +225,39 @@ of full visual review is made.
 No Phase 5 task may begin before approval. Demo reproduction:
 `uv pip install -e ".[dev,ml,api]"`, place the UCI CSV at `data/raw/uci_697/data.csv`,
 then `make api` and `make dashboard` in two terminals.
+
+---
+
+## Addendum — V2 research track (2026-12-14, D-025; additive, V1 body above unchanged)
+
+The V2 execution (`reports/v2_execution_strategy.md`) was carried out on
+`feature/p2-methodology-design` from checkpoint tag
+`v2-checkpoint-preimpl-2026-12-14`. It does **not** change the gate decision
+above (Phase 4 approval still pending; Phase 5 not started). V2 findings that
+bear on this gate:
+
+- **Evaluation integrity:** the 726-row set is classified *potentially
+  compromised / uncertain* after repeated V1 scoring. All V2 comparisons use
+  train-only nested/cross-fitted OOF evaluation; no V2 number in
+  `reports/v2_*.md` is a test-split number.
+- **Model:** no V2 intervention (class weighting, 6-candidate tuning per
+  model, cross-fitted Platt calibration, encoding variants) earned adoption
+  over baseline Logistic Regression under equal budget with paired CIs
+  (`reports/v2_model_comparison.md`). The demo predictor is therefore unchanged.
+- **Fairness:** the scholarship-holder recall gap persists under every
+  strategy (Stage D diagnosis: within-holder ranking limitation, ROC-AUC
+  ≈0.83 vs 0.94) and remains disclosed on Overview/Predict. It is not resolved
+  by V2 and must not be described as resolved.
+- **Product contract (Stage H):** `POST /api/v1/predict` additively returns
+  `near_threshold` (probability within ±0.10 of the 0.5 demo policy cutoff)
+  and `unsupported_features` (categorical codes unseen in locked training
+  data). Complete-profile probabilities are bit-identical to the checkpoint
+  (verified: 0.200381399713738 on the locked-train median profile). The
+  dashboard surfaces both notices (EN/AR) plus an explicit
+  probability-vs-policy note. Numeric out-of-range backend rejection remains
+  a documented limitation (frontend range warnings only).
+- **Transfer/robustness:** zero-shot UCI→OULAD macro-F1 0.802 with poor
+  transfer calibration (ECE 0.108); diagnostic target recalibration barely
+  helps. Robustness degrades gracefully to 10% noise; all-unseen-categorical
+  inputs previously scored ≈0 silently — now surfaced via
+  `unsupported_features`.

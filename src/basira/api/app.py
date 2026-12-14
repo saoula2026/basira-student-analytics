@@ -25,6 +25,7 @@ from basira.api.service import (
     ReportService,
     default_data_path,
     default_reports_dir,
+    is_near_threshold,
 )
 
 
@@ -105,7 +106,7 @@ def create_app(
     @app.post("/api/v1/predict", response_model=PredictResponse)
     def predict(payload: PredictRequest) -> dict[str, Any]:
         try:
-            probability, imputed = predictor.predict_detailed(payload.features)
+            probability, imputed, unsupported = predictor.predict_with_contract(payload.features)
         except PredictorUnavailable as exc:
             raise HTTPException(status_code=503, detail=str(exc)) from exc
         except ValueError as exc:
@@ -117,6 +118,8 @@ def create_app(
             "model": SELECTED_MODEL,
             "imputed_features": imputed,
             "imputed_count": len(imputed),
+            "near_threshold": is_near_threshold(probability),
+            "unsupported_features": unsupported,
         }
 
     return app

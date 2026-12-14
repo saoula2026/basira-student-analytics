@@ -53,6 +53,9 @@ export interface PredictCopy {
   notProvided: string;
   resultAdvisory: string;
   imputedNotice: (count: number) => string;
+  nearThresholdNotice: string;
+  unsupportedNotice: (count: number) => string;
+  probabilityPolicyNote: string;
   riskHigher: string;
   riskLower: string;
   estimatedRiskLabel: string;
@@ -247,6 +250,12 @@ const enPredict: PredictCopy = {
     "Model-assisted estimate to support human review — it does not replace it. See the Overview tab for subgroup fairness metrics.",
   imputedNotice: (count) =>
     `${count} field${count === 1 ? "" : "s"} omitted and filled with dataset baseline values. Estimates based on fewer provided fields are less precise.`,
+  nearThresholdNotice:
+    "Near the demo cutoff: treat this estimate as uncertain — small input changes could flip the label. The percentage is the model's probability estimate; the 50% cutoff is only a demo decision policy.",
+  unsupportedNotice: (count) =>
+    `Unsupported input: ${count} field${count === 1 ? "" : "s"} had values unseen in the training data and were ignored by the model. Treat this score with extra caution.`,
+  probabilityPolicyNote:
+    "The percentage estimates dropout risk at the end-of-first-semester prediction point. The cutoff only turns that estimate into a demo label — it is not part of the probability.",
   riskHigher: "At or above the demo cutoff · higher estimated risk",
   riskLower: "Below the demo cutoff · lower estimated risk",
   estimatedRiskLabel: "estimated dropout risk",
@@ -299,6 +308,12 @@ const arPredict: PredictCopy = {
       : count === 2
         ? "حقلان لم يُقدَّما واستُخدمت قيمهما المرجعية. التقديرات بحقول مقدمة أقل تكون أقل دقة."
         : `${count} حقول لم تُقدَّم واستُخدمت قيمها المرجعية. التقديرات بحقول مقدمة أقل تكون أقل دقة.`,
+  nearThresholdNotice:
+    "قريب من حدّ العرض التجريبي: تعامل مع هذا التقدير بحذر — تغيّرات صغيرة في المدخلات قد تقلب التصنيف. النسبة المئوية تقدير احتمالي من النموذج، وحدّ ٥٠٪ سياسة قرار للعرض التجريبي فقط.",
+  unsupportedNotice: (count) =>
+    `مدخلات غير مدعومة (${count}): حقول بقيم لم تظهر في بيانات التدريب وتجاهلها النموذج. تعامل مع هذه الدرجة بحذر إضافي.`,
+  probabilityPolicyNote:
+    "تقدّر النسبة المئوية مخاطر التسرب عند نقطة التنبؤ في نهاية الفصل الأول. يحول حدّ القرار هذا التقدير إلى تصنيف تجريبي فقط — وهو ليس جزءًا من الاحتمال.",
   riskHigher: "عند حد العرض التجريبي أو فوقه · تقدير مخاطر أعلى",
   riskLower: "دون حد العرض التجريبي · تقدير مخاطر أقل",
   estimatedRiskLabel: "تقدير مخاطر التسرب",
