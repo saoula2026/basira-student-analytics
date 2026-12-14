@@ -527,3 +527,45 @@
   so; dropdown labels are longer but exact. Browser visual QA across en/ar x light/dark
   remains outstanding.
 - Revisit when: browser QA is run, or the backend gains schema-level request models.
+
+## D-025 V2 research track: train-only nested evaluation, immutable V1 (owner-approved 2026-12-14)
+- Date: 2026-12-14
+- Status: accepted (owner instruction: full V2 execution, Stages A–H)
+- Context: V1 is complete (Phases 0–4, remediation Parts 1–7, dashboard Parts 1–4) at
+  checkpoint `e8cfb38`, but five questions remain open: the Scholarship Holder recall
+  disparity is measured yet undiagnosed; calibration/threshold procedures were never
+  evaluated leak-free; the headline model comparison used unequal tuning effort; OOF
+  predictions were never persisted; transfer (Stage F), robustness (Stage G), and
+  product semantics (Stage H) are documented thinly or asserted. Additionally the
+  726-row locked evaluation set was scored repeatedly across V1, so its integrity
+  classification is *potentially compromised / uncertain* — it must not be presented
+  as a pristine untouched final test set.
+- Options considered:
+  1. Continue scoring the 726 rows for V2 comparisons — rejected: repeated use has
+     already exposed them; further selection on them would compound adaptive
+     overfitting and misrepresent confirmatory evidence.
+  2. Annotate V1 in place (edit V1 tables/reports) — rejected: destroys the audit
+     trail; V1 remains immutable under the checkpoint tag.
+  3. Separate V2 research track: V1 frozen; V2 evaluated by nested/cross-fitted OOF
+     procedures inside the hash-verified locked training split; `v2_`-prefixed
+     artefacts; staged gates with a mandatory Stage D→E evidence gate (selected).
+- Decision:
+  - V1 immutable from tag `v2-checkpoint-preimpl-2026-12-14` (`e8cfb38`); all V2 work
+    on `feature/p2-methodology-design`, Conventional Commits, one stage per commit.
+  - Primary V2 evaluation = outer-fold held-out scores inside the locked training
+    split; calibrators, thresholds, tuners, and preprocessing are fitted without the
+    scored fold (cross-fitted/nested by construction). The 726 rows are not used for
+    V2 fitting, selection, calibration, or primary claims.
+  - Stage order A/B strategy → C OOF persistence → D fairness diagnosis (mandatory
+    gate) → E equal-budget interventions → F OULAD transfer formalization → G
+    robustness → H product contract. Subgroup thresholds remain diagnostic only.
+    Equal budget = equal candidate/evaluation effort per model (6 pre-registered
+    tuning candidates each); time/latency/size are measured outcomes, not budgets.
+  - Governance: `reports/v2_execution_strategy.md` is the binding roadmap; D-025
+    addenda may record stage-gate verdicts without rewriting this decision.
+- Consequences: V2 numbers are not directly comparable to V1 test-split numbers
+  (different evaluation data) — comparisons to V1 are made against train-OOF
+  references with uncertainty. Extra fits cost minutes on the lab hardware;
+  sequential execution is required. Phase 5 remains gated on the Phase 4 decision.
+- Revisit when: a fresh, pre-registered single-touch confirmatory protocol for the
+  726 rows is approved, or the Stage D gate redirects Stage E scope.

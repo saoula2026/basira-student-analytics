@@ -304,3 +304,56 @@ explicitly approved).
   hostname cleanup; report `reports/p4_docs_gates_hygiene.md` (merge plan with verified
   counts: 60 commits ahead of `origin/develop` including Part 7).
 - Evidence: `make verify` exit 0 (see PROJECT_MEMORY). No push/PR/merge performed.
+
+## V2 — Research track (owner-approved 2026-12-14, D-025; strategy: `reports/v2_execution_strategy.md`)
+
+V1 immutable from checkpoint tag `v2-checkpoint-preimpl-2026-12-14` (`e8cfb38`).
+Primary V2 evaluation is train-only nested/cross-fitted OOF; the 726-row set is
+classified potentially compromised/uncertain and is not used for V2 fitting,
+selection, calibration, or primary claims.
+
+### T-501 Stage A/B — Strategy, decisions, checkpoint (done)
+- Phase: V2 — Status: done
+- Goal: GitHub checkpoint + `reports/v2_execution_strategy.md` + D-025 + this section.
+- Acceptance: branch/tag pushed and verified remotely; V1 artefacts untouched.
+
+### T-502 Stage C — OOF persistence + cross-fitted calibration helpers (to do)
+- Phase: V2 — Status: doing
+- Goal: Persist row-linked OOF predictions (`v2_oof_predictions.csv`); add cross-fitted
+  Platt/threshold helpers to `fairness.py`; leakage tests prove held-out-fold invariance.
+- Acceptance: persisted scores reproduce V1 fairness screen exactly; `run_phase4_fairness.py` unchanged; tests pass.
+
+### T-503 Stage D — Scholarship Holder diagnosis + decision gate (to do)
+- Phase: V2 — Status: todo (depends T-502)
+- Goal: Distributions, conditional SHAP, feature-block ablations, outlier profiles,
+  ranking/calibration by subgroup; `reports/v2_fairness_diagnosis.md` with mandatory gate verdict.
+- Acceptance: facts/evidence/hypotheses separated; proceeding justified or redirect recorded.
+
+### T-504 Stage E — Equal-budget interventions and comparison (to do)
+- Phase: V2 — Status: todo (depends T-503 gate)
+- Goal: Nested/cross-fitted calibration, class weighting, encoding variants, 6-candidate
+  pre-registered tuning per model, paired CIs, latency/size/fit-time; `reports/v2_model_comparison.md`.
+- Acceptance: subgroup thresholds diagnostic only; adoption judged under the cost rule.
+
+### T-505 Stage F — OULAD transfer formalization (to do)
+- Phase: V2 — Status: todo (depends T-502)
+- Goal: Data dictionary, confidence-graded mapping, transfer calibration, subgroup transfer,
+  diagnostic recalibration; `reports/v2_transfer.md`. No merge.
+- Acceptance: every mapping graded; five-feature limitations stated.
+
+### T-506 Stage G — Robustness evaluation (to do)
+- Phase: V2 — Status: todo (depends T-502)
+- Goal: Product-level omission/unknown handling vs model-level noise/unknown degradation curves;
+  `reports/v2_robustness.md`.
+- Acceptance: degradation tables committed; product/model claims separated.
+
+### T-507 Stage H — Product contract and release readiness (to do)
+- Phase: V2 — Status: todo (depends T-502; informed by T-503–T-506)
+- Goal: Additive API fields (`near_threshold`, `unsupported_features`), dashboard
+  probability-vs-policy surfacing (EN/AR/RTL/dark preserved), gate addendum.
+- Acceptance: contract tests RED→GREEN; complete-profile predictions unchanged; build passes.
+
+### T-508 Final V2 gate report (to do)
+- Phase: V2 — Status: todo (depends T-502–T-507)
+- Goal: `reports/v2_final_execution_report.md` + V1-integrity re-verification vs checkpoint tag.
+- Acceptance: stages, configs, results/uncertainty, tests, commits, limitations, recommendations.
