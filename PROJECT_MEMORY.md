@@ -146,6 +146,14 @@ _Last updated: 2026-12-14 by agent (Dashboard remediation Part 1: manual-input r
   user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-14 — Dashboard remediation Part 1 completion (stray-file step, owner re-issued
+  Part 1): removed the untracked repo-root `Predict.tsx` stale copy (no `Predict.jsx`
+  exists; verified nothing imports/builds it — only `App.tsx` → `./pages/Predict`,
+  tsconfig `include` is dashboard `src`, Vite entry `/src/main.tsx`; `git ls-files`
+  empty, and it differed from the current dashboard file after `a041e21`). Range/scale
+  guidance + validation from `a041e21` re-audited against the re-issued Part 1 and kept
+  (no pass-mark claim asserted: not documented for the 0–20 scale). Dashboard build +
+  `make verify` 225 passed after removal. Parts 2–4 NOT started.
 - 2026-12-14 — Dashboard remediation Part 1 of 4 (owner ultra-prompt, one part per turn):
   manual input stays primary; `features.ts` gains hard scale bounds (semester grade 0–20,
   previous/admission grades 0–200, non-negative integer counts/codes) + full-dataset
