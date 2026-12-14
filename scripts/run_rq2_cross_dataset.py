@@ -12,8 +12,6 @@ rows only; the OULAD primary target excludes ``Fail``, with a disclosed
 from __future__ import annotations
 
 import argparse
-import hashlib
-import json
 import random
 from datetime import date
 from pathlib import Path
@@ -21,8 +19,14 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-import yaml
 
+from basira.cli_common import (
+    build_standard_parser,
+    config_hash,
+    resolve_path,
+    resolve_standard_paths,
+    write_json,
+)
 from basira.config import ROOT
 from basira.data.cross_dataset import (
     distribution_shift_table,
@@ -41,27 +45,12 @@ REPORT_PATH = ROOT / "reports" / "rq2_cross_dataset.md"
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", default=str(DEFAULT_CONFIG))
-    parser.add_argument("--out-dir", default=None, help="run output directory")
-    return parser.parse_args(argv)
-
-
-def _resolve(path: str | Path) -> Path:
-    candidate = Path(path)
-    return candidate if candidate.is_absolute() else ROOT / candidate
-
-
-def _load_config(path: Path) -> dict[str, Any]:
-    config = yaml.safe_load(path.read_text(encoding="utf-8"))
-    if not isinstance(config, dict):
-        raise ValueError(f"config must be a mapping: {path}")
-    return config
-
-
-def _config_hash(config: dict[str, Any]) -> str:
-    canonical = yaml.safe_dump(config, sort_keys=True).encode("utf-8")
-    return hashlib.sha256(canonical).hexdigest()
+    return build_standard_parser(
+        __doc__,
+        default_config=DEFAULT_CONFIG,
+        include_data=False,
+        include_phase2_run=False,
+    ).parse_args(argv)
 
 
 def _transfer_row(
@@ -250,8 +239,8 @@ def run(config: dict[str, Any], out_dir: Path) -> dict[str, Any]:
     random.seed(seed)
     np.random.seed(seed)
 
-    uci_path = _resolve(config["uci"]["path"])
-    oulad_dir = _resolve(config["oulad"]["dir"])
+    uci_path = resolve_path(config["uci"]["path"])
+    oulad_dir = resolve_path(config["oulad"]["dir"])
     test_size = float(config["test_size"])
     cutoff_fraction = float(config["cutoff_fraction"])
 
@@ -355,7 +344,7 @@ def run(config: dict[str, Any], out_dir: Path) -> dict[str, Any]:
 
     results = {
         "experiment_id": config["experiment_id"],
-        "config_hash": _config_hash(config),
+        "config_hash": config_hash(config),
         "seed": seed,
         "test_size": test_size,
         "cutoff_fraction": cutoff_fraction,
@@ -397,7 +386,7 @@ def run(config: dict[str, Any], out_dir: Path) -> dict[str, Any]:
         "figures": [str(heatmap), str(shift_figure)],
         "report": str(REPORT_PATH),
     }
-    (out_dir / "results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+    write_json(out_dir / "results.json", results)
 
     for row in transfer.itertuples(index=False):
         print(
@@ -409,13 +398,9 @@ def run(config: dict[str, Any], out_dir: Path) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
-    config = _load_config(_resolve(args.config))
-    if args.out_dir:
-        out_dir = _resolve(args.out_dir)
-    else:
-        out_dir = ROOT / "experiments" / "runs" / f"{config['experiment_id']}-seed{config['seed']}"
-    results = run(config, out_dir)
-    print(f"wrote {out_dir} ({len(results['transfer'])} transfer rows)")
+    paths = resolve_standard_paths(args, require_data=False, require_phase2_run=False)
+    results = run(paths.config, paths.out_dir)
+    print(f"wrote {paths.out_dir} ({len(results['transfer'])} transfer rows)")
     return 0
 
 

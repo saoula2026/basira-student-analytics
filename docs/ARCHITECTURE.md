@@ -65,11 +65,12 @@ basira-student-analytics/
 │   ├── interim/
 │   ├── processed/
 │   └── external/
-├── notebooks/
+├── notebooks/                 # executed narrative workspace (make notebooks)
 │   ├── 01_eda.ipynb
-│   ├── 02_outliers.ipynb
-│   ├── 03_dataset_merge.ipynb
-│   └── 04_explainability.ipynb
+│   ├── 02_modeling.ipynb
+│   ├── 03_evaluation_and_uncertainty.ipynb
+│   ├── 04_robustness_and_transfer.ipynb
+│   └── 05_explainability_and_fairness.ipynb
 ├── src/basira/
 │   ├── __init__.py
 │   ├── config.py               # paths, seeds, constants

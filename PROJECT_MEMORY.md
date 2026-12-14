@@ -1,6 +1,6 @@
 # PROJECT MEMORY — Basira
 
-_Last updated: 2026-12-14 by agent (Part 5 / P3.1+P3.3: refined encoding + plotting cleanup)._
+_Last updated: 2026-12-14 by agent (Part 6 / P3.2: CLI dedupe + hybrid notebook workspace)._
 
 ## 1. Identity
 - Name: Basira (بصيرة) — Cost-Aware, Explainable Student Analytics Framework
@@ -71,7 +71,7 @@ _Last updated: 2026-12-14 by agent (Part 5 / P3.1+P3.3: refined encoding + plott
   fresh clone at `76cc6f4` 62 passed / 14 skipped; `make notebook` exit 0 (3 inline figures);
   30/30 browser checks at 1440/390; `npm audit --omit=dev` 0. Gate §2.2 records the evidence;
   **still awaiting owner APPROVED / CHANGES REQUESTED — no Phase 5 started**.
-- Owner remediation Parts 1–5: Part 1 (`3c192a6`) fixed RQ1 test contamination; Part 2
+- Owner remediation Parts 1–6: Part 1 (`3c192a6`) fixed RQ1 test contamination; Part 2
   (`010ee7d`) added train-CV tuning, calibration metrics, and threshold reconciliation; Part 3
   (P2.1) adds `make validity` + `reports/p2_validity_sensitivity.md` (zero-grade/participation
   validity, ratio and macro ablations, duplicate/redundancy checks, and the deferred 3-class and
@@ -83,7 +83,11 @@ _Last updated: 2026-12-14 by agent (Part 5 / P3.1+P3.3: refined encoding + plott
   redundant `International` excluded; width 234→220; adopted on training CV only, ratios not
   adopted) and unifies plotting (canonical `MODEL_COLORS`, single RQ3 cost frontier,
   calibration/threshold views, SHAP scale labels); Phase 2–4 tables regenerated accordingly
-  (historical gate numbers superseded). Primary target/model ladder unchanged; Phase 4 gate
+  (historical gate numbers superseded). Part 6 (P3.2, D-020) centralizes runner CLI
+  boilerplate in `src/basira/cli_common.py` (all 9 runners migrated; uncertainty rerun
+  byte-identical) and adds executed notebooks 02–05 beside `01_eda.ipynb`
+  (`make notebooks`; guard covers all five; verify never executes notebooks).
+  Primary target/model ladder unchanged; Phase 4 gate
   still awaiting owner approval — no Phase 5 (roadmap) started.
 
 ## 4. Locked decisions
@@ -130,6 +134,15 @@ _Last updated: 2026-12-14 by agent (Part 5 / P3.1+P3.3: refined encoding + plott
   user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-14 — Part 6 (P3.2) remediation: added `src/basira/cli_common.py` (resolve_path,
+  load_yaml_config, config_hash, build_standard_parser, resolve_standard_paths, write_json,
+  markdown_table) and migrated all 9 experiment runners to thin wrappers; `make uncertainty`
+  rerun after migration is byte-identical. Added executed notebooks `02_modeling`,
+  `03_evaluation_and_uncertainty`, `04_robustness_and_transfer`,
+  `05_explainability_and_fairness` beside `01_eda.ipynb` (library/YAML-backed, train-only
+  fits, committed tables for evaluation content), `make notebooks` target, and a 5-notebook
+  artifact guard (executed/error-free/inline figures; verify never executes notebooks).
+  Report `reports/p3_hybrid_workspace.md`, D-020, T-409. `make verify` 218 passed.
 - 2026-12-14 — Part 5 (P3.1/P3.3) remediation: refined encoding is now the default
   (`build_pipeline`/`build_model` `encoding="refined"`; `drop="if_binary"`, ordinal
   `Application order` → numeric, redundant `International` excluded from model features,

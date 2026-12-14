@@ -17,8 +17,6 @@ on the locked training split.
 from __future__ import annotations
 
 import argparse
-import hashlib
-import json
 import random
 from datetime import date
 from pathlib import Path
@@ -26,9 +24,14 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-import yaml
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
 
+from basira.cli_common import (
+    build_standard_parser,
+    config_hash,
+    resolve_standard_paths,
+    write_json,
+)
 from basira.config import ROOT
 from basira.evaluation.fairness import (
     group_metric_difference,
@@ -71,29 +74,12 @@ GAP_METRICS = ("recall_pos", "precision_pos", "balanced_accuracy", "macro_f1")
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", default=str(DEFAULT_CONFIG))
-    parser.add_argument("--data", default=None, help="override config data_path")
-    parser.add_argument("--phase2-run", default=None, help="override config phase2_run")
-    parser.add_argument("--out-dir", default=None, help="run output directory")
-    return parser.parse_args(argv)
-
-
-def _resolve(path: str | Path) -> Path:
-    candidate = Path(path)
-    return candidate if candidate.is_absolute() else ROOT / candidate
-
-
-def _load_config(path: Path) -> dict[str, Any]:
-    config = yaml.safe_load(path.read_text(encoding="utf-8"))
-    if not isinstance(config, dict):
-        raise ValueError(f"config must be a mapping: {path}")
-    return config
-
-
-def _config_hash(config: dict[str, Any]) -> str:
-    canonical = yaml.safe_dump(config, sort_keys=True).encode("utf-8")
-    return hashlib.sha256(canonical).hexdigest()
+    return build_standard_parser(
+        __doc__,
+        default_config=DEFAULT_CONFIG,
+        include_data=True,
+        include_phase2_run=True,
+    ).parse_args(argv)
 
 
 def _age_band(ages: pd.Series) -> pd.Series:
@@ -449,7 +435,7 @@ def run(
 
     results = {
         "experiment_id": config["experiment_id"],
-        "config_hash": _config_hash(config),
+        "config_hash": config_hash(config),
         "seed": seed,
         "config": config,
         "phase2_run": str(phase2_run_dir),
@@ -472,7 +458,7 @@ def run(
         "figures": [str(figure), str(gap_figure), str(threshold_figure), str(calibration_figure)],
         "report": str(REPORT_PATH),
     }
-    (out_dir / "results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+    write_json(out_dir / "results.json", results)
 
     overall = primary_table[primary_table["attribute"] == "overall"].iloc[0]
     print(
@@ -489,17 +475,9 @@ def run(
 
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
-    config = _load_config(_resolve(args.config))
-    data_path = _resolve(args.data) if args.data else _resolve(config["data_path"])
-    phase2_run_dir = (
-        _resolve(args.phase2_run) if args.phase2_run else _resolve(config["phase2_run"])
-    )
-    if args.out_dir:
-        out_dir = _resolve(args.out_dir)
-    else:
-        out_dir = ROOT / "experiments" / "runs" / f"{config['experiment_id']}-seed{config['seed']}"
-    results = run(config, data_path, phase2_run_dir, out_dir)
-    print(f"wrote {out_dir} ({len(results['rows'])} fairness rows)")
+    paths = resolve_standard_paths(args, require_data=True, require_phase2_run=True)
+    results = run(paths.config, paths.data_path, paths.phase2_run_dir, paths.out_dir)
+    print(f"wrote {paths.out_dir} ({len(results['rows'])} fairness rows)")
     return 0
 
 

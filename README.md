@@ -74,10 +74,12 @@ make dashboard-build  # production build/typecheck only (dashboard/dist, gitigno
 Read endpoints serve the committed `reports/tables/*.csv` artefacts, so they work without raw
 data; `POST /api/v1/predict` additionally needs the local UCI CSV and the `ml` extra.
 
-EDA notebook (needs `.[dev,ml]` and the local raw CSV):
+Research notebooks (need `.[dev,ml]` and the local raw CSV to execute):
 
 ```bash
-make notebook   # executes notebooks/01_eda.ipynb in the project venv and commits its outputs
+make notebook   # executes notebooks/01_eda.ipynb (data + EDA) in the project venv
+make notebooks  # executes the full workspace: 01 EDA, 02 modeling, 03 evaluation/uncertainty,
+                # 04 robustness/transfer, 05 explainability/fairness (outputs committed)
 ```
 
 `make notebook` sets `JUPYTER_PATH` so the notebook uses the project kernel. Opening it with the

@@ -392,3 +392,30 @@
   for exact Phase 2 reproduction.
 - Revisit when: a future dataset breaks the `International` complement rule, or a
   preregistered CV study shows ratios help the selected model.
+
+## D-020 Shared runner CLI helpers and notebook workspace (P3.2)
+- Date: 2026-12-14
+- Status: accepted (owner-requested Part 6 remediation)
+- Context: Nine runners duplicated argument parsing, YAML loading, config hashing, and
+  run-directory resolution; the repo had a single EDA notebook while the research narrative
+  lived only in runner-generated reports.
+- Options considered:
+  1. Leave scripts as-is and add notebooks that re-implement boilerplate — rejected:
+     doubles the duplication being removed.
+  2. Centralize mechanics in `src/basira/cli_common.py`, keep domain `run()` logic and
+     renderers per script, and add notebooks 02-05 on library calls (selected).
+  3. Execute notebooks inside `make verify` — rejected: would slow verification and couple
+     it to the raw CSV/ml extras; artifact guards give the same protection cheaply.
+- Decision:
+  - `cli_common` owns path/config/hash/parser/std-paths/JSON/markdown-table mechanics;
+    migrated runners must produce byte-identical outputs (verified for uncertainty).
+  - Notebooks: keep `01_eda.ipynb` (existing convention/guard), add `02_modeling`,
+    `03_evaluation_and_uncertainty`, `04_robustness_and_transfer`,
+    `05_explainability_and_fairness`; `make notebooks` executes all five in place,
+    `make verify` only checks committed artifacts.
+  - Notebooks fit on locked training rows only (hash-verified); evaluation/robustness
+    content comes from committed runner tables.
+- Consequences: CLI changes now land in one tested module; notebook execution requires the
+  local raw CSV + ml extra, browsing committed outputs does not.
+- Revisit when: a runner needs arguments outside the standard family, or CI gains a
+  notebook-execution job with data access.

@@ -17,8 +17,6 @@ or decision is selected from test data.
 from __future__ import annotations
 
 import argparse
-import hashlib
-import json
 import random
 from itertools import combinations
 from pathlib import Path
@@ -26,9 +24,14 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-import yaml
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
 
+from basira.cli_common import (
+    build_standard_parser,
+    config_hash,
+    resolve_standard_paths,
+    write_json,
+)
 from basira.config import ROOT
 from basira.evaluation.metrics import (
     bootstrap_cost_ci,
@@ -67,28 +70,12 @@ METRICS = (
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", default=str(DEFAULT_CONFIG))
-    parser.add_argument("--data", default=None, help="override config data_path")
-    parser.add_argument("--phase2-run", default=None, help="override config phase2_run")
-    parser.add_argument("--out-dir", default=None, help="run output directory")
-    return parser.parse_args(argv)
-
-
-def _resolve(path: str | Path) -> Path:
-    candidate = Path(path)
-    return candidate if candidate.is_absolute() else ROOT / candidate
-
-
-def _load_config(path: Path) -> dict[str, Any]:
-    config = yaml.safe_load(path.read_text(encoding="utf-8"))
-    if not isinstance(config, dict):
-        raise ValueError(f"config must be a mapping: {path}")
-    return config
-
-
-def _config_hash(config: dict[str, Any]) -> str:
-    return hashlib.sha256(yaml.safe_dump(config, sort_keys=True).encode("utf-8")).hexdigest()
+    return build_standard_parser(
+        __doc__,
+        default_config=DEFAULT_CONFIG,
+        include_data=True,
+        include_phase2_run=True,
+    ).parse_args(argv)
 
 
 def run(
@@ -241,33 +228,26 @@ def run(
         "oof_folds": oof_folds,
         "n_test": int(len(y_test)),
     }
-    (out_dir / "results.json").write_text(
-        json.dumps(
-            {
-                "experiment_id": config["experiment_id"],
-                "config_hash": _config_hash(config),
-                "config": config,
-                "phase2_run": str(phase2_run_dir),
-                "phase2_config_hash": phase2_results.get("config_hash"),
-                "phase2_split": phase2_results.get("split"),
-                "protocol": protocol,
-                "metrics_ci": metrics_ci.where(pd.notna(metrics_ci), None).to_dict(
-                    orient="records"
-                ),
-                "paired_differences": paired.where(pd.notna(paired), None).to_dict(
-                    orient="records"
-                ),
-                "cost_ci": costs.where(pd.notna(costs), None).to_dict(orient="records"),
-                "figures": [
-                    str(paired_figure),
-                    str(cost_figure),
-                    str(calibration_figure),
-                    str(threshold_figure),
-                ],
-            },
-            indent=2,
-        ),
-        encoding="utf-8",
+    write_json(
+        out_dir / "results.json",
+        {
+            "experiment_id": config["experiment_id"],
+            "config_hash": config_hash(config),
+            "config": config,
+            "phase2_run": str(phase2_run_dir),
+            "phase2_config_hash": phase2_results.get("config_hash"),
+            "phase2_split": phase2_results.get("split"),
+            "protocol": protocol,
+            "metrics_ci": metrics_ci.where(pd.notna(metrics_ci), None).to_dict(orient="records"),
+            "paired_differences": paired.where(pd.notna(paired), None).to_dict(orient="records"),
+            "cost_ci": costs.where(pd.notna(costs), None).to_dict(orient="records"),
+            "figures": [
+                str(paired_figure),
+                str(cost_figure),
+                str(calibration_figure),
+                str(threshold_figure),
+            ],
+        },
     )
 
     for row in paired.itertuples(index=False):
@@ -289,16 +269,8 @@ def run(
 
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
-    config = _load_config(_resolve(args.config))
-    data_path = _resolve(args.data) if args.data else _resolve(config["data_path"])
-    phase2_run_dir = (
-        _resolve(args.phase2_run) if args.phase2_run else _resolve(config["phase2_run"])
-    )
-    if args.out_dir:
-        out_dir = _resolve(args.out_dir)
-    else:
-        out_dir = ROOT / "experiments" / "runs" / f"{config['experiment_id']}-seed{config['seed']}"
-    run(config, data_path, phase2_run_dir, out_dir)
+    paths = resolve_standard_paths(args, require_data=True, require_phase2_run=True)
+    run(paths.config, paths.data_path, paths.phase2_run_dir, paths.out_dir)
     return 0
 
 

@@ -272,3 +272,19 @@ explicitly approved).
   `reports/p3_encoding_plotting.md`.
 - Evidence: refined adopted (LR CV delta ~0.0000, width 234 -> 220); ratios not adopted;
   `make verify` exit 0 (see PROJECT_MEMORY).
+
+## Owner remediation — P3.2 hybrid research workspace (done)
+
+### T-409 CLI dedupe and five-notebook workspace
+- Phase: 4 remediation — Status: done
+- Goal: Move repeated runner boilerplate (args, YAML, hashing, path/split plumbing, JSON
+  and markdown helpers) into `src/basira/cli_common.py`; provide executed narrative
+  notebooks 01-05 backed by library calls and YAML configs while keeping `make verify`
+  fast and green.
+- Acceptance: migrated runners produce identical outputs; `make notebooks` executes all
+  five notebooks; artifact guard covers the full set; `make verify` passes.
+- Implemented: `src/basira/cli_common.py`; migrations in `scripts/run_{phase2,rq1,rq2,rq3,rq4,p2_validity,p2_uncertainty,p3_encoding,phase4_fairness}.py`;
+  `notebooks/0{2,3,4,5}_*.ipynb`; `make notebooks`; guard tests in
+  `tests/unit/test_notebook_artifacts.py`; report `reports/p3_hybrid_workspace.md`.
+- Evidence: `make uncertainty` rerun byte-identical after migration; all notebooks executed
+  via `make notebooks`; `make verify` exit 0 (see PROJECT_MEMORY).

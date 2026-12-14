@@ -10,8 +10,6 @@ comparison; all thresholds are chosen on training out-of-fold predictions.
 from __future__ import annotations
 
 import argparse
-import hashlib
-import json
 import random
 import time
 from pathlib import Path
@@ -19,9 +17,14 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-import yaml
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
 
+from basira.cli_common import (
+    build_standard_parser,
+    config_hash,
+    resolve_standard_paths,
+    write_json,
+)
 from basira.config import ROOT
 from basira.data.loaders import frame_hash, load_uci697_dropout
 from basira.evaluation.costs import cost_per_1000, cost_table
@@ -48,28 +51,12 @@ DEFAULT_CONFIG = ROOT / "experiments" / "configs" / "phase2_baselines.yaml"
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", default=str(DEFAULT_CONFIG))
-    parser.add_argument("--data", default=None, help="override config data_path")
-    parser.add_argument("--out-dir", default=None, help="run output directory")
-    return parser.parse_args(argv)
-
-
-def _resolve(path: str | Path) -> Path:
-    candidate = Path(path)
-    return candidate if candidate.is_absolute() else ROOT / candidate
-
-
-def _load_config(path: Path) -> dict[str, Any]:
-    config = yaml.safe_load(path.read_text(encoding="utf-8"))
-    if not isinstance(config, dict):
-        raise ValueError(f"config must be a mapping: {path}")
-    return config
-
-
-def _config_hash(config: dict[str, Any]) -> str:
-    canonical = yaml.safe_dump(config, sort_keys=True).encode("utf-8")
-    return hashlib.sha256(canonical).hexdigest()
+    return build_standard_parser(
+        __doc__,
+        default_config=DEFAULT_CONFIG,
+        include_data=True,
+        include_phase2_run=False,
+    ).parse_args(argv)
 
 
 def _positive_scores(pipeline: Any, features: pd.DataFrame) -> np.ndarray:
@@ -400,7 +387,7 @@ def run(config: dict[str, Any], data_path: Path, out_dir: Path) -> dict[str, Any
 
     results = {
         "experiment_id": config["experiment_id"],
-        "config_hash": _config_hash(config),
+        "config_hash": config_hash(config),
         "seed": seed,
         "config": config,
         "data": {
@@ -421,7 +408,7 @@ def run(config: dict[str, Any], data_path: Path, out_dir: Path) -> dict[str, Any
         "models": model_results,
         "figures": [str(path) for path in figure_paths],
     }
-    (out_dir / "results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+    write_json(out_dir / "results.json", results)
 
     for row in summary_rows:
         print(
@@ -434,15 +421,10 @@ def run(config: dict[str, Any], data_path: Path, out_dir: Path) -> dict[str, Any
 
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
-    config = _load_config(_resolve(args.config))
-    data_path = _resolve(args.data) if args.data else _resolve(config["data_path"])
-    if args.out_dir:
-        out_dir = _resolve(args.out_dir)
-    else:
-        out_dir = ROOT / "experiments" / "runs" / f"{config['experiment_id']}-seed{config['seed']}"
-    results = run(config, data_path, out_dir)
+    paths = resolve_standard_paths(args, require_data=True, require_phase2_run=False)
+    results = run(paths.config, paths.data_path, paths.out_dir)
     print(
-        f"wrote {out_dir} ({len(results['models'])} models, "
+        f"wrote {paths.out_dir} ({len(results['models'])} models, "
         f"{len(results['data']['features'])} features)"
     )
     return 0

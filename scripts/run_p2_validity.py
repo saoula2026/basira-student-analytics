@@ -13,16 +13,20 @@ changes the primary target, features, or thresholds.
 from __future__ import annotations
 
 import argparse
-import hashlib
-import json
 import random
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd
-import yaml
 
+from basira.cli_common import (
+    build_standard_parser,
+    config_hash,
+    resolve_path,
+    resolve_standard_paths,
+    write_json,
+)
 from basira.config import ROOT
 from basira.data.loaders import frame_hash, load_uci697_dropout, read_uci697
 from basira.data.mapping import (
@@ -75,28 +79,12 @@ CV_METRICS: tuple[str, ...] = ("macro_f1", "pr_auc", "brier_score", "log_loss")
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", default=str(DEFAULT_CONFIG))
-    parser.add_argument("--data", default=None, help="override config data_path")
-    parser.add_argument("--out-dir", default=None, help="run output directory")
-    return parser.parse_args(argv)
-
-
-def _resolve(path: str | Path) -> Path:
-    candidate = Path(path)
-    return candidate if candidate.is_absolute() else ROOT / candidate
-
-
-def _load_config(path: Path) -> dict[str, Any]:
-    config = yaml.safe_load(path.read_text(encoding="utf-8"))
-    if not isinstance(config, dict):
-        raise ValueError(f"config must be a mapping: {path}")
-    return config
-
-
-def _config_hash(config: dict[str, Any]) -> str:
-    canonical = yaml.safe_dump(config, sort_keys=True).encode("utf-8")
-    return hashlib.sha256(canonical).hexdigest()
+    return build_standard_parser(
+        __doc__,
+        default_config=DEFAULT_CONFIG,
+        include_data=True,
+        include_phase2_run=False,
+    ).parse_args(argv)
 
 
 def _jsonable(value: Any) -> Any:
@@ -509,7 +497,7 @@ def run(config: dict[str, Any], data_path: Path, out_dir: Path) -> dict[str, Any
 
     summary_path = config.get("phase2_summary")
     if summary_path:
-        phase2_summary = _load_phase2_summary(_resolve(summary_path))
+        phase2_summary = _load_phase2_summary(resolve_path(summary_path))
         primary_rows = phase2_summary.loc[:, ["model", "macro_f1", "pr_auc"]].copy()
         primary_rows["target_definition"] = "primary_binary"
     else:
@@ -572,7 +560,7 @@ def run(config: dict[str, Any], data_path: Path, out_dir: Path) -> dict[str, Any
     cohort_dropout = macro_cohorts["dropout_share"]
     results = {
         "experiment_id": config["experiment_id"],
-        "config_hash": _config_hash(config),
+        "config_hash": config_hash(config),
         "seed": seed,
         "config": config,
         "data": {
@@ -620,9 +608,7 @@ def run(config: dict[str, Any], data_path: Path, out_dir: Path) -> dict[str, Any
         "tables": [str(path) for path in table_paths.values()],
         "figures": [str(path) for path in figure_paths],
     }
-    (out_dir / "results.json").write_text(
-        json.dumps(_jsonable(results), indent=2), encoding="utf-8"
-    )
+    write_json(out_dir / "results.json", _jsonable(results))
 
     print(
         f"validity: {len(raw)} audit rows, {split_info['train_size']} train / "
@@ -647,14 +633,12 @@ def run(config: dict[str, Any], data_path: Path, out_dir: Path) -> dict[str, Any
 
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
-    config = _load_config(_resolve(args.config))
-    data_path = _resolve(args.data) if args.data else _resolve(config["data_path"])
-    if args.out_dir:
-        out_dir = _resolve(args.out_dir)
-    else:
-        out_dir = ROOT / "experiments" / "runs" / f"{config['experiment_id']}-seed{config['seed']}"
-    results = run(config, data_path, out_dir)
-    print(f"wrote {out_dir} ({len(results['tables'])} tables, {len(results['figures'])} figures)")
+    paths = resolve_standard_paths(args, require_data=True, require_phase2_run=False)
+    results = run(paths.config, paths.data_path, paths.out_dir)
+    print(
+        f"wrote {paths.out_dir} ({len(results['tables'])} tables, "
+        f"{len(results['figures'])} figures)"
+    )
     return 0
 
 

@@ -15,7 +15,7 @@ ENCODING_RUN ?= experiments/runs/p3_encoding_v1-seed42
 .PHONY: setup test lint format format-check typecheck verify verify-fast \
         check-structure check-docs check-secrets check-repro check-config \
         hooks train api dashboard dashboard-build swap-up swap-down bench-local clean \
-        audit-data qa-render notebook phase2 rq1 rq2 rq3 rq4 phase3 fairness validity uncertainty encoding
+        audit-data qa-render notebook notebooks phase2 rq1 rq2 rq3 rq4 phase3 fairness validity uncertainty encoding
 
 setup:
 	@command -v $(UV) >/dev/null 2>&1 || curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -76,6 +76,18 @@ notebook:
 		--output 01_eda.ipynb --output-dir notebooks \
 		--ExecutePreprocessor.timeout=300
 	@echo "NOTEBOOK: execution complete (outputs committed in notebooks/01_eda.ipynb)"
+
+notebooks:
+	@command -v $(PY) >/dev/null 2>&1 || (echo "Virtualenv missing. Run: make setup"; exit 1)
+	@test -f data/raw/uci_697/data.csv || (echo "Raw UCI #697 CSV missing at data/raw/uci_697/data.csv (see README.md)"; exit 1)
+	@for nb in notebooks/0*.ipynb; do \
+		echo "== executing $$nb"; \
+		JUPYTER_PATH="$(PWD)/.venv/share/jupyter" $(PY) -m jupyter nbconvert \
+			--to notebook --execute "$$nb" \
+			--output "$$(basename "$$nb")" --output-dir notebooks \
+			--ExecutePreprocessor.timeout=300 || exit 1; \
+	done
+	@echo "NOTEBOOKS: execution complete (outputs committed in notebooks/)"
 
 phase2:
 	$(PY) scripts/run_phase2.py --config experiments/configs/phase2_baselines.yaml
