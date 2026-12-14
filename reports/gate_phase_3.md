@@ -3,6 +3,9 @@
 - Date: 2026-12-13
 - Branch: local `feature/p2-methodology-design` (22 commits ahead of `develop` at `92860e1`, not pushed)
 - Status: **PASS — awaiting owner approval (APPROVED / CHANGES REQUESTED)**
+
+> **Status resolution (Part 7 reconciliation, 2026-12-14):** APPROVED by the owner's "continue plan" instruction (2026-12-13); Phase 4 proceeded on that basis. **Supersession:** RQ3 Logistic Regression size is now 221 parameters (was 235) and RQ5 cases are outcome-free (Part 4, D-018), all under the Part 5 refined encoding (D-019); current values in `reports/tables/rq*_*.csv` / `p2_*.csv`.
+
 - Scope: Phase 3 only (RQ1 outliers, RQ2 cross-dataset, RQ3 cost/selection, RQ4–RQ5 SHAP).
   No Phase 4 work started. Phase 2 was approved by the owner's end-to-end continuation
   instruction on 2026-12-12.

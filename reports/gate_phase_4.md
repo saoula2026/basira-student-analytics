@@ -5,6 +5,9 @@
   `develop`, not pushed; the gate-report/memory commit is docs-only on top)
 - Status: **PASS — independently QA-verified and owner-review fixes applied; awaiting owner
   approval (APPROVED / CHANGES REQUESTED)**
+
+> **Status update (Part 7 reconciliation, 2026-12-14):** still awaiting owner APPROVED / CHANGES REQUESTED. **Supersession:** committed tables were regenerated under the Part 5 refined encoding (D-019) and expanded by the Part 4 rigor pass (D-018) — fairness recall is now holder 0.454 vs non-holder 0.848 (train OOF), and the live-demo prediction cited below (0.209) predates refined encoding. Current values: `reports/p3_encoding_plotting.md` §4 and `reports/p2_fairness_explainability.md`.
+
 - Scope: Phase 4 only (FastAPI service, fairness screen, React dashboard, demo check).
   No Phase 5 work started. Phase 3 was approved by the owner's "continue plan" instruction.
   The first gate draft was smoke-tested only; §2.1 records the later skeptical QA audit. The

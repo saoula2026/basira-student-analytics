@@ -74,41 +74,21 @@ basira-student-analytics/
 ├── src/basira/
 │   ├── __init__.py
 │   ├── config.py               # paths, seeds, constants
-│   ├── data/
-│   │   ├── loaders.py
-│   │   ├── mapping.py          # unified schema + column mapping
-│   │   ├── validation.py       # schema checks (pandera / pydantic)
-│   │   └── splits.py           # stratified / grouped splits
+│   ├── cli_common.py           # shared runner CLI/config helpers (Part 6)
+│   ├── data/                   # loaders, schema, mapping, validation, audit,
+│   │                           # oulad/cross-dataset, validity (Part 3)
 │   ├── features/
-│   │   ├── preprocessing.py    # ColumnTransformer
-│   │   └── selection.py
+│   │   └── prediction_point.py # 30-feature cutoff, numeric/categorical/binary/ordinal/redundant sets
 │   ├── anomaly/
-│   │   ├── isolation_forest.py
-│   │   ├── pca_dbscan.py
-│   │   └── autoencoder.py      # optional, experiment only
+│   │   └── outliers.py         # Isolation Forest + PCA/DBSCAN detectors
 │   ├── models/
-│   │   ├── baselines.py        # LogReg
-│   │   ├── ensembles.py        # RF, XGBoost
-│   │   └── registry.py
-│   ├── evaluation/
-│   │   ├── metrics.py
-│   │   ├── cost.py             # cost-aware scoring
-│   │   ├── shift.py            # distribution shift tests
-│   │   └── stability.py        # multi-seed / CV stability
+│   │   └── baselines.py        # LogReg / RF / XGBoost factory + train-CV tuning
+│   ├── evaluation/             # metrics, costs, selection, fairness, sensitivity, protocol
 │   ├── explain/
-│   │   ├── shap_explainer.py
-│   │   └── importance.py
-│   ├── pipelines/
-│   │   ├── train.py
-│   │   └── experiment.py
-│   └── api/
-│       ├── main.py             # FastAPI app
-│       ├── schemas.py
-│       ├── routes/
-│       │   ├── predict.py
-│       │   ├── explain.py
-│       │   └── models.py
-│       └── deps.py
+│   │   └── shap_analysis.py    # SHAP aggregation, normalized shares, stability, case selection
+│   ├── pipelines/              # splitting (locked split + CV) and preprocessing (refined/legacy encoding)
+│   ├── reporting/              # eda, plots (canonical MODEL_COLORS), qa reports
+│   └── api/                    # FastAPI app/schemas/service over committed tables
 ├── dashboard/                  # React (Vite + TypeScript)
 │   ├── src/
 │   │   ├── pages/              # Overview, Risk, SHAP Explorer, Model Performance, Experiments

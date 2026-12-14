@@ -40,5 +40,5 @@ All feature branches merged into `develop` with `--no-ff` merge commits.
 
 ## Memory graph
 
-Seeded entities `Basira`, `llama-swap (lab-ays)`, `opencode-setup` with relations; verified by
+Seeded entities `Basira`, `llama-swap (local lab)`, `opencode-setup` with relations; verified by
 reading the graph back.

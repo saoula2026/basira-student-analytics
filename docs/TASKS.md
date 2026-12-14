@@ -45,7 +45,7 @@ explicitly approved).
 ### T-007 Memory seeding
 - Phase: 0 — Branch: feature/p0-gate — Status: done
 - Goal: Seed the memory MCP graph and finalize `PROJECT_MEMORY.md`.
-- Acceptance: entities `Basira`, `llama-swap (lab-ays)`, `opencode-setup` with relations.
+- Acceptance: entities `Basira`, `llama-swap (local lab)`, `opencode-setup` with relations.
 
 ### T-008 Phase 0 gate report
 - Phase: 0 — Branch: feature/p0-gate — Status: done (awaiting human approval)
@@ -161,7 +161,7 @@ explicitly approved).
   approved-units dominates; refit rankings stable (Spearman ≥ 0.991).
 
 ### T-305 Phase 3 gate report
-- Phase: 3 — Status: done (awaiting owner approval)
+- Phase: 3 — Status: done (approved by owner "continue plan" instruction, 2026-12-13)
 - Goal: Gate evidence, honest limitations, Phase 4 proposal.
 - Acceptance: `reports/gate_phase_3.md` committed; owner approval requested before Phase 4.
 - Evidence: `make phase3` end-to-end rerun (resumed after a server restart; tables identical);
@@ -288,3 +288,19 @@ explicitly approved).
   `tests/unit/test_notebook_artifacts.py`; report `reports/p3_hybrid_workspace.md`.
 - Evidence: `make uncertainty` rerun byte-identical after migration; all notebooks executed
   via `make notebooks`; `make verify` exit 0 (see PROJECT_MEMORY).
+
+## Owner remediation — P4 docs, gates, git flow & hygiene (done)
+
+### T-410 Documentation reconciliation and merge plan
+- Phase: 4 remediation — Status: done
+- Goal: Reconcile statuses/metrics/paths across memory, roadmap, architecture, gates,
+  RQ4 report, and Makefile with superseded records marked; remove personal/lab identifiers
+  from tracked files without breaking repo checks; document a non-destructive merge/PR
+  plan onto `develop` preserving all commits.
+- Acceptance: `make verify` passes incl. check-docs/check-secrets; `git grep` finds no
+  hostname/absolute local paths in tracked files; plan executed only on owner instruction.
+- Implemented: gate banners (`reports/gate_phase_{0,2,3,4}.md`), ROADMAP/TASKS/MEMORY/
+  ARCHITECTURE/Makefile reconciliation, notebook print sanitization + re-execution,
+  hostname cleanup; report `reports/p4_docs_gates_hygiene.md` (merge plan with verified
+  counts: 60 commits ahead of `origin/develop` including Part 7).
+- Evidence: `make verify` exit 0 (see PROJECT_MEMORY). No push/PR/merge performed.

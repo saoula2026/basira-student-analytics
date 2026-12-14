@@ -38,7 +38,7 @@
 - [x] RQ4–RQ5 SHAP analysis.
 - **Done when:** each RQ has a result, a figure, a table, and an honest conclusion (including "no significant effect" when that's the truth). — Met for RQ1–RQ5:
   `make phase3` regenerates the RQ1–RQ4 tables/figures/reports; gate report
-  `reports/gate_phase_3.md` written and **awaiting owner approval**.
+  `reports/gate_phase_3.md` written and **approved by the owner's "continue plan" instruction (2026-12-13)**.
 
 ## Phase 4 — Product (weeks 4–6)
 - [x] FastAPI endpoints + tests.
@@ -49,7 +49,9 @@
   p=0.209, headless-browser all four tabs, `make dashboard-build`); `make verify` 127 passed at
   `76cc6f4`; fresh clone at `76cc6f4` 62 passed / 14 skipped; independent QA audit 34/34; owner
   review fixes (notebook + dashboard UI/UX, 30/30 browser checks) recorded in gate §2.2; gate
-  report `reports/gate_phase_4.md` re-presented and **awaiting owner approval**. Demo extras
+  report `reports/gate_phase_4.md` re-presented and **awaiting owner approval**. Owner remediation Parts 1–6 (2026-12-14) are complete on
+  `feature/p2-methodology-design`; Part 5 refined encoding supersedes legacy-encoding
+  numbers in the gate reports (see `reports/p3_encoding_plotting.md`). Demo extras
   (`.[ml,api]`, npm install, local UCI CSV) are documented in `README.md`; a dev-only clean
   clone still passes `make verify` (API/ml tests skip).
 

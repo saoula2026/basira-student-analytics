@@ -129,7 +129,7 @@ experiments/configs/example.yaml  notebooks/  dashboard/  models/  reports/ (git
 
 **Files:** `PROJECT_MEMORY.md` (already), `reports/session_phase0.md`; MCP memory graph.
 
-- [ ] **Step 1:** Create MCP entities `Basira`, `llama-swap (lab-ays)`, `opencode-setup` with observations (architecture, decisions, infra, constraints).
+- [ ] **Step 1:** Create MCP entities `Basira`, `llama-swap (local lab)`, `opencode-setup` with observations (architecture, decisions, infra, constraints).
 - [ ] **Step 2:** Relations: Basira uses llama-swap; Basira governed by AGENTS.md; opencode-setup serves Basira.
 - [ ] **Verify:** `memory_read_graph` shows entities/relations; PROJECT_MEMORY updated.
 

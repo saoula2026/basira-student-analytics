@@ -1,6 +1,6 @@
 # PROJECT MEMORY — Basira
 
-_Last updated: 2026-12-14 by agent (Part 6 / P3.2: CLI dedupe + hybrid notebook workspace)._
+_Last updated: 2026-12-14 by agent (Part 7 / P4: docs, gates, git flow & hygiene — remediation Parts 1–7 complete)._
 
 ## 1. Identity
 - Name: Basira (بصيرة) — Cost-Aware, Explainable Student Analytics Framework
@@ -71,7 +71,7 @@ _Last updated: 2026-12-14 by agent (Part 6 / P3.2: CLI dedupe + hybrid notebook 
   fresh clone at `76cc6f4` 62 passed / 14 skipped; `make notebook` exit 0 (3 inline figures);
   30/30 browser checks at 1440/390; `npm audit --omit=dev` 0. Gate §2.2 records the evidence;
   **still awaiting owner APPROVED / CHANGES REQUESTED — no Phase 5 started**.
-- Owner remediation Parts 1–6: Part 1 (`3c192a6`) fixed RQ1 test contamination; Part 2
+- Owner remediation Parts 1–7: Part 1 (`3c192a6`) fixed RQ1 test contamination; Part 2
   (`010ee7d`) added train-CV tuning, calibration metrics, and threshold reconciliation; Part 3
   (P2.1) adds `make validity` + `reports/p2_validity_sensitivity.md` (zero-grade/participation
   validity, ratio and macro ablations, duplicate/redundancy checks, and the deferred 3-class and
@@ -87,6 +87,10 @@ _Last updated: 2026-12-14 by agent (Part 6 / P3.2: CLI dedupe + hybrid notebook 
   boilerplate in `src/basira/cli_common.py` (all 9 runners migrated; uncertainty rerun
   byte-identical) and adds executed notebooks 02–05 beside `01_eda.ipynb`
   (`make notebooks`; guard covers all five; verify never executes notebooks).
+  Part 7 (P4, D-021) reconciles docs/gates (status banners, superseded legacy-encoding
+  records marked), sanitizes tracked lab/absolute-path identifiers, and documents a
+  non-destructive merge-commit PR plan onto `develop` (60 commits incl. Part 7; no
+  push/PR/merge performed).
   Primary target/model ladder unchanged; Phase 4 gate
   still awaiting owner approval — no Phase 5 (roadmap) started.
 
@@ -102,14 +106,22 @@ _Last updated: 2026-12-14 by agent (Part 6 / P3.2: CLI dedupe + hybrid notebook 
   rotation without code changes; secret scanning enforced
 - D-008: Quality-first routing — capable models for complex tasks, documented manual fallback,
   no automatic downgrade, no custom router
+- D-009: Primary dataset UCI #697, binary Dropout-vs-Graduate target (Enrolled excluded)
+- D-010..D-018: core deps, pandera schema, evidence QA reports, OpenCode 2.5.1 compat,
+  notebook kernel, OULAD cross-eval protocol (no merge), Phase 4 demo architecture,
+  fairness/explainability/uncertainty rigor — see `docs/DECISIONS.md`
+- D-019: Refined default encoding (width 220; legacy opt-out), canonical plotting
+- D-020: Shared `cli_common` runner helpers + five-notebook workspace
 
 ## 5. Open questions
-- Which dataset is primary? (candidate: UCI Dropout & Academic Success)
-- Defensible secondary dataset for RQ2, or cross-dataset evaluation only?
-- Primary metric: macro-F1 vs recall-at-fixed-precision?
-- Cost matrix: explicit assumptions or relative cost only?
+- Resolved: primary dataset (UCI #697, D-009); secondary = OULAD cross-evaluation only;
+  headline metric = macro-F1 with full imbalance-aware suite; costs = relative FN:FP
+  ratios 1/3/5/10 (no institutional cost claim).
 - Which paid provider keys will be connected (OpenRouter/DeepSeek/Gemini/OpenAI/Anthropic)?
+  Machine-level OpenCode config only; never in this repo.
 - Install the tiny local model for llama-swap now or defer? (currently deferred)
+- Roadmap Phase 5 (docs polish/video) and Phase 6 (optional production) — not started;
+  start only on owner instruction after the Phase 4 gate decision.
 
 ## 6. Known risks
 - Small dataset → high variance; always report CIs.
@@ -134,6 +146,16 @@ _Last updated: 2026-12-14 by agent (Part 6 / P3.2: CLI dedupe + hybrid notebook 
   user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-14 — Part 7 (P4) remediation, completing Parts 1–7: reconciled ROADMAP/TASKS
+  gate statuses (Phases 2/3 approved, Phase 4 awaiting), added Part 7 supersession/status
+  banners to gate reports 0/2/3/4, replaced the aspirational ARCHITECTURE source tree with
+  actual modules, extended MEMORY decisions (D-009..D-020) and closed answered open
+  questions, fixed the Makefile `train` placeholder. Hygiene: removed the lab hostname
+  and absolute local-path notebook prints from tracked files (notebooks re-executed;
+  tracked-file grep clean). Merge plan in `reports/p4_docs_gates_hygiene.md`: verified 60 commits
+  ahead of `origin/develop` incl. Part 7 (brief said 15 — discrepancy flagged; plan
+  preserves every commit via merge-commit PR, no squash/rebase/force). No push/PR/merge
+  performed. D-021, T-410. `make verify` exit 0.
 - 2026-12-14 — Part 6 (P3.2) remediation: added `src/basira/cli_common.py` (resolve_path,
   load_yaml_config, config_hash, build_standard_parser, resolve_standard_paths, write_json,
   markdown_table) and migrated all 9 experiment runners to thin wrappers; `make uncertainty`
@@ -275,7 +297,7 @@ _Last updated: 2026-12-14 by agent (Part 6 / P3.2: CLI dedupe + hybrid notebook 
 - 2026-12-12 — Phase 1 started: UCI #697 selected as primary (CC BY 4.0; D-009), binary
   Dropout-vs-Graduate target (n=3,630), OULAD shortlisted for cross-eval only; loader +
   tests added; pandas/numpy promoted to core deps (D-010).
-- 2026-12-12 — T-007 gate: MCP graph seeded (`Basira`, `llama-swap (lab-ays)`, `opencode-setup` + relations); clean-clone `make setup && make verify` passed; `reports/gate_phase_0.md` written (PASS, awaiting human approval); v0.1.0 tagged and pushed (main/develop/all feature branches/release/tag on GitHub).
+- 2026-12-12 — T-007 gate: MCP graph seeded (`Basira`, `llama-swap (local lab)`, `opencode-setup` + relations); clean-clone `make setup && make verify` passed; `reports/gate_phase_0.md` written (PASS, awaiting human approval); v0.1.0 tagged and pushed (main/develop/all feature branches/release/tag on GitHub).
 - 2026-12-12 — T-005/T-006 done: repo `opencode.json` + schema validation, global provider
   example (multi-account), live llama-swap provider added additively (backup kept), llama-swap
   config validated (`1 model(s)`), systemd user unit created and verified (not enabled), model

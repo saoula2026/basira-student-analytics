@@ -171,7 +171,7 @@ encoding:
 	cp $(ENCODING_RUN)/deltas.csv reports/tables/p3_encoding_deltas.csv
 
 train:
-	@echo "train pipeline lands in Phase 2"
+	@echo "No standalone train target; use: make phase2 (locked-split baselines)"
 	@exit 0
 
 api:

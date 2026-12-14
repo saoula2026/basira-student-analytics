@@ -419,3 +419,26 @@
   local raw CSV + ml extra, browsing committed outputs does not.
 - Revisit when: a runner needs arguments outside the standard family, or CI gains a
   notebook-execution job with data access.
+
+## D-021 Documentation reconciliation and non-destructive merge policy (P4)
+- Date: 2026-12-14
+- Status: accepted (owner-requested Part 7 remediation)
+- Context: Gate reports, roadmap, tasks, memory, and architecture had drifted (Phase 2/3
+  approvals unrecorded in place, legacy-encoding numbers unmarked, aspirational source
+  tree), and tracked files carried a lab hostname and absolute local paths.
+- Options considered:
+  1. Rewrite gate bodies with current numbers — rejected: destroys historical evidence.
+  2. Add dated Part 7 banners marking resolved status and supersession, fix living docs,
+     sanitize tracked identifiers, and document a merge-commit PR plan (selected).
+- Decision:
+  - Historical gate evidence stays intact beneath Part 7 banners; current values live in
+    regenerated `reports/tables/` and `reports/p3_encoding_plotting.md`.
+  - Merge onto `develop` only via non-force push + merge-commit PR (no squash/rebase/
+    force-push/direct push), preserving every commit; counts verified by
+    `git rev-list origin/develop..HEAD` (60 with Part 7).
+  - Tracked files carry no hostnames or absolute local paths; gitignored run artifacts
+    may contain local paths and are never committed.
+- Consequences: readers must follow banners from gates to current tables; the PR carries
+  the 18 unpushed local-`develop` commits unless `develop` is fast-forward-pushed first
+  (owner choice documented in the Part 7 report).
+- Revisit when: the merge completes, or the Phase 4 gate decision reopens documentation.

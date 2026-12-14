@@ -3,6 +3,9 @@
 - Date: 2026-12-12
 - Branch: local `feature/p2-methodology-design` (17 commits ahead of `develop`, not pushed)
 - Status: **PASS — awaiting owner approval (APPROVED / CHANGES REQUESTED)**
+
+> **Status resolution (Part 7 reconciliation, 2026-12-14):** APPROVED by the owner's end-to-end continuation instruction (2026-12-12); Phase 3 proceeded on that basis. **Supersession:** metrics below cite the legacy encoding; committed tables were regenerated under the Part 5 refined encoding (D-019) — current values in `reports/tables/phase2_*.csv`, summarised in `reports/p3_encoding_plotting.md` §4.
+
 - Scope: Phase 2 only (EDA/leakage review, preprocessing + splits, baseline ladder, metrics +
   stability + costs, real-data comparison). No Phase 3 work started.
 

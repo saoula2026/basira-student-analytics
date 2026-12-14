@@ -5,6 +5,8 @@
 - Branch: `feature/p0-gate` → `develop`; release `v0.1.0`
 - Status: **PASS — awaiting human approval to start Phase 1**
 
+> **Status resolution (Part 7 reconciliation, 2026-12-14):** Phase 0 was approved implicitly by the Phase 1 approval (2026-12-12; see `gate_phase_1.md`). The record below is the historical gate-time evidence.
+
 ## 1. Scope delivered
 
 | Task | Result |
