@@ -1,6 +1,6 @@
 # PROJECT MEMORY — Basira
 
-_Last updated: 2026-12-14 by agent (Part 3 / P2.1: feature validity audit + D-009 target sensitivity)._
+_Last updated: 2026-12-14 by agent (Part 4 / P2.2+P2.3: fairness, explainability, and uncertainty rigor)._
 
 ## 1. Identity
 - Name: Basira (بصيرة) — Cost-Aware, Explainable Student Analytics Framework
@@ -71,11 +71,15 @@ _Last updated: 2026-12-14 by agent (Part 3 / P2.1: feature validity audit + D-00
   fresh clone at `76cc6f4` 62 passed / 14 skipped; `make notebook` exit 0 (3 inline figures);
   30/30 browser checks at 1440/390; `npm audit --omit=dev` 0. Gate §2.2 records the evidence;
   **still awaiting owner APPROVED / CHANGES REQUESTED — no Phase 5 started**.
-- Owner remediation Parts 1–3: Part 1 (`3c192a6`) fixed RQ1 test contamination; Part 2
+- Owner remediation Parts 1–4: Part 1 (`3c192a6`) fixed RQ1 test contamination; Part 2
   (`010ee7d`) added train-CV tuning, calibration metrics, and threshold reconciliation; Part 3
   (P2.1) adds `make validity` + `reports/p2_validity_sensitivity.md` (zero-grade/participation
   validity, ratio and macro ablations, duplicate/redundancy checks, and the deferred 3-class and
-  `Enrolled`-as-non-dropout sensitivity analyses). Primary target/pipeline unchanged.
+  `Enrolled`-as-non-dropout sensitivity analyses). Part 4 (P2.2/P2.3, D-018) adds expanded
+  bootstrap CIs, paired model-difference and cost intervals (`make uncertainty`), train-OOF
+  fairness gap tests/calibration/threshold curves across all three models, and outcome-free RQ5
+  cases with normalized SHAP shares plus bootstrap/CV-fold stability. Primary
+  target/pipeline unchanged; Phase 4 gate still awaiting owner approval — no Phase 5 started.
 
 ## 4. Locked decisions
 - D-001: Project name = Basira
@@ -121,6 +125,16 @@ _Last updated: 2026-12-14 by agent (Part 3 / P2.1: feature validity audit + D-00
   user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-14 — Part 4 (P2.2/P2.3) remediation: expanded bootstrap CIs to all test metrics,
+  paired model differences, transfer and cost intervals (`src/basira/evaluation/protocol.py`
+  hash-verifies the locked split; `scripts/run_p2_uncertainty.py` + `make uncertainty`);
+  scholarship-holder gap tested across all three models on train OOF (recall −0.394/−0.425/
+  −0.424, bootstrap CIs exclude zero; permutation p at the 0.0005 floor — its pooled-label null
+  is violated by the 13.6% vs 48.8% prevalence difference, so CIs are primary), within-group
+  calibration (holder tail MCE 0.24–0.62 despite acceptable ECE), shared-threshold curves, and
+  low-prevalence table; RQ5 cases now selected from predicted scores only, SHAP reported as
+  within-model shares with row-bootstrap and CV-fold stability (XGBoost CV ranking mean 0.84).
+  Report `reports/p2_fairness_explainability.md`, D-018, T-407. `make verify` 186 passed.
 - 2026-12-14 — Part 3 (P2.1) remediation: added `src/basira/data/validity.py` (zero-grade
   decomposition, participation-ratio summary, macro cohorts, duplicate/correlation/nearest-neighbor
   checks), `src/basira/evaluation/sensitivity.py` (training-CV feature variants and one-shot

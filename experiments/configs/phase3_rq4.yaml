@@ -7,3 +7,7 @@ stability_seeds: [42, 43, 44]
 local_model: logistic_regression
 local_top_k: 6
 background_rows: 100
+cv_folds: 5
+bootstrap:
+  n_resamples: 200
+  seed: 42

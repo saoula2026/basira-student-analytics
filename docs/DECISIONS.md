@@ -324,3 +324,40 @@
   for prediction; all read-only pages work from committed tables alone. The scholarship-holder
   recall gap found by the screen must be disclosed wherever scores are shown.
 - Revisit when: a model-serving artifact policy exists, or Phase 6 production steps are approved.
+
+## D-018 Fairness, explainability, and uncertainty rigor (P2.2/P2.3)
+- Date: 2026-12-14
+- Status: accepted (owner-requested Part 4 remediation)
+- Context: The Phase 4 gate reported a scholarship-holder recall gap (0.454 vs 0.847) from a
+  single train-OOF screen, RQ4 stability covered refit seeds only, and RQ5 local cases were
+  selected with observed test labels. Reported intervals covered only test macro-F1 and PR-AUC.
+- Options considered:
+  1. Add the requested rigor in reusable modules and new tables while keeping the locked test
+     split untouched for fairness and explainability (selected).
+  2. Tune per-group thresholds to close the recall gap — rejected: it would fit on evaluation
+     data, hide the underlying ranking/calibration problem, and violate the fairness policy.
+  3. Select RQ5 cases by outcome (TP/FN/TN) and keep raw SHAP magnitudes across models —
+     rejected: outcome-based selection is post-hoc story picking, and raw units are not
+     comparable across linear and tree explainers.
+  4. Replace the models or pipeline to chase subgroup parity — out of scope: Part 4 is a
+     measurement/rigor pass, not a modeling change.
+- Decision:
+  - **Uncertainty**: extend bootstrap CIs to all reported test metrics, to paired model
+    differences on the same rows, and to transfer/cost metrics. Every interval states its
+    resampling unit and its fixed-fit limitation; no threshold or model choice is made on test.
+  - **Fairness**: keep the screen on train out-of-fold predictions only, extend it to all three
+    Phase 2 models, and add within-group bootstrap CIs, a bootstrap+permutation scholarship-gap
+    test, shared-threshold curves, within-group calibration (ECE/MCE/Brier/log-loss), and a
+    low-prevalence subgroup table with PR-AUC lift. Groups are never threshold-tuned separately.
+  - **Explainability**: select RQ5 cases from predicted scores alone (highest risk, closest to
+    0.5, lowest risk) and attach observed outcomes only after selection. Report within-model
+    normalized importance shares alongside raw SHAP, plus row-bootstrap share intervals,
+    row-bootstrap ranking stability, and CV-fold ranking stability. State SHAP units per model;
+    XGBoost SHAP values plus the base score sum to the tree margin (verified additive on the real pipeline), not to a probability.
+- Consequences: the fairness screen remains a disclosure/screening diagnostic, not a
+  certification; the scholarship recall gap is confirmed across models and is not explained by
+  calibration alone (holder ROC-AUC is also lower). RQ4 cross-model comparisons must use shares
+  or ranks, never raw magnitudes. Committed tables gain CI/stability columns; API/dashboard
+  consumers keep their existing columns.
+- Revisit when: cohort/temporal uncertainty, nested CV, or a formal fairness audit with
+  per-group decision costs is approved.

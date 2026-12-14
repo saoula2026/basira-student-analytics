@@ -6,3 +6,5 @@ uci:
   path: data/raw/uci_697/data.csv
 oulad:
   dir: data/external/oulad
+bootstrap:
+  n_resamples: 2000

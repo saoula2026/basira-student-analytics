@@ -1,4 +1,4 @@
-"""Phase 4 fairness screen on training out-of-fold predictions (T-402).
+"""Phase 4 fairness screen on training out-of-fold predictions (T-402, P2.2).
 
 Usage:
     python scripts/run_phase4_fairness.py --config experiments/configs/phase4_fairness.yaml
@@ -7,6 +7,11 @@ The RQ3-selected Logistic Regression pipeline is scored with 5-fold
 out-of-fold predictions on the locked **training** split only. The locked test
 split is not touched by this screen, and no threshold or model choice is made
 from these results; it is a screening diagnostic, not a fairness certification.
+
+Part 4 extends the screen with within-group bootstrap CIs, a scholarship-holder
+gap test (bootstrap CI + permutation p-value), shared threshold curves, and
+within-group calibration for all Phase 2 baseline models. All additions remain
+on the locked training split.
 """
 
 from __future__ import annotations
@@ -25,16 +30,44 @@ import yaml
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
 
 from basira.config import ROOT
-from basira.data.loaders import frame_hash, load_uci697_dropout
-from basira.evaluation.fairness import subgroup_metrics
-from basira.features.prediction_point import assert_prediction_point_cutoff
+from basira.evaluation.fairness import (
+    group_metric_difference,
+    subgroup_calibration,
+    subgroup_metrics,
+    subgroup_metrics_with_ci,
+    subgroup_threshold_curve,
+)
+from basira.evaluation.protocol import (
+    load_phase2_results,
+    phase2_model_params,
+    reconstruct_split,
+)
 from basira.models.baselines import build_model
-from basira.pipelines.splitting import stratified_split
-from basira.reporting.plots import plot_fairness
+from basira.reporting.plots import (
+    plot_fairness,
+    plot_fairness_calibration,
+    plot_fairness_ci,
+    plot_fairness_thresholds,
+)
 
 DEFAULT_CONFIG = ROOT / "experiments" / "configs" / "phase4_fairness.yaml"
 REPORT_PATH = ROOT / "reports" / "phase4_fairness.md"
 SELECTED_MODEL = "logistic_regression"
+DEFAULT_THRESHOLDS = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)
+CI_METRICS = (
+    "accuracy",
+    "balanced_accuracy",
+    "macro_f1",
+    "precision_pos",
+    "recall_pos",
+    "f1_pos",
+    "recall_neg",
+    "pr_auc",
+    "roc_auc",
+    "brier_score",
+    "log_loss",
+)
+GAP_METRICS = ("recall_pos", "precision_pos", "balanced_accuracy", "macro_f1")
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -63,41 +96,6 @@ def _config_hash(config: dict[str, Any]) -> str:
     return hashlib.sha256(canonical).hexdigest()
 
 
-def _load_phase2_results(run_dir: Path) -> dict[str, Any]:
-    results_path = run_dir / "results.json"
-    if not results_path.is_file():
-        raise FileNotFoundError(
-            f"Phase 2 results not found: {results_path}. Run `make phase2` first."
-        )
-    results = json.loads(results_path.read_text(encoding="utf-8"))
-    if not isinstance(results, dict) or "models" not in results or "split" not in results:
-        raise ValueError(f"unexpected Phase 2 results structure: {results_path}")
-    return results
-
-
-def _reconstruct_train_split(data_path: Path, phase2_results: dict[str, Any]) -> Any:
-    phase2_config = dict(phase2_results.get("config", {}))
-    seed = int(phase2_config.get("seed", 42))
-    test_size = float(phase2_config.get("test_size", 0.2))
-
-    features, target = load_uci697_dropout(data_path, apply_cutoff=True)
-    assert_prediction_point_cutoff(features.columns)
-    expected_features = phase2_results.get("data", {}).get("features")
-    if expected_features and list(features.columns) != list(expected_features):
-        raise ValueError("feature columns do not match the Phase 2 run")
-
-    split = stratified_split(features, target, test_size=test_size, seed=seed)
-    expected_split = dict(phase2_results.get("split", {}))
-    if (
-        expected_split.get("train_hash")
-        and frame_hash(split.X_train) != expected_split["train_hash"]
-    ):
-        raise ValueError("reconstructed train split hash does not match the Phase 2 run")
-    if expected_split.get("test_hash") and frame_hash(split.X_test) != expected_split["test_hash"]:
-        raise ValueError("reconstructed test split hash does not match the Phase 2 run")
-    return split
-
-
 def _age_band(ages: pd.Series) -> pd.Series:
     bands = pd.cut(
         ages.astype(float),
@@ -112,6 +110,92 @@ def _fmt(value: Any, digits: int = 3) -> str:
     if value is None or (isinstance(value, float) and np.isnan(value)):
         return "—"
     return f"{float(value):.{digits}f}"
+
+
+def _oof_scores(
+    model_name: str,
+    params: dict[str, Any],
+    X_train: pd.DataFrame,
+    y_train: pd.Series,
+    *,
+    n_splits: int,
+    seed: int,
+) -> np.ndarray:
+    splitter = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=seed)
+    scores = cross_val_predict(
+        build_model(model_name, params),
+        X_train,
+        y_train,
+        cv=splitter,
+        method="predict_proba",
+    )
+    return np.asarray(scores)[:, 1]
+
+
+def _group_ok(y_values: np.ndarray, mask: np.ndarray, min_rows: int) -> bool:
+    return int(mask.sum()) >= min_rows and len(np.unique(y_values[mask])) >= 2
+
+
+def _scholarship_gaps(
+    y_values: np.ndarray,
+    scores: np.ndarray,
+    groups: dict[str, pd.Series],
+    *,
+    model_name: str,
+    n_resamples: int,
+    seed: int,
+) -> list[dict[str, Any]]:
+    labels = groups["Scholarship holder"].to_numpy()
+    holder = labels == "1"
+    non_holder = labels == "0"
+    if not _group_ok(y_values, holder, 30) or not _group_ok(y_values, non_holder, 30):
+        return []
+
+    rows: list[dict[str, Any]] = []
+    for metric in GAP_METRICS:
+        result = group_metric_difference(
+            y_values,
+            scores,
+            holder,
+            non_holder,
+            metric=metric,
+            n_resamples=n_resamples,
+            seed=seed,
+            n_permutations=n_resamples,
+            permutation_seed=seed,
+        )
+        rows.append(
+            {
+                "model": model_name,
+                "attribute": "Scholarship holder",
+                "group_a": "1",
+                "group_b": "0",
+                "n_a": int(holder.sum()),
+                "n_b": int(non_holder.sum()),
+                "prevalence_a": float(y_values[holder].mean()),
+                "prevalence_b": float(y_values[non_holder].mean()),
+                "metric": metric,
+                **result,
+            }
+        )
+    return rows
+
+
+def _low_prevalence_table(ci_table: pd.DataFrame, threshold: float) -> pd.DataFrame:
+    eligible = ci_table[
+        (ci_table["prevalence"] < threshold) & (~ci_table["suppressed"].astype(bool))
+    ].copy()
+    if eligible.empty:
+        return eligible
+    lift = eligible[eligible["metric"] == "pr_auc"].copy()
+    lift["metric"] = "pr_auc_lift"
+    lift["value"] = lift["value"] - lift["prevalence"]
+    lift["low"] = lift["low"] - lift["prevalence"]
+    lift["high"] = lift["high"] - lift["prevalence"]
+    combined = pd.concat([eligible, lift], ignore_index=True)
+    return combined.sort_values(
+        ["model", "attribute", "group", "metric"], kind="mergesort"
+    ).reset_index(drop=True)
 
 
 def render_report(
@@ -131,6 +215,9 @@ def render_report(
         f"  locked training split only ({train_rows:,} rows, seed {protocol['seed']}).",
         f"- Threshold: {protocol['threshold']}; groups with < {protocol['min_rows']} rows or a",
         "  single observed class are counted but their metrics are suppressed (—).",
+        "- Part 4 follow-up: expanded CIs, across-model gap tests, threshold curves, and",
+        "  within-group calibration are in",
+        "  [`p2_fairness_explainability.md`](p2_fairness_explainability.md).",
         "",
         "## Subgroup metrics (train OOF)",
         "",
@@ -189,49 +276,155 @@ def run(
     random.seed(seed)
     np.random.seed(seed)
 
-    phase2_results = _load_phase2_results(phase2_run_dir)
-    split = _reconstruct_train_split(data_path, phase2_results)
-    phase2_config = dict(phase2_results.get("config", {}))
-    params = dict(phase2_config.get("models", {}).get(SELECTED_MODEL, {}).get("params", {}))
+    phase2_results = load_phase2_results(phase2_run_dir)
+    split = reconstruct_split(data_path, phase2_results)
     n_splits = int(config.get("n_splits", 5))
     min_rows = int(config.get("min_rows", 30))
     threshold = float(config.get("threshold", 0.5))
+    model_names = [str(value) for value in config.get("models", [SELECTED_MODEL])]
+    if SELECTED_MODEL not in model_names:
+        raise ValueError(f"config models must include the selected model {SELECTED_MODEL!r}")
+    n_resamples = int(config.get("bootstrap", {}).get("n_resamples", 2000))
+    thresholds = tuple(float(value) for value in config.get("thresholds", DEFAULT_THRESHOLDS))
+    calibration_bins = int(config.get("calibration_bins", 10))
+    low_prevalence_threshold = float(config.get("low_prevalence_threshold", 0.30))
 
-    splitter = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=seed)
-    scores = cross_val_predict(
-        build_model(SELECTED_MODEL, params),
-        split.X_train,
-        split.y_train,
-        cv=splitter,
-        method="predict_proba",
-    )[:, 1]
-
+    y_train = split.y_train.to_numpy()
     groups = {
         "Gender": split.X_train["Gender"].astype(int).astype(str),
         "Scholarship holder": split.X_train["Scholarship holder"].astype(int).astype(str),
         "Debtor": split.X_train["Debtor"].astype(int).astype(str),
         "Age band": _age_band(split.X_train["Age at enrollment"]),
     }
-    table = subgroup_metrics(
-        split.y_train.to_numpy(),
-        scores,
-        groups,
-        min_rows=min_rows,
-        threshold=threshold,
-    )
 
-    gaps: dict[str, dict[str, float]] = {}
-    for attribute, subset in table[table["attribute"] != "overall"].groupby(
-        "attribute", sort=False
-    ):
-        gaps[str(attribute)] = {
-            "recall_range": float(subset["recall_pos"].max() - subset["recall_pos"].min()),
-            "precision_range": float(subset["precision_pos"].max() - subset["precision_pos"].min()),
-        }
+    primary_table: pd.DataFrame | None = None
+    primary_gaps: dict[str, dict[str, float]] = {}
+    ci_frames: list[pd.DataFrame] = []
+    threshold_frames: list[pd.DataFrame] = []
+    calibration_frames: list[pd.DataFrame] = []
+    calibration_bin_frames: list[pd.DataFrame] = []
+    gap_rows: list[dict[str, Any]] = []
+
+    for model_name in model_names:
+        params = phase2_model_params(phase2_results, model_name)
+        scores = _oof_scores(
+            model_name,
+            params,
+            split.X_train,
+            split.y_train,
+            n_splits=n_splits,
+            seed=seed,
+        )
+
+        if model_name == SELECTED_MODEL:
+            primary_table = subgroup_metrics(
+                y_train,
+                scores,
+                groups,
+                min_rows=min_rows,
+                threshold=threshold,
+            )
+            for attribute, subset in primary_table[primary_table["attribute"] != "overall"].groupby(
+                "attribute", sort=False
+            ):
+                primary_gaps[str(attribute)] = {
+                    "recall_range": float(subset["recall_pos"].max() - subset["recall_pos"].min()),
+                    "precision_range": float(
+                        subset["precision_pos"].max() - subset["precision_pos"].min()
+                    ),
+                }
+
+        ci_table = subgroup_metrics_with_ci(
+            y_train,
+            scores,
+            groups,
+            metrics=CI_METRICS,
+            min_rows=min_rows,
+            threshold=threshold,
+            n_resamples=n_resamples,
+            seed=seed,
+        )
+        ci_table.insert(0, "model", model_name)
+        ci_frames.append(ci_table)
+
+        threshold_table = subgroup_threshold_curve(
+            y_train,
+            scores,
+            groups,
+            thresholds=thresholds,
+            min_rows=min_rows,
+        )
+        threshold_table.insert(0, "model", model_name)
+        threshold_frames.append(threshold_table)
+
+        calibration_table, calibration_bins_table = subgroup_calibration(
+            y_train,
+            scores,
+            groups,
+            n_bins=calibration_bins,
+            min_rows=min_rows,
+        )
+        calibration_table.insert(0, "model", model_name)
+        calibration_frames.append(calibration_table)
+        if not calibration_bins_table.empty:
+            calibration_bins_table.insert(0, "model", model_name)
+            calibration_bin_frames.append(calibration_bins_table)
+
+        gap_rows.extend(
+            _scholarship_gaps(
+                y_train,
+                scores,
+                groups,
+                model_name=model_name,
+                n_resamples=n_resamples,
+                seed=seed,
+            )
+        )
+        print(f"{model_name}: train OOF fairness screen complete")
+
+    if primary_table is None:
+        raise ValueError(f"selected model {SELECTED_MODEL!r} was not scored")
+
+    metrics_ci = pd.concat(ci_frames, ignore_index=True)
+    threshold_table = pd.concat(threshold_frames, ignore_index=True)
+    calibration_table = pd.concat(calibration_frames, ignore_index=True)
+    calibration_bins_table = (
+        pd.concat(calibration_bin_frames, ignore_index=True)
+        if calibration_bin_frames
+        else pd.DataFrame(
+            columns=[
+                "model",
+                "attribute",
+                "group",
+                "bin_index",
+                "lower",
+                "upper",
+                "count",
+                "mean_predicted",
+                "fraction_positive",
+            ]
+        )
+    )
+    gap_table = pd.DataFrame(gap_rows)
+    low_prevalence = _low_prevalence_table(metrics_ci, low_prevalence_threshold)
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    table.to_csv(out_dir / "fairness.csv", index=False)
-    figure = plot_fairness(table, out_dir / "figures" / "phase4_fairness.png")
+    primary_table.to_csv(out_dir / "fairness.csv", index=False)
+    metrics_ci.to_csv(out_dir / "p2_fairness_metrics_ci.csv", index=False)
+    gap_table.to_csv(out_dir / "p2_fairness_gap_tests.csv", index=False)
+    threshold_table.to_csv(out_dir / "p2_fairness_thresholds.csv", index=False)
+    calibration_table.to_csv(out_dir / "p2_fairness_calibration.csv", index=False)
+    calibration_bins_table.to_csv(out_dir / "p2_fairness_calibration_bins.csv", index=False)
+    low_prevalence.to_csv(out_dir / "p2_low_prevalence_subgroups.csv", index=False)
+
+    figure = plot_fairness(primary_table, out_dir / "figures" / "phase4_fairness.png")
+    gap_figure = plot_fairness_ci(metrics_ci, out_dir / "figures" / "p2_fairness_gap_ci.png")
+    threshold_figure = plot_fairness_thresholds(
+        threshold_table, out_dir / "figures" / "p2_fairness_thresholds.png"
+    )
+    calibration_figure = plot_fairness_calibration(
+        calibration_bins_table, out_dir / "figures" / "p2_fairness_calibration.png"
+    )
 
     protocol = {
         "seed": seed,
@@ -239,11 +432,18 @@ def run(
         "min_rows": min_rows,
         "threshold": threshold,
         "model": SELECTED_MODEL,
+        "models": model_names,
         "train_rows": int(len(split.X_train)),
+        "n_resamples": n_resamples,
+        "thresholds": list(thresholds),
+        "calibration_bins": calibration_bins,
+        "low_prevalence_threshold": low_prevalence_threshold,
     }
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
     REPORT_PATH.write_text(
-        render_report(table, gaps, train_rows=len(split.X_train), protocol=protocol),
+        render_report(
+            primary_table, primary_gaps, train_rows=len(split.X_train), protocol=protocol
+        ),
         encoding="utf-8",
     )
 
@@ -256,19 +456,30 @@ def run(
         "phase2_config_hash": phase2_results.get("config_hash"),
         "phase2_split": phase2_results.get("split"),
         "protocol": protocol,
-        "rows": table.where(pd.notna(table), None).to_dict(orient="records"),
-        "gaps": gaps,
-        "figure": str(figure),
+        "rows": primary_table.where(pd.notna(primary_table), None).to_dict(orient="records"),
+        "gaps": primary_gaps,
+        "metrics_ci": metrics_ci.where(pd.notna(metrics_ci), None).to_dict(orient="records"),
+        "gap_tests": gap_table.where(pd.notna(gap_table), None).to_dict(orient="records"),
+        "thresholds": threshold_table.where(pd.notna(threshold_table), None).to_dict(
+            orient="records"
+        ),
+        "calibration": calibration_table.where(pd.notna(calibration_table), None).to_dict(
+            orient="records"
+        ),
+        "low_prevalence": low_prevalence.where(pd.notna(low_prevalence), None).to_dict(
+            orient="records"
+        ),
+        "figures": [str(figure), str(gap_figure), str(threshold_figure), str(calibration_figure)],
         "report": str(REPORT_PATH),
     }
     (out_dir / "results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
 
-    overall = table[table["attribute"] == "overall"].iloc[0]
+    overall = primary_table[primary_table["attribute"] == "overall"].iloc[0]
     print(
         f"overall (train OOF): macro_f1={overall['macro_f1']:.3f} "
         f"precision={overall['precision_pos']:.3f} recall={overall['recall_pos']:.3f}"
     )
-    for attribute, values in gaps.items():
+    for attribute, values in primary_gaps.items():
         print(
             f"{attribute}: recall_range={values['recall_range']:.3f} "
             f"precision_range={values['precision_range']:.3f}"

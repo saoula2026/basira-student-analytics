@@ -32,18 +32,16 @@ def _class_metrics(tp: int, fp: int, fn: int) -> tuple[float, float, float]:
 
 
 def _rankdata(values: np.ndarray) -> np.ndarray:
-    """Average ranks (1-based) with stable tie handling."""
+    """Average ranks (1-based) with stable tie handling, vectorized."""
     order = np.argsort(values, kind="mergesort")
     sorted_values = values[order]
+    if len(values) == 0:
+        return np.empty(0, dtype=float)
+    starts = np.flatnonzero(np.r_[True, sorted_values[1:] != sorted_values[:-1]])
+    ends = np.r_[starts[1:], len(values)]
+    average_ranks = (starts + ends - 1) / 2.0 + 1.0
     ranks = np.empty(len(values), dtype=float)
-    index = 0
-    while index < len(values):
-        end = index
-        while end + 1 < len(values) and sorted_values[end + 1] == sorted_values[index]:
-            end += 1
-        average_rank = (index + end) / 2.0 + 1.0
-        ranks[order[index : end + 1]] = average_rank
-        index = end + 1
+    ranks[order] = np.repeat(average_ranks, ends - starts)
     return ranks
 
 
@@ -59,7 +57,7 @@ def _roc_auc(y_true: np.ndarray, y_score: np.ndarray) -> float:
 
 
 def _average_precision(y_true: np.ndarray, y_score: np.ndarray) -> float:
-    """Average precision (PR-AUC) via descending score thresholds."""
+    """Average precision (PR-AUC) via descending score thresholds, vectorized."""
     positives = int(np.sum(y_true == 1))
     if positives == 0:
         return 0.0
@@ -67,23 +65,22 @@ def _average_precision(y_true: np.ndarray, y_score: np.ndarray) -> float:
     order = np.argsort(-scores, kind="mergesort")
     sorted_true = y_true[order]
     sorted_scores = scores[order]
-    true_positives = 0
-    false_positives = 0
-    previous_recall = 0.0
-    average_precision = 0.0
-    index = 0
-    while index < len(sorted_true):
-        end = index
-        while end + 1 < len(sorted_true) and sorted_scores[end + 1] == sorted_scores[index]:
-            end += 1
-        true_positives += int(np.sum(sorted_true[index : end + 1] == 1))
-        false_positives += int(np.sum(sorted_true[index : end + 1] == 0))
-        recall = true_positives / positives
-        precision = _safe_divide(true_positives, true_positives + false_positives)
-        average_precision += (recall - previous_recall) * precision
-        previous_recall = recall
-        index = end + 1
-    return float(average_precision)
+    if len(sorted_scores) == 0:
+        return 0.0
+
+    starts = np.flatnonzero(np.r_[True, sorted_scores[1:] != sorted_scores[:-1]])
+    ends = np.r_[starts[1:], len(sorted_scores)]
+    true_positives = np.cumsum(sorted_true == 1)[ends - 1]
+    false_positives = np.cumsum(sorted_true == 0)[ends - 1]
+    recall = true_positives / positives
+    precision = np.divide(
+        true_positives,
+        true_positives + false_positives,
+        out=np.zeros(len(true_positives), dtype=float),
+        where=(true_positives + false_positives) > 0,
+    )
+    previous_recall = np.r_[0.0, recall[:-1]]
+    return float(np.sum((recall - previous_recall) * precision))
 
 
 def brier_score(y_true: np.ndarray, y_score: np.ndarray) -> float:
@@ -173,10 +170,47 @@ def reliability_curve(
     }
 
 
+_ALL_METRICS = (
+    "accuracy",
+    "balanced_accuracy",
+    "macro_f1",
+    "precision_neg",
+    "recall_neg",
+    "f1_neg",
+    "precision_pos",
+    "recall_pos",
+    "f1_pos",
+    "roc_auc",
+    "pr_auc",
+    "brier_score",
+    "log_loss",
+)
+
+
+def _available_metric_names() -> set[str]:
+    return set(_ALL_METRICS)
+
+
 def compute_metrics(
-    y_true: np.ndarray, y_score: np.ndarray, *, threshold: float = 0.5
+    y_true: np.ndarray,
+    y_score: np.ndarray,
+    *,
+    threshold: float = 0.5,
+    metrics: Sequence[str] | None = None,
 ) -> dict[str, float]:
-    """Compute all imbalance-aware and calibration metrics at a fixed decision threshold."""
+    """Compute imbalance-aware and calibration metrics at a fixed threshold.
+
+    By default every metric is returned. Passing ``metrics`` restricts the
+    computation, which keeps bootstrap loops from recomputing expensive ROC/PR
+    curves for metrics that are not requested.
+    """
+    requested = set(_ALL_METRICS) if metrics is None else {str(name) for name in metrics}
+    unknown = sorted(requested - set(_ALL_METRICS))
+    if unknown:
+        raise ValueError(f"unknown metrics: {unknown}")
+    if not requested:
+        raise ValueError("metrics must contain at least one metric name")
+
     true = np.asarray(y_true).astype(int)
     scores = np.asarray(y_score, dtype=float)
     predictions = (scores >= threshold).astype(int)
@@ -185,21 +219,34 @@ def compute_metrics(
     precision_pos, recall_pos, f1_pos = _class_metrics(counts["tp"], counts["fp"], counts["fn"])
     precision_neg, recall_neg, f1_neg = _class_metrics(counts["tn"], counts["fn"], counts["fp"])
 
-    return {
-        "accuracy": float(np.mean(predictions == true)),
-        "balanced_accuracy": (recall_pos + recall_neg) / 2.0,
-        "macro_f1": (f1_pos + f1_neg) / 2.0,
-        "precision_neg": precision_neg,
-        "recall_neg": recall_neg,
-        "f1_neg": f1_neg,
-        "precision_pos": precision_pos,
-        "recall_pos": recall_pos,
-        "f1_pos": f1_pos,
-        "roc_auc": _roc_auc(true, scores),
-        "pr_auc": _average_precision(true, scores),
-        "brier_score": brier_score(true, scores),
-        "log_loss": log_loss(true, scores),
-    }
+    values: dict[str, float] = {}
+    if "accuracy" in requested:
+        values["accuracy"] = float(np.mean(predictions == true))
+    if "balanced_accuracy" in requested:
+        values["balanced_accuracy"] = (recall_pos + recall_neg) / 2.0
+    if "macro_f1" in requested:
+        values["macro_f1"] = (f1_pos + f1_neg) / 2.0
+    if "precision_neg" in requested:
+        values["precision_neg"] = precision_neg
+    if "recall_neg" in requested:
+        values["recall_neg"] = recall_neg
+    if "f1_neg" in requested:
+        values["f1_neg"] = f1_neg
+    if "precision_pos" in requested:
+        values["precision_pos"] = precision_pos
+    if "recall_pos" in requested:
+        values["recall_pos"] = recall_pos
+    if "f1_pos" in requested:
+        values["f1_pos"] = f1_pos
+    if "roc_auc" in requested:
+        values["roc_auc"] = _roc_auc(true, scores)
+    if "pr_auc" in requested:
+        values["pr_auc"] = _average_precision(true, scores)
+    if "brier_score" in requested:
+        values["brier_score"] = brier_score(true, scores)
+    if "log_loss" in requested:
+        values["log_loss"] = log_loss(true, scores)
+    return values
 
 
 def multiclass_metrics(
@@ -319,42 +366,174 @@ def recall_at_threshold(y_true: np.ndarray, y_score: np.ndarray, threshold: floa
     return float(np.sum((true == 1) & (predictions == 1)) / positives)
 
 
+def _validate_bootstrap_inputs(
+    y_true: np.ndarray,
+    y_score: np.ndarray,
+    *,
+    n_resamples: int,
+) -> tuple[np.ndarray, np.ndarray]:
+    true = np.asarray(y_true).astype(int)
+    scores = np.asarray(y_score, dtype=float)
+    if len(true) != len(scores):
+        raise ValueError("y_true and y_score must have the same length")
+    if len(true) == 0:
+        raise ValueError("y_true must contain at least one row")
+    if n_resamples < 1:
+        raise ValueError("n_resamples must be at least 1")
+    return true, scores
+
+
+def _validate_metrics(metrics: Sequence[str]) -> tuple[str, ...]:
+    names = tuple(str(name) for name in metrics)
+    if not names:
+        raise ValueError("metrics must contain at least one metric name")
+    unknown = sorted(set(names) - _available_metric_names())
+    if unknown:
+        raise ValueError(f"unknown metrics: {unknown}")
+    return names
+
+
 def bootstrap_metric_ci(
     y_true: np.ndarray,
     y_score: np.ndarray,
     *,
+    metrics: Sequence[str] = ("macro_f1", "pr_auc"),
     n_resamples: int = 2000,
     seed: int = 42,
+    threshold: float = 0.5,
 ) -> dict[str, tuple[float, float]]:
-    """Bootstrap 95% percentile CIs for macro-F1 and PR-AUC."""
-    true = np.asarray(y_true).astype(int)
-    scores = np.asarray(y_score, dtype=float)
+    """Bootstrap 95% percentile CIs for the requested metrics.
+
+    Resamples with a single observed class are skipped because threshold
+    metrics and ranking metrics are undefined there. The default keeps the
+    original Phase 2 behaviour (macro-F1 and PR-AUC).
+    """
+    true, scores = _validate_bootstrap_inputs(y_true, y_score, n_resamples=n_resamples)
+    names = _validate_metrics(metrics)
     rng = np.random.default_rng(seed)
-    macro_f1_values: list[float] = []
-    pr_auc_values: list[float] = []
+    values: dict[str, list[float]] = {name: [] for name in names}
 
     for _ in range(n_resamples):
         indices = rng.integers(0, len(true), size=len(true))
         resampled_true = true[indices]
         if len(np.unique(resampled_true)) < 2:
             continue
-        metrics = compute_metrics(resampled_true, scores[indices])
-        macro_f1_values.append(metrics["macro_f1"])
-        pr_auc_values.append(metrics["pr_auc"])
+        resampled = compute_metrics(
+            resampled_true, scores[indices], threshold=threshold, metrics=names
+        )
+        for name in names:
+            values[name].append(float(resampled[name]))
 
-    if not macro_f1_values:
+    intervals: dict[str, tuple[float, float]] = {}
+    for name in names:
+        if not values[name]:
+            intervals[name] = (float("nan"), float("nan"))
+            continue
+        intervals[name] = (
+            float(np.percentile(values[name], 2.5)),
+            float(np.percentile(values[name], 97.5)),
+        )
+    return intervals
+
+
+def paired_bootstrap_metric_diff(
+    y_true: np.ndarray,
+    scores_a: np.ndarray,
+    scores_b: np.ndarray,
+    *,
+    metric: str = "macro_f1",
+    n_resamples: int = 2000,
+    seed: int = 42,
+    threshold: float = 0.5,
+) -> dict[str, float]:
+    """Paired bootstrap for ``metric(a) - metric(b)`` on the same rows.
+
+    The same resample indices are applied to both score vectors, preserving
+    the pairing. ``prob_a_better`` is the share of valid resamples with a
+    positive difference; it is not a posterior probability.
+    """
+    names = _validate_metrics((metric,))
+    name = names[0]
+    true, first = _validate_bootstrap_inputs(y_true, scores_a, n_resamples=n_resamples)
+    second = np.asarray(scores_b, dtype=float)
+    if len(second) != len(first):
+        raise ValueError("scores_a and scores_b must have the same length")
+
+    point_a = compute_metrics(true, first, threshold=threshold, metrics=(name,))[name]
+    point_b = compute_metrics(true, second, threshold=threshold, metrics=(name,))[name]
+    rng = np.random.default_rng(seed)
+    differences: list[float] = []
+
+    for _ in range(n_resamples):
+        indices = rng.integers(0, len(true), size=len(true))
+        resampled_true = true[indices]
+        if len(np.unique(resampled_true)) < 2:
+            continue
+        value_a = compute_metrics(
+            resampled_true, first[indices], threshold=threshold, metrics=(name,)
+        )[name]
+        value_b = compute_metrics(
+            resampled_true, second[indices], threshold=threshold, metrics=(name,)
+        )[name]
+        differences.append(float(value_a - value_b))
+
+    if not differences:
         return {
-            "macro_f1": (float("nan"), float("nan")),
-            "pr_auc": (float("nan"), float("nan")),
+            "difference": float(point_a - point_b),
+            "low": float("nan"),
+            "high": float("nan"),
+            "prob_a_better": float("nan"),
+            "n_resamples": 0,
         }
 
     return {
-        "macro_f1": (
-            float(np.percentile(macro_f1_values, 2.5)),
-            float(np.percentile(macro_f1_values, 97.5)),
-        ),
-        "pr_auc": (
-            float(np.percentile(pr_auc_values, 2.5)),
-            float(np.percentile(pr_auc_values, 97.5)),
-        ),
+        "difference": float(point_a - point_b),
+        "low": float(np.percentile(differences, 2.5)),
+        "high": float(np.percentile(differences, 97.5)),
+        "prob_a_better": float(np.mean(np.asarray(differences) > 0.0)),
+        "n_resamples": len(differences),
     }
+
+
+def bootstrap_cost_ci(
+    y_true: np.ndarray,
+    y_pred: np.ndarray,
+    *,
+    fn_fp_ratio: float = 1.0,
+    n_resamples: int = 2000,
+    seed: int = 42,
+) -> tuple[float, float, float]:
+    """Bootstrap 95% CI for cost per 1,000 at fixed threshold and predictions.
+
+    Rows are resampled with their observed labels and fixed predictions. This
+    captures evaluation-row sampling uncertainty; it does not include model
+    refit or threshold-selection uncertainty.
+    """
+    if fn_fp_ratio < 0:
+        raise ValueError("fn_fp_ratio must be non-negative")
+    if n_resamples < 1:
+        raise ValueError("n_resamples must be at least 1")
+    true = np.asarray(y_true).astype(int)
+    pred = np.asarray(y_pred).astype(int)
+    if len(true) != len(pred):
+        raise ValueError("y_true and y_pred must have the same length")
+    if len(true) == 0:
+        raise ValueError("y_true must contain at least one row")
+
+    def _cost(labels: np.ndarray, predictions: np.ndarray) -> float:
+        false_positives = int(np.sum((labels == 0) & (predictions == 1)))
+        false_negatives = int(np.sum((labels == 1) & (predictions == 0)))
+        return float((false_positives + fn_fp_ratio * false_negatives) / len(labels) * 1000.0)
+
+    point = _cost(true, pred)
+    rng = np.random.default_rng(seed)
+    values: list[float] = []
+    for _ in range(n_resamples):
+        indices = rng.integers(0, len(true), size=len(true))
+        values.append(_cost(true[indices], pred[indices]))
+
+    return (
+        point,
+        float(np.percentile(values, 2.5)),
+        float(np.percentile(values, 97.5)),
+    )

@@ -1,11 +1,14 @@
 # Phase 4 — Fairness screening (train out-of-fold)
 
-- Date: 2026-12-13
+- Date: 2026-12-14
 - Prediction point: end of 1st semester
 - Model: RQ3-selected `logistic_regression` pipeline, 5-fold out-of-fold scores on the
   locked training split only (2,904 rows, seed 42).
 - Threshold: 0.5; groups with < 30 rows or a
   single observed class are counted but their metrics are suppressed (—).
+- Part 4 follow-up: expanded CIs, across-model gap tests, threshold curves, and
+  within-group calibration are in
+  [`p2_fairness_explainability.md`](p2_fairness_explainability.md).
 
 ## Subgroup metrics (train OOF)
 

@@ -234,3 +234,22 @@ explicitly approved).
   Random-Forest CV gain only; macro indicators are 10 cohort-level combinations; no exact duplicate
   profiles and `International` is redundant with `Nacionality`; three-class `Enrolled` recall
   0.270–0.440; broader binary macro-F1 0.819–0.839 vs primary 0.891–0.894.
+
+## Owner remediation — P2.2/P2.3 fairness & explainability rigor (done)
+
+### T-407 Expanded uncertainty, fairness gap tests, SHAP rigor
+- Phase: 4 remediation — Status: done
+- Goal: Expand bootstrap CIs beyond test macro-F1/PR-AUC; statistically analyze the
+  scholarship-holder recall gap and low-prevalence subgroups; remove outcome-based RQ5 case
+  selection; normalize and stress-test SHAP importance.
+- Acceptance: locked test split untouched by fairness/explainability steps; all new intervals
+  state their resampling unit; `make fairness`, `make rq4`, `make rq2`, and `make uncertainty`
+  regenerate committed tables; tests cover the new helpers; `make verify` passes.
+- Implemented: `src/basira/evaluation/{metrics,fairness,protocol}.py`,
+  `src/basira/explain/shap_analysis.py`, `src/basira/data/cross_dataset.py`,
+  `src/basira/reporting/plots.py`, `scripts/run_phase4_fairness.py`, `scripts/run_rq4_shap.py`,
+  `scripts/run_rq2_cross_dataset.py`, `scripts/run_p2_uncertainty.py`,
+  `experiments/configs/{phase4_fairness,phase3_rq4,phase3_rq2,p2_uncertainty}.yaml`,
+  `make fairness|rq4|rq2|uncertainty`; new unit tests for bootstrap/paired/cost helpers,
+  subgroup CI/calibration/gap utilities, normalized/bootstrap SHAP, transfer CIs, and the
+  hash-verified Phase 2 protocol.

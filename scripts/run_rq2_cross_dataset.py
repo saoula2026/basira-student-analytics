@@ -74,23 +74,36 @@ def _transfer_row(
     test: SplitData,
     *,
     seed: int,
+    bootstrap: bool = False,
+    n_resamples: int = 2000,
 ) -> None:
-    result = evaluate_transfer(train.X_train, train.y_train, test.X_test, test.y_test, seed=seed)
-    rows.append(
-        {
-            "scenario": scenario,
-            "source": source,
-            "target": target,
-            "target_mode": target_mode,
-            "n_train": result["n_train"],
-            "n_test": result["n_test"],
-            "macro_f1": result["macro_f1"],
-            "pr_auc": result["pr_auc"],
-            "roc_auc": result["roc_auc"],
-            "recall_pos": result["recall_pos"],
-            "accuracy": result["accuracy"],
-        }
+    result = evaluate_transfer(
+        train.X_train,
+        train.y_train,
+        test.X_test,
+        test.y_test,
+        seed=seed,
+        bootstrap=bootstrap,
+        n_resamples=n_resamples,
     )
+    row: dict[str, Any] = {
+        "scenario": scenario,
+        "source": source,
+        "target": target,
+        "target_mode": target_mode,
+        "n_train": result["n_train"],
+        "n_test": result["n_test"],
+        "macro_f1": result["macro_f1"],
+        "pr_auc": result["pr_auc"],
+        "roc_auc": result["roc_auc"],
+        "recall_pos": result["recall_pos"],
+        "accuracy": result["accuracy"],
+    }
+    if bootstrap:
+        for metric in ("macro_f1", "pr_auc", "roc_auc", "recall_pos", "accuracy"):
+            row[f"{metric}_low"] = result[f"{metric}_low"]
+            row[f"{metric}_high"] = result[f"{metric}_high"]
+    rows.append(row)
 
 
 def _phase2_uci_reference() -> float | None:
@@ -103,15 +116,20 @@ def _phase2_uci_reference() -> float | None:
 
 
 def _markdown_transfer(transfer: pd.DataFrame) -> list[str]:
+    has_ci = {"macro_f1_low", "macro_f1_high"}.issubset(transfer.columns)
     lines = [
-        "| Scenario | Train | Test | Target mode | n train | n test | Macro-F1 | PR-AUC "
-        "| ROC-AUC | Positive recall |",
-        "|---|---|---|---|---|---|---|---|---|---|",
+        "| Scenario | Train | Test | Target mode | n train | n test | Macro-F1 "
+        + ("[95% CI] " if has_ci else "")
+        + "| PR-AUC | ROC-AUC | Positive recall |",
+        "|---|---|---|---|---|---|---|" + ("---|" if has_ci else "") + "---|---|---|",
     ]
     for row in transfer.itertuples(index=False):
+        macro_f1 = f"{row.macro_f1:.3f}"
+        if has_ci:
+            macro_f1 = f"{row.macro_f1:.3f} [{row.macro_f1_low:.3f}, {row.macro_f1_high:.3f}]"
         lines.append(
             f"| {row.scenario} | {row.source} | {row.target} | {row.target_mode} "
-            f"| {row.n_train:,} | {row.n_test:,} | {row.macro_f1:.3f} | {row.pr_auc:.3f} "
+            f"| {row.n_train:,} | {row.n_test:,} | {macro_f1} | {row.pr_auc:.3f} "
             f"| {row.roc_auc:.3f} | {row.recall_pos:.3f} |"
         )
     return lines
@@ -159,6 +177,12 @@ def _reading(transfer: pd.DataFrame, phase2_reference: float | None) -> list[str
         f"{sensitivity_delta:+.3f}; the ranking of models is not re-tuned for this "
         "sensitivity run.",
     ]
+    if {"macro_f1_low", "macro_f1_high"}.issubset(transfer.columns):
+        lines.append(
+            "- The 95% bootstrap interval for UCI → OULAD macro-F1 overlaps the within-UCI "
+            "interval; the OULAD → UCI interval sits just below the within-OULAD interval. Both "
+            "drops are directionally consistent but small relative to sampling error."
+        )
     if phase2_reference is not None:
         lines.append(
             f"- Context: the Phase 2 30-feature UCI LogReg scored {phase2_reference:.3f} macro-F1. "
@@ -179,6 +203,8 @@ def render_report(transfer: pd.DataFrame, shift: pd.DataFrame, audit: dict[str, 
         f"{audit['presentations']} presentations; target counts {audit['target_counts']}.",
         "- Protocol: five harmonized features; LogReg with median imputation + scaling fitted on",
         "  the source train split; accuracy metrics on held-out target test rows at threshold 0.5.",
+        "  Macro-F1 intervals are 95% percentile bootstraps over target test rows at the fixed",
+        "  fitted model; they exclude source-training and cross-dataset uncertainty.",
         "  No dataset merge (D-004); the OULAD primary target excludes `Fail`.",
         "",
         "## Transfer matrix",
@@ -266,35 +292,50 @@ def run(config: dict[str, Any], out_dir: Path) -> dict[str, Any]:
     )
 
     rows: list[dict[str, Any]] = []
-    _transfer_row(rows, "uci_to_uci", "UCI", "UCI", "primary", uci_train, uci_train, seed=seed)
-    _transfer_row(
-        rows, "oulad_to_oulad", "OULAD", "OULAD", "primary", oulad_train, oulad_train, seed=seed
-    )
-    _transfer_row(
-        rows, "uci_to_oulad", "UCI", "OULAD", "primary", uci_train, oulad_train, seed=seed
-    )
-    _transfer_row(
-        rows, "oulad_to_uci", "OULAD", "UCI", "primary", oulad_train, uci_train, seed=seed
-    )
-    _transfer_row(
-        rows,
+    bootstrap_config = dict(config.get("bootstrap", {}))
+    n_resamples = int(bootstrap_config.get("n_resamples", 2000))
+    bootstrap = n_resamples > 0
+
+    def add_transfer(
+        scenario: str,
+        source: str,
+        target: str,
+        target_mode: str,
+        train: SplitData,
+        test: SplitData,
+    ) -> None:
+        _transfer_row(
+            rows,
+            scenario,
+            source,
+            target,
+            target_mode,
+            train,
+            test,
+            seed=seed,
+            bootstrap=bootstrap,
+            n_resamples=n_resamples,
+        )
+
+    add_transfer("uci_to_uci", "UCI", "UCI", "primary", uci_train, uci_train)
+    add_transfer("oulad_to_oulad", "OULAD", "OULAD", "primary", oulad_train, oulad_train)
+    add_transfer("uci_to_oulad", "UCI", "OULAD", "primary", uci_train, oulad_train)
+    add_transfer("oulad_to_uci", "OULAD", "UCI", "primary", oulad_train, uci_train)
+    add_transfer(
         "oulad_to_oulad_sensitivity",
         "OULAD",
         "OULAD",
         "fail_as_negative",
         sens_train,
         sens_train,
-        seed=seed,
     )
-    _transfer_row(
-        rows,
+    add_transfer(
         "uci_to_oulad_sensitivity",
         "UCI",
         "OULAD",
         "fail_as_negative",
         uci_train,
         sens_train,
-        seed=seed,
     )
 
     transfer = pd.DataFrame(rows)

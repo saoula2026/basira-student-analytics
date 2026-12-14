@@ -73,6 +73,89 @@ def aggregate_importance(
     return pd.DataFrame(rows).drop(columns=["_order"]).reset_index(drop=True)
 
 
+def normalize_importance(importance: pd.DataFrame) -> pd.DataFrame:
+    """Add a share column so rankings are comparable across model families.
+
+    Raw SHAP magnitudes are in different units for linear log-odds models and
+    tree explainers. Dividing by the total mean absolute SHAP yields a
+    dimensionless share that can be compared across models; raw values remain
+    useful only within one model.
+    """
+    required = {"feature", "mean_abs_shap"}
+    missing = required.difference(importance.columns)
+    if missing:
+        raise ValueError(f"importance is missing required columns: {sorted(missing)}")
+    frame = importance.copy()
+    values = pd.to_numeric(frame["mean_abs_shap"], errors="coerce")
+    if values.isna().any() or (values < 0).any():
+        raise ValueError("mean_abs_shap must be finite and non-negative")
+    total = float(values.sum())
+    if total <= 0.0:
+        raise ValueError("mean_abs_shap total must be greater than zero")
+    frame["mean_abs_shap_share"] = values / total
+    return (
+        frame[["feature", "mean_abs_shap", "mean_abs_shap_share"]]
+        .sort_values("mean_abs_shap", ascending=False, kind="mergesort")
+        .reset_index(drop=True)
+    )
+
+
+def bootstrap_importance_ci(
+    values: np.ndarray,
+    transformed_names: list[str],
+    groups: dict[str, list[str]],
+    *,
+    n_resamples: int = 200,
+    seed: int = 42,
+) -> pd.DataFrame:
+    """Bootstrap evaluation-row uncertainty for feature importance shares.
+
+    SHAP values are held fixed and rows are resampled; this isolates how much
+    the importance ranking depends on the explanation sample. It does not
+    refit the model (see ``bootstrap_rank_stability`` for ranking variation).
+    """
+    if n_resamples < 1:
+        raise ValueError("n_resamples must be at least 1")
+    array = np.asarray(values, dtype=float)
+    full = aggregate_importance(array, transformed_names, groups)
+    full_values = full.set_index("feature")["mean_abs_shap"].astype(float)
+    total = float(full_values.sum())
+    if total <= 0.0:
+        raise ValueError("mean_abs_shap total must be greater than zero")
+
+    rng = np.random.default_rng(seed)
+    share_samples: dict[str, list[float]] = {str(feature): [] for feature in full_values.index}
+    for _ in range(n_resamples):
+        indices = rng.integers(0, len(array), size=len(array))
+        resampled = aggregate_importance(array[indices], transformed_names, groups)
+        series = resampled.set_index("feature")["mean_abs_shap"].astype(float)
+        resampled_total = float(series.sum())
+        if resampled_total <= 0.0:
+            continue
+        for feature in share_samples:
+            share_samples[feature].append(float(series.get(feature, 0.0) / resampled_total))
+
+    rows: list[dict[str, Any]] = []
+    for feature, point in full_values.items():
+        point_share = float(point / total)
+        samples = share_samples[str(feature)]
+        if samples:
+            low = float(np.percentile(samples, 2.5))
+            high = float(np.percentile(samples, 97.5))
+        else:
+            low = high = float("nan")
+        rows.append(
+            {
+                "feature": str(feature),
+                "mean_abs_shap": float(point),
+                "mean_abs_shap_share": point_share,
+                "share_low": min(low, point_share) if np.isfinite(low) else low,
+                "share_high": max(high, point_share) if np.isfinite(high) else high,
+            }
+        )
+    return pd.DataFrame(rows).sort_values("mean_abs_shap", ascending=False).reset_index(drop=True)
+
+
 def _spearman(first: pd.Series, second: pd.Series) -> float:
     common = first.index.intersection(second.index)
     if len(common) < 2:
@@ -93,6 +176,81 @@ def rank_stability(rankings: list[pd.Series]) -> float:
         return 1.0
     correlations = [_spearman(first, second) for first, second in combinations(rankings, 2)]
     return float(np.mean(correlations)) if correlations else 1.0
+
+
+def bootstrap_rank_stability(
+    values: np.ndarray,
+    transformed_names: list[str],
+    groups: dict[str, list[str]],
+    *,
+    n_resamples: int = 200,
+    seed: int = 42,
+) -> dict[str, float]:
+    """Bootstrap row-sampling stability of the global importance ranking.
+
+    The fitted SHAP values are held fixed; only the explanation rows vary. The
+    returned interval describes sampling stability, not model-refit or
+    cross-cohort stability.
+    """
+    if n_resamples < 1:
+        raise ValueError("n_resamples must be at least 1")
+    array = np.asarray(values, dtype=float)
+    full = aggregate_importance(array, transformed_names, groups)
+    reference = full.set_index("feature")["mean_abs_shap"].astype(float)
+    rng = np.random.default_rng(seed)
+    correlations: list[float] = []
+    for _ in range(n_resamples):
+        indices = rng.integers(0, len(array), size=len(array))
+        resampled = aggregate_importance(array[indices], transformed_names, groups)
+        ranking = resampled.set_index("feature")["mean_abs_shap"].astype(float)
+        correlations.append(rank_stability([reference, ranking]))
+
+    if not correlations:
+        return {
+            "mean_spearman": float("nan"),
+            "low": float("nan"),
+            "high": float("nan"),
+            "min": float("nan"),
+            "n_resamples": 0,
+        }
+    return {
+        "mean_spearman": float(np.mean(correlations)),
+        "low": float(np.percentile(correlations, 2.5)),
+        "high": float(np.percentile(correlations, 97.5)),
+        "min": float(np.min(correlations)),
+        "n_resamples": len(correlations),
+    }
+
+
+_SHAP_SCALES = {
+    "logistic_regression": "log_odds",
+    "random_forest": "probability",
+    "xgboost": "margin",
+}
+
+
+def shap_scale(model_name: str) -> str:
+    """Return the native output scale of the model's SHAP explanation."""
+    return _SHAP_SCALES.get(str(model_name), "raw")
+
+
+def select_explanation_cases(scores: np.ndarray, *, center: float = 0.5) -> dict[str, int]:
+    """Select illustrative score extremes without using observed labels.
+
+    The selection depends only on predicted probabilities: highest risk,
+    closest to the decision threshold, and lowest risk. Observed outcomes may
+    be attached afterwards for disclosure, but must not choose the rows.
+    """
+    values = np.asarray(scores, dtype=float)
+    if len(values) == 0:
+        raise ValueError("scores must contain at least one row")
+    if not np.isfinite(values).all():
+        raise ValueError("scores must be finite")
+    return {
+        "highest_risk": int(np.argmax(values)),
+        "borderline_risk": int(np.argmin(np.abs(values - float(center)))),
+        "lowest_risk": int(np.argmin(values)),
+    }
 
 
 def local_drivers(

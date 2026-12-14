@@ -8,12 +8,13 @@ RQ2_RUN ?= experiments/runs/rq2_cross_dataset_v1-seed42
 RQ3_RUN ?= experiments/runs/rq3_cost_frontier_v1-seed42
 RQ4_RUN ?= experiments/runs/rq4_shap_v1-seed42
 FAIRNESS_RUN ?= experiments/runs/phase4_fairness_v1-seed42
+UNCERTAINTY_RUN ?= experiments/runs/p2_uncertainty_v1-seed42
 VALIDITY_RUN ?= experiments/runs/p2_validity_v1-seed42
 
 .PHONY: setup test lint format format-check typecheck verify verify-fast \
         check-structure check-docs check-secrets check-repro check-config \
         hooks train api dashboard dashboard-build swap-up swap-down bench-local clean \
-        audit-data qa-render notebook phase2 rq1 rq2 rq3 rq4 phase3 fairness validity
+        audit-data qa-render notebook phase2 rq1 rq2 rq3 rq4 phase3 fairness validity uncertainty
 
 setup:
 	@command -v $(UV) >/dev/null 2>&1 || curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -106,6 +107,10 @@ rq4:
 	cp $(RQ4_RUN)/importance.csv reports/tables/rq4_shap_importance.csv
 	cp $(RQ4_RUN)/stability.csv reports/tables/rq4_shap_stability.csv
 	cp $(RQ4_RUN)/local_cases.csv reports/tables/rq4_local_cases.csv
+	cp $(RQ4_RUN)/bootstrap_ci.csv reports/tables/p2_shap_bootstrap_ci.csv
+	cp $(RQ4_RUN)/bootstrap_stability.csv reports/tables/p2_shap_bootstrap_stability.csv
+	cp $(RQ4_RUN)/cv_stability.csv reports/tables/p2_shap_cv_stability.csv
+	cp $(RQ4_RUN)/cv_importance.csv reports/tables/p2_shap_cv_importance.csv
 	cp $(RQ4_RUN)/figures/rq4_shap_global.png reports/figures/
 	cp $(RQ4_RUN)/figures/rq4_shap_local.png reports/figures/
 
@@ -115,7 +120,24 @@ phase3: rq1 rq2 rq3 rq4
 fairness:
 	$(PY) scripts/run_phase4_fairness.py --config experiments/configs/phase4_fairness.yaml
 	cp $(FAIRNESS_RUN)/fairness.csv reports/tables/phase4_fairness.csv
+	cp $(FAIRNESS_RUN)/p2_fairness_metrics_ci.csv reports/tables/p2_fairness_metrics_ci.csv
+	cp $(FAIRNESS_RUN)/p2_fairness_gap_tests.csv reports/tables/p2_fairness_gap_tests.csv
+	cp $(FAIRNESS_RUN)/p2_fairness_thresholds.csv reports/tables/p2_fairness_thresholds.csv
+	cp $(FAIRNESS_RUN)/p2_fairness_calibration.csv reports/tables/p2_fairness_calibration.csv
+	cp $(FAIRNESS_RUN)/p2_fairness_calibration_bins.csv reports/tables/p2_fairness_calibration_bins.csv
+	cp $(FAIRNESS_RUN)/p2_low_prevalence_subgroups.csv reports/tables/p2_low_prevalence_subgroups.csv
 	cp $(FAIRNESS_RUN)/figures/phase4_fairness.png reports/figures/
+	cp $(FAIRNESS_RUN)/figures/p2_fairness_gap_ci.png reports/figures/
+	cp $(FAIRNESS_RUN)/figures/p2_fairness_thresholds.png reports/figures/
+	cp $(FAIRNESS_RUN)/figures/p2_fairness_calibration.png reports/figures/
+
+uncertainty:
+	$(PY) scripts/run_p2_uncertainty.py --config experiments/configs/p2_uncertainty.yaml
+	cp $(UNCERTAINTY_RUN)/test_metrics_ci.csv reports/tables/p2_test_metrics_ci.csv
+	cp $(UNCERTAINTY_RUN)/paired_differences.csv reports/tables/p2_paired_differences.csv
+	cp $(UNCERTAINTY_RUN)/cost_ci.csv reports/tables/p2_cost_ci.csv
+	cp $(UNCERTAINTY_RUN)/figures/p2_paired_differences.png reports/figures/
+	cp $(UNCERTAINTY_RUN)/figures/p2_cost_ci.png reports/figures/
 
 validity:
 	$(PY) scripts/run_p2_validity.py --config experiments/configs/p2_validity.yaml

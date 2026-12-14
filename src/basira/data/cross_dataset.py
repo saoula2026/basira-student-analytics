@@ -7,7 +7,7 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression
 
 from basira.config import SEED
-from basira.evaluation.metrics import compute_metrics
+from basira.evaluation.metrics import bootstrap_metric_ci, compute_metrics
 from basira.pipelines.preprocessing import build_pipeline
 
 HARMONIZED_FEATURES: tuple[str, ...] = (
@@ -74,10 +74,16 @@ def evaluate_transfer(
     y_test: pd.Series,
     *,
     seed: int = SEED,
+    bootstrap: bool = False,
+    n_resamples: int = 2000,
+    bootstrap_seed: int | None = None,
 ) -> dict[str, float | int]:
     """Fit a LogReg on the source train split and score the target test split.
 
-    Preprocessing is fitted on the source training rows only.
+    Preprocessing is fitted on the source training rows only. With
+    ``bootstrap=True``, 95% percentile CIs are added for each metric; they
+    resample target test rows at the fixed fitted model and do not include
+    source-training or cross-dataset uncertainty.
     """
     pipeline = build_pipeline(
         LogisticRegression(max_iter=1000, random_state=seed),
@@ -88,7 +94,7 @@ def evaluate_transfer(
     pipeline.fit(X_train, y_train)
     scores = np.asarray(pipeline.predict_proba(X_test))[:, 1]
     metrics = compute_metrics(y_test.to_numpy(), scores)
-    return {
+    result: dict[str, float | int] = {
         "macro_f1": metrics["macro_f1"],
         "pr_auc": metrics["pr_auc"],
         "roc_auc": metrics["roc_auc"],
@@ -97,6 +103,18 @@ def evaluate_transfer(
         "n_train": int(len(X_train)),
         "n_test": int(len(X_test)),
     }
+    if bootstrap:
+        intervals = bootstrap_metric_ci(
+            y_test.to_numpy(),
+            scores,
+            metrics=("macro_f1", "pr_auc", "roc_auc", "recall_pos", "accuracy"),
+            n_resamples=n_resamples,
+            seed=seed if bootstrap_seed is None else bootstrap_seed,
+        )
+        for metric, (low, high) in intervals.items():
+            result[f"{metric}_low"] = low
+            result[f"{metric}_high"] = high
+    return result
 
 
 def distribution_shift_table(source: pd.DataFrame, target: pd.DataFrame) -> pd.DataFrame:

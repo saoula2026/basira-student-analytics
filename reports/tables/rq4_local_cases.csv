@@ -1,19 +1,19 @@
-case_label,category,test_position,feature,contribution,rank
-"Logistic Regression — True positive — high-risk dropout correctly flagged (test row 582, p=1.000, y=1)",true_positive_high_risk,582,Curricular units 1st sem (approved),5.72310043864458,1
-"Logistic Regression — True positive — high-risk dropout correctly flagged (test row 582, p=1.000, y=1)",true_positive_high_risk,582,Tuition fees up to date,2.346656949946789,2
-"Logistic Regression — True positive — high-risk dropout correctly flagged (test row 582, p=1.000, y=1)",true_positive_high_risk,582,Course,1.306536285551774,3
-"Logistic Regression — True positive — high-risk dropout correctly flagged (test row 582, p=1.000, y=1)",true_positive_high_risk,582,Mother's occupation,1.0902735874983833,4
-"Logistic Regression — True positive — high-risk dropout correctly flagged (test row 582, p=1.000, y=1)",true_positive_high_risk,582,Father's occupation,-1.0598364656186443,5
-"Logistic Regression — True positive — high-risk dropout correctly flagged (test row 582, p=1.000, y=1)",true_positive_high_risk,582,Curricular units 1st sem (grade),0.9970021081114518,6
-"Logistic Regression — False negative — dropout missed by the model (test row 540, p=0.007, y=1)",false_negative_missed_dropout,540,Curricular units 1st sem (approved),-0.9316675132677229,1
-"Logistic Regression — False negative — dropout missed by the model (test row 540, p=0.007, y=1)",false_negative_missed_dropout,540,Course,-0.8046058186359981,2
-"Logistic Regression — False negative — dropout missed by the model (test row 540, p=0.007, y=1)",false_negative_missed_dropout,540,Scholarship holder,-0.5018690290522703,3
-"Logistic Regression — False negative — dropout missed by the model (test row 540, p=0.007, y=1)",false_negative_missed_dropout,540,Unemployment rate,0.4571064491492802,4
-"Logistic Regression — False negative — dropout missed by the model (test row 540, p=0.007, y=1)",false_negative_missed_dropout,540,Tuition fees up to date,-0.29003625224061436,5
-"Logistic Regression — False negative — dropout missed by the model (test row 540, p=0.007, y=1)",false_negative_missed_dropout,540,Displaced,-0.2830204040999438,6
-"Logistic Regression — True negative — graduate correctly low risk (test row 595, p=0.001, y=0)",true_negative_low_risk,595,Curricular units 1st sem (approved),-7.586435465180025,1
-"Logistic Regression — True negative — graduate correctly low risk (test row 595, p=0.001, y=0)",true_negative_low_risk,595,Curricular units 1st sem (enrolled),2.9519946141795725,2
-"Logistic Regression — True negative — graduate correctly low risk (test row 595, p=0.001, y=0)",true_negative_low_risk,595,Course,-1.578938868555372,3
-"Logistic Regression — True negative — graduate correctly low risk (test row 595, p=0.001, y=0)",true_negative_low_risk,595,Curricular units 1st sem (credited),1.352802099471341,4
-"Logistic Regression — True negative — graduate correctly low risk (test row 595, p=0.001, y=0)",true_negative_low_risk,595,Scholarship holder,-0.5018690290522703,5
-"Logistic Regression — True negative — graduate correctly low risk (test row 595, p=0.001, y=0)",true_negative_low_risk,595,Curricular units 1st sem (evaluations),0.39316031145348734,6
+case_label,category,test_position,observed_y_true,predicted_probability,feature,contribution,rank
+"Logistic Regression — Highest predicted dropout risk (test row 582, p=1.000, observed y=1)",highest_risk,582,1,0.9999818372543091,Curricular units 1st sem (approved),5.72310043864458,1
+"Logistic Regression — Highest predicted dropout risk (test row 582, p=1.000, observed y=1)",highest_risk,582,1,0.9999818372543091,Tuition fees up to date,2.346656949946789,2
+"Logistic Regression — Highest predicted dropout risk (test row 582, p=1.000, observed y=1)",highest_risk,582,1,0.9999818372543091,Course,1.306536285551774,3
+"Logistic Regression — Highest predicted dropout risk (test row 582, p=1.000, observed y=1)",highest_risk,582,1,0.9999818372543091,Mother's occupation,1.0902735874983833,4
+"Logistic Regression — Highest predicted dropout risk (test row 582, p=1.000, observed y=1)",highest_risk,582,1,0.9999818372543091,Father's occupation,-1.0598364656186443,5
+"Logistic Regression — Highest predicted dropout risk (test row 582, p=1.000, observed y=1)",highest_risk,582,1,0.9999818372543091,Curricular units 1st sem (grade),0.9970021081114518,6
+"Logistic Regression — Prediction closest to the 0.5 threshold (test row 182, p=0.499, observed y=0)",borderline_risk,182,0,0.4991774865763143,Curricular units 1st sem (approved),1.2865884707030448,1
+"Logistic Regression — Prediction closest to the 0.5 threshold (test row 182, p=0.499, observed y=0)",borderline_risk,182,0,0.4991774865763143,Father's occupation,0.7741077542987524,2
+"Logistic Regression — Prediction closest to the 0.5 threshold (test row 182, p=0.499, observed y=0)",borderline_risk,182,0,0.4991774865763143,Curricular units 1st sem (enrolled),-0.7379986535448934,3
+"Logistic Regression — Prediction closest to the 0.5 threshold (test row 182, p=0.499, observed y=0)",borderline_risk,182,0,0.4991774865763143,Unemployment rate,-0.5319762537483681,4
+"Logistic Regression — Prediction closest to the 0.5 threshold (test row 182, p=0.499, observed y=0)",borderline_risk,182,0,0.4991774865763143,Gender,0.357107654173511,5
+"Logistic Regression — Prediction closest to the 0.5 threshold (test row 182, p=0.499, observed y=0)",borderline_risk,182,0,0.4991774865763143,Application mode,0.33423434776942806,6
+"Logistic Regression — Lowest predicted dropout risk (test row 595, p=0.001, observed y=0)",lowest_risk,595,0,0.0009755704297672185,Curricular units 1st sem (approved),-7.586435465180025,1
+"Logistic Regression — Lowest predicted dropout risk (test row 595, p=0.001, observed y=0)",lowest_risk,595,0,0.0009755704297672185,Curricular units 1st sem (enrolled),2.9519946141795725,2
+"Logistic Regression — Lowest predicted dropout risk (test row 595, p=0.001, observed y=0)",lowest_risk,595,0,0.0009755704297672185,Course,-1.578938868555372,3
+"Logistic Regression — Lowest predicted dropout risk (test row 595, p=0.001, observed y=0)",lowest_risk,595,0,0.0009755704297672185,Curricular units 1st sem (credited),1.352802099471341,4
+"Logistic Regression — Lowest predicted dropout risk (test row 595, p=0.001, observed y=0)",lowest_risk,595,0,0.0009755704297672185,Scholarship holder,-0.5018690290522703,5
+"Logistic Regression — Lowest predicted dropout risk (test row 595, p=0.001, observed y=0)",lowest_risk,595,0,0.0009755704297672185,Curricular units 1st sem (evaluations),0.39316031145348734,6

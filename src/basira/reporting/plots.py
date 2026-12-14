@@ -429,3 +429,217 @@ def plot_fairness(table: pd.DataFrame, path: str | Path) -> Path:
     fig.suptitle(f"Subgroup screening — prediction point: {PREDICTION_POINT_LABEL}")
     fig.tight_layout()
     return _save(fig, path)
+
+
+def plot_fairness_ci(table: pd.DataFrame, path: str | Path) -> Path:
+    """Recall with 95% bootstrap CIs for scholarship holders vs non-holders."""
+    subset = table[
+        (table["attribute"] == "Scholarship holder") & (table["metric"] == "recall_pos")
+    ].copy()
+    if subset.empty:
+        raise ValueError("fairness CI table has no scholarship-holder recall rows")
+    models = list(subset["model"].drop_duplicates())
+    groups = ["0", "1"]
+    labels = {"0": "Non-holder (0)", "1": "Holder (1)"}
+    colors = {"0": "#1e40af", "1": "#b42318"}
+    fig, axis = plt.subplots(figsize=(8, 1.6 + 0.9 * len(models)))
+    offsets = {"0": -0.12, "1": 0.12}
+    for group in groups:
+        rows = subset[subset["group"].astype(str) == group].set_index("model")
+        y_positions = [
+            models.index(model) + offsets[group] for model in models if model in rows.index
+        ]
+        values = [float(rows.loc[model, "value"]) for model in models if model in rows.index]
+        lower = [
+            float(rows.loc[model, "value"] - rows.loc[model, "low"])
+            for model in models
+            if model in rows.index
+        ]
+        upper = [
+            float(rows.loc[model, "high"] - rows.loc[model, "value"])
+            for model in models
+            if model in rows.index
+        ]
+        axis.errorbar(
+            values,
+            y_positions,
+            xerr=[lower, upper],
+            fmt="o",
+            color=colors[group],
+            label=labels[group],
+            capsize=3,
+        )
+    axis.set_yticks(range(len(models)), [_clean_label(model) for model in models])
+    axis.set_xlim(0.0, 1.0)
+    axis.set_xlabel("Dropout recall at threshold 0.5 (95% bootstrap CI, train OOF)")
+    axis.set_title("Scholarship-holder recall gap")
+    axis.legend(fontsize=8)
+    fig.tight_layout()
+    return _save(fig, path)
+
+
+def plot_fairness_thresholds(table: pd.DataFrame, path: str | Path) -> Path:
+    """Recall and flag rate across shared thresholds for scholarship groups."""
+    subset = table[table["attribute"] == "Scholarship holder"].copy()
+    if subset.empty:
+        raise ValueError("fairness threshold table has no scholarship-holder rows")
+    models = list(subset["model"].drop_duplicates())
+    fig, axes = plt.subplots(1, len(models), figsize=(4.2 * len(models), 4.0), squeeze=False)
+    colors = {"0": "#1e40af", "1": "#b42318"}
+    for axis, model in zip(axes.ravel(), models, strict=True):
+        model_rows = subset[subset["model"] == model]
+        for group in ("0", "1"):
+            rows = model_rows[model_rows["group"].astype(str) == group].sort_values("threshold")
+            if rows.empty:
+                continue
+            axis.plot(
+                rows["threshold"],
+                rows["recall_pos"],
+                marker="o",
+                color=colors[group],
+                label=f"Group {group} recall",
+            )
+            axis.plot(
+                rows["threshold"],
+                rows["flag_rate"],
+                linestyle="--",
+                color=colors[group],
+                alpha=0.7,
+                label=f"Group {group} flag rate",
+            )
+        axis.set_xlim(0.0, 1.0)
+        axis.set_ylim(0.0, 1.05)
+        axis.set_xlabel("Shared decision threshold")
+        axis.set_ylabel("Rate (train OOF)")
+        axis.set_title(_clean_label(model))
+        axis.legend(fontsize=7)
+    fig.suptitle(f"Threshold curves — prediction point: {PREDICTION_POINT_LABEL}")
+    fig.tight_layout()
+    return _save(fig, path)
+
+
+def plot_fairness_calibration(bins: pd.DataFrame, path: str | Path) -> Path:
+    """Within-group reliability curves for scholarship holders vs non-holders."""
+    subset = bins[bins["attribute"] == "Scholarship holder"].copy()
+    if subset.empty:
+        raise ValueError("fairness calibration table has no scholarship-holder rows")
+    models = list(subset["model"].drop_duplicates())
+    fig, axes = plt.subplots(1, len(models), figsize=(4.2 * len(models), 4.0), squeeze=False)
+    colors = {"0": "#1e40af", "1": "#b42318"}
+    for axis, model in zip(axes.ravel(), models, strict=True):
+        model_rows = subset[subset["model"] == model]
+        for group in ("0", "1"):
+            rows = model_rows[model_rows["group"].astype(str) == group].sort_values(
+                "mean_predicted"
+            )
+            if rows.empty:
+                continue
+            axis.plot(
+                rows["mean_predicted"],
+                rows["fraction_positive"],
+                marker="o",
+                color=colors[group],
+                label=f"Group {group}",
+            )
+        axis.plot([0.0, 1.0], [0.0, 1.0], color="black", linewidth=0.8, linestyle=":")
+        axis.set_xlim(0.0, 1.0)
+        axis.set_ylim(0.0, 1.0)
+        axis.set_xlabel("Mean predicted dropout probability")
+        axis.set_ylabel("Observed dropout fraction")
+        axis.set_title(_clean_label(model))
+        axis.legend(fontsize=8)
+    fig.suptitle(f"Within-group calibration — prediction point: {PREDICTION_POINT_LABEL}")
+    fig.tight_layout()
+    return _save(fig, path)
+
+
+def plot_paired_differences(
+    table: pd.DataFrame,
+    path: str | Path,
+    *,
+    metrics: tuple[str, ...] | None = None,
+) -> Path:
+    """Forest plot of paired bootstrap differences between two models."""
+    if table.empty:
+        raise ValueError("paired-difference table is empty")
+    subset = table if metrics is None else table[table["metric"].isin(metrics)]
+    if subset.empty:
+        raise ValueError("paired-difference table has no requested metrics")
+    metric_labels = {
+        "macro_f1": "Macro-F1",
+        "pr_auc": "PR-AUC",
+        "roc_auc": "ROC-AUC",
+        "recall_pos": "Dropout recall",
+        "balanced_accuracy": "Balanced accuracy",
+        "accuracy": "Accuracy",
+    }
+    ordered = subset.reset_index(drop=True)
+    labels = [
+        f"{_clean_label(row.model_a)} vs {_clean_label(row.model_b)} · "
+        f"{metric_labels.get(row.metric, row.metric)}"
+        for row in ordered.itertuples(index=False)
+    ]
+    positions = np.arange(len(ordered))
+    colors = ["#1e40af" if metric == "macro_f1" else "#0b7a58" for metric in ordered["metric"]]
+    fig, axis = plt.subplots(figsize=(9.5, 0.55 * len(ordered) + 2.0))
+    axis.errorbar(
+        ordered["difference"],
+        positions,
+        xerr=[
+            ordered["difference"] - ordered["low"],
+            ordered["high"] - ordered["difference"],
+        ],
+        fmt="o",
+        ecolor="#334155",
+        capsize=3,
+        linestyle="none",
+    )
+    for position, (_, row), color in zip(positions, ordered.iterrows(), colors, strict=True):
+        axis.plot(float(row["difference"]), position, marker="o", color=color)
+    axis.axvline(0.0, color="#b42318", linewidth=1.0, linestyle="--")
+    axis.set_yticks(positions, labels)
+    axis.invert_yaxis()
+    axis.set_xlabel("Paired bootstrap difference (95% CI), test split")
+    axis.set_title(f"Model differences — prediction point: {PREDICTION_POINT_LABEL}")
+    axis.grid(axis="x", alpha=0.25)
+    fig.tight_layout()
+    return _save(fig, path)
+
+
+def plot_cost_ci(table: pd.DataFrame, path: str | Path) -> Path:
+    """Cost per 1,000 with 95% bootstrap intervals across FN:FP ratios."""
+    subset = table[table["operating_point"] == "fixed_0.5"].copy()
+    if subset.empty:
+        raise ValueError("cost table has no fixed_0.5 rows")
+    models = list(subset["model"].drop_duplicates())
+    ratios = sorted(subset["fn_fp_ratio"].unique())
+    positions = np.arange(len(ratios))
+    colors = {
+        "logistic_regression": "#1e40af",
+        "random_forest": "#b45309",
+        "xgboost": "#0b7a58",
+    }
+    offsets = np.linspace(-0.12, 0.12, len(models)) if len(models) > 1 else np.zeros(1)
+    fig, axis = plt.subplots(figsize=(8.5, 4.6))
+    for offset, model in zip(offsets, models, strict=True):
+        rows = subset[subset["model"] == model].set_index("fn_fp_ratio").loc[ratios]
+        axis.errorbar(
+            positions + offset,
+            rows["cost_per_1000"],
+            yerr=[
+                rows["cost_per_1000"] - rows["cost_low"],
+                rows["cost_high"] - rows["cost_per_1000"],
+            ],
+            fmt="o-",
+            capsize=3,
+            color=colors.get(model, "#475569"),
+            label=_clean_label(model),
+        )
+    axis.set_xticks(positions, [f"{ratio:g}:1" for ratio in ratios])
+    axis.set_xlabel("FN:FP cost ratio")
+    axis.set_ylabel("Cost per 1,000 students (threshold 0.5)")
+    axis.set_title(f"Cost uncertainty — prediction point: {PREDICTION_POINT_LABEL}")
+    axis.legend(fontsize=8)
+    axis.grid(axis="y", alpha=0.25)
+    fig.tight_layout()
+    return _save(fig, path)
