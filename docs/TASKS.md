@@ -324,7 +324,7 @@ selection, calibration, or primary claims.
 - Acceptance: persisted scores reproduce V1 fairness screen exactly; `run_phase4_fairness.py` unchanged; tests pass.
 
 ### T-503 Stage D — Scholarship Holder diagnosis + decision gate (to do)
-- Phase: V2 — Status: todo (depends T-502)
+- Phase: V2 — Status: done (gate: PROCEED to Stage E)
 - Goal: Distributions, conditional SHAP, feature-block ablations, outlier profiles,
   ranking/calibration by subgroup; `reports/v2_fairness_diagnosis.md` with mandatory gate verdict.
 - Acceptance: facts/evidence/hypotheses separated; proceeding justified or redirect recorded.

@@ -177,6 +177,19 @@ v2-oof:
 	cp $(V2_OOF_RUN)/oof_predictions.csv reports/tables/v2_oof_predictions.csv
 	@echo "V2-OOF: persisted OOF predictions copied to reports/tables/v2_oof_predictions.csv"
 
+V2_DIAG_RUN ?= experiments/runs/v2_fairness_diagnostics_v1-seed42
+
+v2-diagnosis:
+	$(PY) scripts/run_v2_fairness_diagnostics.py --config experiments/configs/v2_fairness_diagnostics.yaml
+	cp $(V2_DIAG_RUN)/score_distributions.csv reports/tables/v2_fairness_score_distributions.csv
+	cp $(V2_DIAG_RUN)/ranking_calibration.csv reports/tables/v2_fairness_ranking_calibration.csv
+	cp $(V2_DIAG_RUN)/ablations.csv reports/tables/v2_fairness_ablations.csv
+	cp $(V2_DIAG_RUN)/conditional_shap.csv reports/tables/v2_fairness_conditional_shap.csv
+	cp $(V2_DIAG_RUN)/outlier_profiles.csv reports/tables/v2_fairness_outlier_profiles.csv
+	cp $(V2_DIAG_RUN)/outlier_recall_by_flag.csv reports/tables/v2_fairness_outlier_recall_by_flag.csv
+	cp $(V2_DIAG_RUN)/figures/v2_fairness_*.png reports/figures/
+	@echo "V2-DIAGNOSIS: tables/figures copied; report at reports/v2_fairness_diagnosis.md"
+
 train:
 	@echo "No standalone train target; use: make phase2 (locked-split baselines)"
 	@exit 0

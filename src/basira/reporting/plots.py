@@ -789,3 +789,52 @@ def plot_threshold_curves(
     fig.suptitle(f"Threshold curves — prediction point: {PREDICTION_POINT_LABEL}")
     fig.tight_layout()
     return _save(fig, path)
+
+
+def plot_score_distributions(table: pd.DataFrame, path: str | Path) -> Path:
+    """Median OOF score by scholarship group and outcome (Stage D diagnosis)."""
+    frame = table[table["attribute"] == "Scholarship holder"].copy()
+    if frame.empty:
+        raise ValueError("score distribution table has no scholarship-holder rows")
+    frame["label"] = frame.apply(
+        lambda row: (
+            f"{'Holder' if str(row['group']) == '1' else 'Non-holder'} · "
+            f"{'Dropout' if int(row['outcome']) == 1 else 'Graduate'}"
+        ),
+        axis=1,
+    )
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), sharey=True)
+    for axis, column, title in (
+        (axes[0], "median", "Median OOF score"),
+        (axes[1], "share_at_or_above_0.5", "Share scoring ≥ 0.5"),
+    ):
+        colors = [
+            "#b42318" if "Holder ·" in label and "Non" not in label else "#1e40af"
+            for label in frame["label"]
+        ]
+        axis.bar(frame["label"], frame[column], color=colors)
+        axis.set_ylim(0.0, 1.05)
+        axis.set_ylabel(title)
+        axis.set_title(title)
+        axis.tick_params(axis="x", rotation=18)
+    fig.suptitle(f"Score distributions by subgroup — prediction point: {PREDICTION_POINT_LABEL}")
+    fig.tight_layout()
+    return _save(fig, path)
+
+
+def plot_conditional_shap(table: pd.DataFrame, path: str | Path, *, top_n: int = 10) -> Path:
+    """Mean conditional SHAP shares per subset (Stage D; within-model shares only)."""
+    subsets = list(table["subset"].drop_duplicates())
+    fig, axes = plt.subplots(len(subsets), 1, figsize=(9, 2.8 * len(subsets)), squeeze=False)
+    for axis, subset in zip(axes.ravel(), subsets, strict=True):
+        rows = (
+            table[table["subset"] == subset]
+            .sort_values("mean_abs_shap_share", ascending=True)
+            .tail(top_n)
+        )
+        axis.barh(rows["feature"], rows["mean_abs_shap_share"], color="#1e40af")
+        axis.set_xlabel("Mean |SHAP| share within subset (log-odds units, LR model)")
+        axis.set_title(str(subset))
+    fig.suptitle(f"Conditional SHAP shares — prediction point: {PREDICTION_POINT_LABEL}")
+    fig.tight_layout()
+    return _save(fig, path)

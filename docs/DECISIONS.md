@@ -569,3 +569,8 @@
   sequential execution is required. Phase 5 remains gated on the Phase 4 decision.
 - Revisit when: a fresh, pre-registered single-touch confirmatory protocol for the
   726 rows is approved, or the Stage D gate redirects Stage E scope.
+- Stage D gate addendum (2026-12-14): PROCEED to Stage E as planned. Diagnosis shows
+  holder ROC-AUC 0.830 vs 0.937 (ranking loss, all models), holder ECE low but MCE
+  0.315, scholarship-ablation narrows the recall gap -0.395 -> -0.326 at macro-F1
+  0.878 -> 0.872, and holder dropouts are never outlier-flagged. See
+  `reports/v2_fairness_diagnosis.md`.
