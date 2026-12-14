@@ -472,3 +472,7 @@
   the numeric range still passes. Parts 2-4 (UX cleanup, RTL/dark mode, translation) are
   separate commits on owner confirmation.
 - Revisit when: backend range validation is approved, or Parts 2-4 change the form copy.
+- Follow-up (2026-12-14, Part 2): the dashboard distinguishes API-unreachable (summary
+  request failed; Predict pauses with a retry) from scorer-unavailable (server reachable,
+  `prediction_ready` false). Frontend maps API failures to plain messages and never echoes
+  backend `detail`; `PredictorUnavailable` messages no longer embed the absolute data path.

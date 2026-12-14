@@ -12,7 +12,7 @@ import {
   validateFeatureValue,
   type FeatureSpec,
 } from "../features";
-import { fmt, modelLabel, num, percent } from "../format";
+import { modelLabel, num, percent } from "../format";
 
 function fieldId(feature: FeatureSpec): string {
   return `field-${feature.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
@@ -20,10 +20,16 @@ function fieldId(feature: FeatureSpec): string {
 
 export function Predict({
   ready,
+  unreachable = false,
   fairness,
+  onRetry,
 }: {
   ready: boolean | null;
+  /** True when the summary request itself failed: the API cannot be
+   * reached, so scorer availability is unknown (distinct from `ready`). */
+  unreachable?: boolean;
   fairness: Row[];
+  onRetry?: () => void;
 }) {
   const [raw, setRaw] = useState<Record<string, string>>(() =>
     Object.fromEntries(FEATURES.map((feature) => [feature.name, String(feature.defaultValue)])),
@@ -114,17 +120,32 @@ export function Predict({
         className="predict-form-panel"
         eyebrow="Profile inputs"
         title="Describe one student"
-        description="Defaults are locked-train medians and modes. Presets are illustrative edits, not real students. Editing any field clears the previous score. Check each field's scale hint before scoring — grades are entered on their own scales, not as percentages."
+        description="Fields start with typical values from the training data — change any of them. Presets are illustrative examples, not real students. Editing any field clears the previous score. Check each field's scale hint before scoring: grades are entered on their own scales, not as percentages."
       >
-        {ready === false ? (
+        {unreachable ? (
           <div className="notice notice-warn" role="status">
             <Icon name="alert" size={20} />
             <div>
-              <strong>Predictor unavailable.</strong> The API is running, but the local UCI CSV or
-              the <code>ml</code> extra is missing. Install{" "}
-              <code>.[dev,ml,api]</code>, place the CSV at{" "}
-              <code>data/raw/uci_697/data.csv</code>, then restart <code>make api</code>.
-              Read-only tabs still work.
+              <strong>Cannot reach the API server.</strong> Scoring needs the API, so it is
+              paused until the connection is back. Check that the server is running, then
+              retry. Read-only tabs may also be affected.
+              {onRetry ? (
+                <>
+                 {" "}
+                  <button type="button" className="button secondary small" onClick={onRetry}>
+                    Retry connection
+                  </button>
+                </>
+              ) : null}
+            </div>
+          </div>
+        ) : ready === false ? (
+          <div className="notice notice-warn" role="status">
+            <Icon name="alert" size={20} />
+            <div>
+              <strong>Scoring unavailable in this setup.</strong> The API server is reachable,
+              but it cannot prepare the scoring model because its local dataset or ML packages
+              are missing. See the project README for setup. Read-only tabs still work.
             </div>
           </div>
         ) : ready === null ? (
@@ -286,7 +307,7 @@ export function Predict({
       </Panel>
 
       <aside className="predict-aside" ref={resultRef}>
-        <Panel eyebrow="Result" title="Dropout score" className="result-panel">
+        <Panel eyebrow="Result" title="Estimated dropout risk" className="result-panel">
           <div aria-live="polite" aria-atomic="true">
             {busy ? (
               <Skeleton lines={4} />
@@ -294,7 +315,8 @@ export function Predict({
               <ProbabilityResult result={result} />
             ) : (
               <p className="empty-note">
-                Choose a preset or edit the profile, then score it to see the probability.
+                Enter a student's details manually (or pick a preset), then choose “Score
+                profile” to see the estimated dropout risk.
               </p>
             )}
           </div>
@@ -308,14 +330,15 @@ export function Predict({
           <p>
             {scholarship && nonScholarship ? (
               <>
-                Train out-of-fold screening found lower dropout recall for scholarship holders:{" "}
-                <strong>{percent(num(scholarship, "recall_pos"))}</strong> vs{" "}
+                In a fairness check, each training student's score came from a model that had
+                not trained on that student. It found lower dropout recall for scholarship
+                holders: <strong>{percent(num(scholarship, "recall_pos"))}</strong> vs{" "}
                 <strong>{percent(num(nonScholarship, "recall_pos"))}</strong> for non-holders.
               </>
             ) : (
               <>
-                The committed fairness screen flags a scholarship-holder recall gap on train
-                out-of-fold predictions.
+                The fairness check flags a scholarship-holder recall gap, using the same
+                training-student method described on the Overview tab.
               </>
             )}{" "}
             Read the Overview fairness table before using any score. This demo is not a fairness
@@ -324,9 +347,9 @@ export function Predict({
         </div>
 
         <Caveat title="A score is not a decision.">
-          The probability is an associational model output. Verify the underlying records and
-          involve a human advisor before any action. Do not use this demo to rank or sanction
-          students.
+          The percentage is the model's risk estimate for this profile — not a measured fact
+          and not a judgement about the student. Verify the underlying records and involve a
+          human advisor before any action. Do not use this demo to rank or sanction students.
         </Caveat>
       </aside>
     </div>
@@ -341,15 +364,17 @@ function ProbabilityResult({ result }: { result: PredictResponse }) {
     <div className="probability-result">
       <div className="probability-headline">
         <span className={above ? "risk-chip danger" : "risk-chip good"}>
-          {above ? "At/above threshold · dropout risk" : "Below threshold · graduate"}
+          {above
+            ? "At or above the demo cutoff · higher estimated risk"
+            : "Below the demo cutoff · lower estimated risk"}
         </span>
         <span className="probability-value">{pct.toFixed(1)}%</span>
-        <span className="probability-label">dropout probability</span>
+        <span className="probability-label">estimated dropout risk</span>
       </div>
       <div
         className="probability-track"
         role="img"
-        aria-label={`Dropout probability ${pct.toFixed(1)} percent, threshold ${threshold} percent`}
+        aria-label={`Estimated dropout risk ${pct.toFixed(1)} percent. Demo cutoff ${threshold.toFixed(0)} percent.`}
       >
         <div
           className={`probability-fill ${above ? "danger" : "good"}`}
@@ -359,13 +384,12 @@ function ProbabilityResult({ result }: { result: PredictResponse }) {
       </div>
       <div className="probability-scale">
         <span>0%</span>
-        <span>threshold {threshold.toFixed(0)}%</span>
+        <span>demo cutoff {threshold.toFixed(0)}%</span>
         <span>100%</span>
       </div>
       <div className="result-meta">
         <span className="chip chip-quiet">{modelLabel(result.model)}</span>
-        <span className="chip chip-quiet">threshold {result.threshold.toFixed(2)}</span>
-        <span className="chip chip-quiet">p = {fmt(result.dropout_probability)}</span>
+        <span className="chip chip-quiet">demo cutoff {threshold.toFixed(0)}%</span>
       </div>
     </div>
   );

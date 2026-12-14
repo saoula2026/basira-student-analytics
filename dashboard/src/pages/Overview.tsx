@@ -115,7 +115,7 @@ export function Overview({
           icon="target"
           label="Test macro-F1"
           value={fmt(summary?.test_macro_f1)}
-          sub="Locked Phase 2 test split, threshold 0.5"
+          sub="Held-back test students · 50% cutoff"
           loading={loading && !summary}
         />
         <StatCard
@@ -130,8 +130,8 @@ export function Overview({
           }
           sub={
             summary?.prediction_ready
-              ? "Local UCI CSV + ml extra detected"
-              : "Needs local UCI CSV + ml extra"
+              ? "Scoring model available on this server"
+              : "Scoring model not available on this server"
           }
           tone={summary?.prediction_ready ? "ok" : "warn"}
           loading={loading && !summary}
@@ -166,7 +166,7 @@ export function Overview({
       <Panel
         eyebrow="Fairness screen"
         title="Subgroup recall is not uniform"
-        description="5-fold out-of-fold predictions on train rows only, threshold 0.5. Screening diagnostic — not a fairness certification."
+        description="Each training student's score came from a model that had not trained on that student, using a 50% cutoff. Screening only — not a fairness certification."
         actions={
           scholarship && nonScholarship ? (
             <span className="flag-badge">Scholarship gap flagged</span>
@@ -185,9 +185,9 @@ export function Overview({
               </span>
             </div>
             <p>
-              The model misses more scholarship-holding dropouts at the 0.5 threshold. This is a
-              screening finding on train out-of-fold data; it does not justify per-group
-              threshold tuning or any automated action.
+              The model misses more scholarship-holding dropouts at the 50% cutoff. This is a
+              screening finding from the training-student check above; it does not justify
+              using different cutoffs for different groups or any automated action.
             </p>
           </div>
         ) : loading && fairness.length === 0 ? (
@@ -195,7 +195,7 @@ export function Overview({
         ) : null}
 
         <DataTable
-          caption="Dropout precision and recall by subgroup (train OOF, threshold 0.5)"
+          caption="Dropout precision and recall by subgroup (training-student check, 50% cutoff)"
           columns={columns}
           rows={fairness.filter((row) => row["attribute"] !== "overall")}
           rowClassName={(row) =>

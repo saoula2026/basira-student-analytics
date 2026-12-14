@@ -1,6 +1,6 @@
 # PROJECT MEMORY — Basira
 
-_Last updated: 2026-12-14 by agent (Dashboard remediation Part 1: manual-input ranges & general semester framing on `feature/p2-methodology-design`; Parts 2–4 await owner confirmation. Phase 4 gate still awaiting approval)._
+_Last updated: 2026-12-14 by agent (Dashboard remediation Part 2: API status feedback, plain copy, Predict hardening on `feature/p2-methodology-design`; Parts 3–4 await owner confirmation. Phase 4 gate still awaiting approval)._
 
 ## 1. Identity
 - Name: Basira (بصيرة) — Cost-Aware, Explainable Student Analytics Framework
@@ -146,6 +146,17 @@ _Last updated: 2026-12-14 by agent (Dashboard remediation Part 1: manual-input r
   user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-14 — Dashboard remediation Part 2 (owner instruction: Step A verify Part 1 +
+  API status, then Part 2 only): Step A confirmed Part 1 (`a041e21`+`ecf2c47`, guard tests
+  + build green) and found the summary-failure state mislabelled as scorer-unavailable
+  with raw setup paths, and `predict()` echoing backend `detail` (absolute paths) to users.
+  Part 2: `api.ts` maps failures to plain messages (unreachable/503/422/other, detail never
+  shown); App passes `unreachable`+retry to Predict and gains a top-bar Retry when endpoints
+  fail (`role=status` pill); backend `PredictorUnavailable` messages drop the absolute path;
+  plain copy across Predict (defaults, fairness, result/demo-cutoff labels, caveat), App
+  tab/chips/footer, preset text, Overview fairness/predictor card, ErrorBox hint (D-022
+  follow-up). Guard `tests/unit/test_dashboard_part2_cleanup.py` (RED first). Parts 3–4 NOT
+  started.
 - 2026-12-14 — Dashboard remediation Part 1 completion (stray-file step, owner re-issued
   Part 1): removed the untracked repo-root `Predict.tsx` stale copy (no `Predict.jsx`
   exists; verified nothing imports/builds it — only `App.tsx` → `./pages/Predict`,

@@ -497,7 +497,7 @@ export const PRESETS: Preset[] = [
   {
     id: "median",
     label: "Median profile",
-    description: "Locked-train medians and modes; the reference profile.",
+    description: "Typical starting values from the training data; the reference profile.",
     overrides: {},
   },
   {

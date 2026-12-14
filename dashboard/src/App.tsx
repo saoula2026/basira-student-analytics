@@ -37,7 +37,7 @@ const TABS = [
     icon: "pulse",
     title: "Score a demo profile",
     description:
-      "One profile at a time, scored by the RQ3-selected Logistic Regression trained on train rows only.",
+      "Enter one student's details manually to see the model's estimated dropout risk. Nothing is stored.",
   },
 ] as const satisfies ReadonlyArray<{
   id: string;
@@ -102,6 +102,9 @@ export default function App() {
     : errors.summary
       ? false
       : null;
+  // The summary request itself failed: we cannot know whether the scorer is
+  // available, so Predict must say "unreachable" — not "scorer unavailable".
+  const summaryUnreachable = !loading && !data.summary && Boolean(errors.summary);
 
   const overviewError = errors.summary ?? errors.fairness ?? errors.frontier;
   const performanceError =
@@ -139,6 +142,15 @@ export default function App() {
           </a>
           <div className="topbar-actions">
             <StatusPill tone={status.tone}>{status.label}</StatusPill>
+            {failedCount > 0 && !loading ? (
+              <button
+                type="button"
+                className="button ghost small"
+                onClick={() => void reload()}
+              >
+                Retry
+              </button>
+            ) : null}
             <span className="prototype-badge">Research prototype</span>
           </div>
         </div>
@@ -152,8 +164,8 @@ export default function App() {
           <div className="meta-chips">
             <span>UCI #697</span>
             <span>n = 3,630</span>
-            <span>30 cutoff features</span>
-            <span>test split locked</span>
+            <span>30 profile fields</span>
+            <span>test data held back</span>
           </div>
         </section>
 
@@ -253,7 +265,12 @@ export default function App() {
             tabIndex={0}
             className="tab-panel"
           >
-            <Predict ready={readiness} fairness={data.fairness} />
+            <Predict
+              ready={readiness}
+              unreachable={summaryUnreachable}
+              fairness={data.fairness}
+              onRetry={() => void reload()}
+            />
           </div>
         </main>
 
@@ -263,9 +280,8 @@ export default function App() {
             associational, not causal, and not automated decisions.
           </p>
           <p>
-            Data: committed Phase 2–4 report tables · scores use the completed-semester record
-            entered in Predict ·
-            see <code>reports/</code> for the underlying evidence.
+            Data: saved Phase 2–4 report tables · scores use the completed-semester record
+            entered in Predict · see the project reports for the underlying evidence.
           </p>
         </footer>
       </div>

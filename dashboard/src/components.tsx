@@ -115,7 +115,7 @@ export type Tone = "ok" | "warn" | "bad" | "neutral" | "brand";
 
 export function StatusPill({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
-    <span className={`status-pill ${tone}`}>
+    <span className={`status-pill ${tone}`} role="status">
       <span className="status-dot" aria-hidden="true" />
       {children}
     </span>
@@ -221,10 +221,7 @@ export function ErrorBox({
         <strong>{title}.</strong> {message}
         <div className="hint">
           {hint ?? (
-            <>
-              Start the API with <code>make api</code> (install <code>.[dev,ml,api]</code>{" "}
-              first), then retry. Read-only pages also need the committed report tables.
-            </>
+            <>Start the API server, then retry. (See the project README for the exact setup command.)</>
           )}
         </div>
         {onRetry ? (

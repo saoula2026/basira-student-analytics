@@ -154,8 +154,8 @@ class Predictor:
             return self._pipeline
         if not self.data_path.is_file():
             raise PredictorUnavailable(
-                f"training data not found: {self.data_path}. "
-                "Place the UCI #697 CSV there or set BASIRA_DATA_PATH."
+                "training data not found. Place the UCI #697 CSV at the "
+                "configured data path or set BASIRA_DATA_PATH."
             )
         try:
             from basira.data.loaders import load_uci697_dropout
@@ -171,9 +171,7 @@ class Predictor:
             split = stratified_split(features, target, test_size=0.2, seed=SEED)
             self._pipeline = build_model(SELECTED_MODEL).fit(split.X_train, split.y_train)
         except Exception as exc:
-            raise PredictorUnavailable(
-                f"failed to prepare the predictor from {self.data_path}: {exc}"
-            ) from exc
+            raise PredictorUnavailable(f"failed to prepare the predictor: {exc}") from exc
         return self._pipeline
 
     @staticmethod
