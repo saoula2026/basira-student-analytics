@@ -1,0 +1,6 @@
+experiment_id: v2_oof_persistence_v1
+seed: 42
+data_path: data/raw/uci_697/data.csv
+phase2_run: experiments/runs/phase2_baselines_v1-seed42
+models: [logistic_regression, random_forest, xgboost]
+n_splits: 5

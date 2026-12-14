@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import pandas as pd
 
-from basira.evaluation.metrics import compute_metrics, reliability_curve
+from basira.evaluation.metrics import (
+    compute_metrics,
+    reliability_curve,
+    threshold_for_min_cost,
+)
 
 _METRIC_COLUMNS = ["accuracy", "macro_f1", "precision_pos", "recall_pos"]
 _DEFAULT_CI_METRICS = (
@@ -450,3 +455,117 @@ def subgroup_calibration(
             )
 
     return pd.DataFrame(summary_rows), pd.DataFrame(bin_rows)
+
+
+# --- V2 Stage C: OOF persistence + cross-fitted calibration/thresholds (D-025) ---
+# These helpers are cross-fitted by construction: the calibrator/threshold
+# scored on fold k is fitted on the other folds only. Fitting a calibrator on
+# OOF scores and evaluating it on the same rows would be leakage; the helpers
+# here exist so callers cannot accidentally do that.
+
+
+def _validate_fold_inputs(
+    y_true: np.ndarray,
+    scores: np.ndarray,
+    folds: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    y_values = np.asarray(y_true).astype(int)
+    score_values = np.asarray(scores, dtype=float)
+    fold_values = np.asarray(folds)
+    if not (len(y_values) == len(score_values) == len(fold_values)):
+        raise ValueError("y_true, scores, and folds must have the same length")
+    if len(y_values) == 0:
+        raise ValueError("y_true must contain at least one row")
+    if len(np.unique(fold_values)) < 2:
+        raise ValueError("at least two folds are required for cross-fitting")
+    return y_values, score_values, fold_values
+
+
+def build_oof_frame(
+    *,
+    row_ids: Sequence[Any],
+    y_true: np.ndarray,
+    scores: np.ndarray,
+    folds: np.ndarray,
+    model: str,
+) -> pd.DataFrame:
+    """Persist OOF predictions linked to row identity, model, and fold.
+
+    Returns ``row_id, model, fold, y_true, score`` sorted by fold then row.
+    Row ids must be unique so every persisted score traces to exactly one
+    original (locked-train) row.
+    """
+    ids = list(row_ids)
+    y_values, score_values, fold_values = _validate_fold_inputs(y_true, scores, folds)
+    if len(ids) != len(y_values):
+        raise ValueError("row_ids, y_true, scores, and folds must have the same length")
+    if len(set(ids)) != len(ids):
+        raise ValueError("row_ids must be unique")
+    frame = pd.DataFrame(
+        {
+            "row_id": ids,
+            "model": str(model),
+            "fold": fold_values,
+            "y_true": y_values,
+            "score": score_values,
+        }
+    )
+    return frame.sort_values(["fold", "row_id"], kind="mergesort").reset_index(drop=True)
+
+
+def _logit(probabilities: np.ndarray) -> np.ndarray:
+    clipped = np.clip(np.asarray(probabilities, dtype=float), 1e-6, 1.0 - 1e-6)
+    return np.log(clipped / (1.0 - clipped))
+
+
+def cross_fitted_platt_scores(
+    y_true: np.ndarray,
+    scores: np.ndarray,
+    folds: np.ndarray,
+) -> np.ndarray:
+    """Platt-calibrate scores with a calibrator fitted without each row's fold.
+
+    For fold k, a logistic regression on ``logit(score)`` is fitted on the
+    other folds' (score, label) pairs and applied to fold k. The result is a
+    calibrated score per row that never used its own fold for fitting.
+    """
+    from sklearn.linear_model import LogisticRegression
+
+    y_values, score_values, fold_values = _validate_fold_inputs(y_true, scores, folds)
+    logits = _logit(score_values).reshape(-1, 1)
+    calibrated = np.empty(len(score_values), dtype=float)
+    for fold in np.unique(fold_values):
+        held_out = fold_values == fold
+        fit_mask = ~held_out
+        if len(np.unique(y_values[fit_mask])) < 2:
+            raise ValueError("cross-fitting requires both classes outside each held-out fold")
+        calibrator = LogisticRegression(max_iter=1000)
+        calibrator.fit(logits[fit_mask], y_values[fit_mask])
+        calibrated[held_out] = calibrator.predict_proba(logits[held_out])[:, 1]
+    return calibrated
+
+
+def cross_fitted_thresholds(
+    y_true: np.ndarray,
+    scores: np.ndarray,
+    folds: np.ndarray,
+    *,
+    fn_fp_ratio: float = 1.0,
+) -> tuple[np.ndarray, dict[Any, float]]:
+    """Select one cost-optimal threshold per fold from the other folds only.
+
+    Returns ``(per-row threshold, {fold: threshold})``. Thresholds are the
+    ``threshold_for_min_cost`` optima on the complement folds, so scoring
+    fold k never uses fold k labels for selection.
+    """
+    y_values, score_values, fold_values = _validate_fold_inputs(y_true, scores, folds)
+    per_row = np.empty(len(score_values), dtype=float)
+    by_fold: dict[Any, float] = {}
+    for fold in np.unique(fold_values):
+        held_out = fold_values == fold
+        threshold, _cost = threshold_for_min_cost(
+            y_values[~held_out], score_values[~held_out], fn_fp_ratio=fn_fp_ratio
+        )
+        by_fold[fold.item() if hasattr(fold, "item") else fold] = float(threshold)
+        per_row[held_out] = float(threshold)
+    return per_row, by_fold

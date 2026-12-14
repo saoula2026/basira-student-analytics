@@ -318,7 +318,7 @@ selection, calibration, or primary claims.
 - Acceptance: branch/tag pushed and verified remotely; V1 artefacts untouched.
 
 ### T-502 Stage C — OOF persistence + cross-fitted calibration helpers (to do)
-- Phase: V2 — Status: doing
+- Phase: V2 — Status: done
 - Goal: Persist row-linked OOF predictions (`v2_oof_predictions.csv`); add cross-fitted
   Platt/threshold helpers to `fairness.py`; leakage tests prove held-out-fold invariance.
 - Acceptance: persisted scores reproduce V1 fairness screen exactly; `run_phase4_fairness.py` unchanged; tests pass.

@@ -170,6 +170,13 @@ encoding:
 	cp $(ENCODING_RUN)/summary.csv reports/tables/p3_encoding_summary.csv
 	cp $(ENCODING_RUN)/deltas.csv reports/tables/p3_encoding_deltas.csv
 
+V2_OOF_RUN ?= experiments/runs/v2_oof_persistence_v1-seed42
+
+v2-oof:
+	$(PY) scripts/run_v2_oof_persistence.py --config experiments/configs/v2_oof_persistence.yaml
+	cp $(V2_OOF_RUN)/oof_predictions.csv reports/tables/v2_oof_predictions.csv
+	@echo "V2-OOF: persisted OOF predictions copied to reports/tables/v2_oof_predictions.csv"
+
 train:
 	@echo "No standalone train target; use: make phase2 (locked-split baselines)"
 	@exit 0
