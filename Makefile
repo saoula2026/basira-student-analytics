@@ -201,6 +201,18 @@ v2-models:
 	cp $(V2_MODELS_RUN)/oof_by_strategy.csv reports/tables/v2_oof_by_strategy.csv
 	@echo "V2-MODELS: tables copied; report at reports/v2_model_comparison.md"
 
+V2_TRANSFER_RUN ?= experiments/runs/v2_transfer_v1-seed42
+
+v2-transfer:
+	$(PY) scripts/run_v2_transfer.py --config experiments/configs/v2_transfer.yaml
+	cp $(V2_TRANSFER_RUN)/dictionary.csv reports/tables/v2_transfer_dictionary.csv
+	cp $(V2_TRANSFER_RUN)/mapping_confidence.csv reports/tables/v2_transfer_mapping_confidence.csv
+	cp $(V2_TRANSFER_RUN)/transfer.csv reports/tables/v2_transfer_results.csv
+	cp $(V2_TRANSFER_RUN)/transfer_calibration.csv reports/tables/v2_transfer_calibration.csv
+	cp $(V2_TRANSFER_RUN)/transfer_subgroups.csv reports/tables/v2_transfer_subgroups.csv
+	cp $(V2_TRANSFER_RUN)/shift.csv reports/tables/v2_transfer_shift.csv
+	@echo "V2-TRANSFER: tables copied; report at reports/v2_transfer.md"
+
 train:
 	@echo "No standalone train target; use: make phase2 (locked-split baselines)"
 	@exit 0

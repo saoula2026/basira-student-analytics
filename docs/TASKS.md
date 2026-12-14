@@ -336,7 +336,7 @@ selection, calibration, or primary claims.
 - Acceptance: subgroup thresholds diagnostic only; adoption judged under the cost rule.
 
 ### T-505 Stage F — OULAD transfer formalization (to do)
-- Phase: V2 — Status: todo (depends T-502)
+- Phase: V2 — Status: done
 - Goal: Data dictionary, confidence-graded mapping, transfer calibration, subgroup transfer,
   diagnostic recalibration; `reports/v2_transfer.md`. No merge.
 - Acceptance: every mapping graded; five-feature limitations stated.

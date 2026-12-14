@@ -1,0 +1,14 @@
+field,source_file,type,harmonized_feature,cutoff_rule
+num_of_prev_attempts,studentInfo.csv,numeric,—,assessments due and submitted on/before 50% of module-presentation length
+studied_credits,studentInfo.csv,numeric,study_load,assessments due and submitted on/before 50% of module-presentation length
+early_assessments,studentAssessment.csv (aggregated pre-cutoff),numeric,—,assessments due and submitted on/before 50% of module-presentation length
+early_mean_score,studentAssessment.csv (aggregated pre-cutoff),numeric,early_score,assessments due and submitted on/before 50% of module-presentation length
+early_min_score,studentAssessment.csv (aggregated pre-cutoff),numeric,—,assessments due and submitted on/before 50% of module-presentation length
+early_pass_rate,studentAssessment.csv (aggregated pre-cutoff),numeric,early_pass_rate,assessments due and submitted on/before 50% of module-presentation length
+early_on_time_share,studentAssessment.csv (aggregated pre-cutoff),numeric,—,assessments due and submitted on/before 50% of module-presentation length
+gender,studentInfo.csv,categorical,—,assessments due and submitted on/before 50% of module-presentation length
+region,studentInfo.csv,categorical,—,assessments due and submitted on/before 50% of module-presentation length
+highest_education,studentInfo.csv,categorical,—,assessments due and submitted on/before 50% of module-presentation length
+imd_band,studentInfo.csv,categorical,—,assessments due and submitted on/before 50% of module-presentation length
+age_band,studentInfo.csv,categorical,age,assessments due and submitted on/before 50% of module-presentation length
+disability,studentInfo.csv,categorical,support_need,assessments due and submitted on/before 50% of module-presentation length
