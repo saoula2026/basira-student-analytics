@@ -21,6 +21,8 @@ with a FastAPI + React decision-support dashboard (English/Arabic, RTL, light/da
 the V2 research track (train-only nested evaluation) and Phase 5 documentation/QA
 pass are complete. Results below always state their evaluation protocol.
 
+![Predict — submitted result: 20.0% estimated dropout risk, below the demo cutoff](assets/screenshots/phase5_predict_en.png)
+
 ## Why Basira exists — the philosophy
 
 Educational institutions need early-warning systems, but most ML solutions are
@@ -115,15 +117,26 @@ is now surfaced explicitly in the API contract instead of hidden.
 ![Overview](assets/screenshots/phase5_overview_en.png)
 ![Performance](assets/screenshots/phase5_performance_en.png)
 ![Explanations](assets/screenshots/phase5_explanations_en.png)
-![Predict — submitted result](assets/screenshots/phase5_predict_en.png)
 
 The dashboard is bilingual (English/Arabic with full RTL), light/dark aware, and
 designed for human review: scores are associational estimates with explicit
 caveats, near-threshold uncertainty is flagged, unsupported inputs are surfaced,
-and the fairness gap is disclosed next to every score. Additional captures
+and the fairness gap is disclosed next to every score. The Predict result shown at the top of this README is captured from the same live session. Additional captures
 (Arabic RTL, dark theme, mobile) are in [`assets/screenshots/`](assets/screenshots/).
 
 ## Architecture
+
+```mermaid
+flowchart LR
+  A[UCI #697 raw CSV<br/>local · CC BY 4.0] --> B[Schema validation]
+  B --> C[30-feature prediction point<br/>end of 1st semester]
+  C --> D[Stratified split · seed 42<br/>hash-verified]
+  D --> E[Train-only preprocessing]
+  E --> F[LogReg to RF to XGBoost<br/>cost-aware selection]
+  F --> G[SHAP attribution<br/>non-causal]
+  F --> H[FastAPI + React dashboard<br/>EN/AR · RTL · light/dark]
+  I[OULAD] -.->|cross-dataset eval only, never merged| F
+```
 
 ```text
 UCI #697 (raw CSV, local) ──► schema validation ──► 30-feature prediction point
@@ -206,6 +219,12 @@ scripts/        verification checks and experiment runners
 | [Decisions](docs/DECISIONS.md) | D-001…D-026 — the project's decision record |
 | [Ethics](docs/ETHICS.md) | Privacy, fairness, intended use |
 | [Roadmap](docs/ROADMAP.md) | Phases and definitions of done |
+
+## Citation
+
+If you use Basira in research, please cite the software via [`CITATION.cff`](CITATION.cff)
+(GitHub's *Cite this repository* button reads it). No DOI has been assigned;
+please do not invent one — cite the repository and version (v0.2.0) instead.
 
 ## License
 
