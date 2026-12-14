@@ -1,0 +1,9 @@
+experiment_id: rq1_outliers_v1
+seed: 42
+data_path: data/raw/uci_697/data.csv
+test_size: 0.2
+cv: { n_splits: 5, seeds: [42, 43, 44] }
+models: [logistic_regression, random_forest, xgboost]
+detectors: [none, isolation_forest, pca_dbscan]
+contamination: 0.05
+dbscan: { variance: 0.90, min_samples: 5, eps_quantile: 0.95 }

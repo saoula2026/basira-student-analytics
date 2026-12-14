@@ -1,0 +1,9 @@
+experiment_id: v2_transfer_v1
+seed: 42
+data_path: data/raw/uci_697/data.csv
+phase2_run: experiments/runs/phase2_baselines_v1-seed42
+oulad_dir: data/external/oulad
+test_size: 0.2
+cutoff_fraction: 0.5
+bootstrap:
+  n_resamples: 1000

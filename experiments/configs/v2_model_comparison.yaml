@@ -1,0 +1,33 @@
+experiment_id: v2_model_comparison_v1
+seed: 42
+data_path: data/raw/uci_697/data.csv
+phase2_run: experiments/runs/phase2_baselines_v1-seed42
+models: [logistic_regression, random_forest, xgboost]
+outer_splits: 5
+inner_splits: 3
+paired_resamples: 1000
+gap_resamples: 500
+latency_repeats: 10
+probe_rows: 500
+candidates:
+  logistic_regression:
+    - {C: 0.1}
+    - {C: 1.0}
+    - {C: 10.0}
+    - {C: 0.1, class_weight: balanced}
+    - {C: 1.0, class_weight: balanced}
+    - {C: 10.0, class_weight: balanced}
+  random_forest:
+    - {n_estimators: 300}
+    - {n_estimators: 300, max_depth: 8}
+    - {n_estimators: 300, max_depth: 16}
+    - {n_estimators: 500}
+    - {n_estimators: 300, max_depth: 8, min_samples_leaf: 2}
+    - {n_estimators: 200, max_depth: 12}
+  xgboost:
+    - {learning_rate: 0.05, max_depth: 4}
+    - {learning_rate: 0.05, max_depth: 3}
+    - {learning_rate: 0.1, max_depth: 4}
+    - {learning_rate: 0.03, max_depth: 4}
+    - {learning_rate: 0.05, max_depth: 6}
+    - {learning_rate: 0.1, max_depth: 3}

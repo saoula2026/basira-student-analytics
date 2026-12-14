@@ -1,0 +1,7 @@
+experiment_id: v2_robustness_v1
+seed: 42
+data_path: data/raw/uci_697/data.csv
+phase2_run: experiments/runs/phase2_baselines_v1-seed42
+model: logistic_regression
+n_splits: 5
+noise_levels: [0.05, 0.10, 0.20]

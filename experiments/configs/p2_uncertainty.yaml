@@ -1,0 +1,13 @@
+experiment_id: p2_uncertainty_v1
+seed: 42
+data_path: data/raw/uci_697/data.csv
+phase2_run: experiments/runs/phase2_baselines_v1-seed42
+models: [logistic_regression, random_forest, xgboost]
+paired_metrics: [macro_f1, pr_auc, recall_pos, balanced_accuracy]
+bootstrap:
+  n_resamples: 2000
+  seed: 42
+cost:
+  ratios: [1, 3, 5, 10]
+  threshold: 0.5
+oof_folds: 5

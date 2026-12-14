@@ -19,3 +19,32 @@ Define a simple, documented rule in `docs/MODEL_SELECTION.md`:
 - Calibration (Brier score, calibration curve): important for risk scores.
 - Stability: mean ± std across seeds/folds; confidence intervals via bootstrap.
 - Fairness check (light): performance by subgroup where attributes exist; report, do not hide.
+
+
+## Finalized rule (as implemented)
+
+> Finalized in Phase 5. The brief-era rule above (§6.2–6.3) is retained as the
+> origin of the implemented procedure; this section records what was actually run.
+
+- **Selection rule (RQ3, implemented in `src/basira/evaluation/selection.py`):**
+  among baseline candidates, select the **cheapest within 1 std** (cheapest model within 1 std of the best
+  training-CV macro-F1** (cost = fit time / serialized size / latency / interpretability).
+  Result: **Logistic Regression** selected; RF and XGBoost gains were within noise.
+- **Metrics actually reported:** macro-F1, balanced accuracy, PR-AUC, ROC-AUC,
+  per-class precision/recall/F1, Brier score, log-loss, reliability ECE/MCE,
+  bootstrap CIs (evaluation-sample, fixed-fit), paired differences, and FN:FP
+  relative-cost ratios 1/3/5/10 (no institutional cost claim).
+- **Measured costs (full-train refits, V2 Stage E):** LR ≈ 8.9 KB, 0.10 s fit,
+  0.022 ms/row; XGBoost ≈ 461 KB, 0.40 s, 0.021 ms/row; Random Forest ≈ 37.9 MB,
+  0.95 s, 0.307 ms/row. Single-machine measurements.
+- **V2 equal-budget re-check (D-025):** outer cross-fitted comparison of baseline /
+  class-weighted / tuned (6 pre-registered candidates per model) / cross-fitted
+  Platt-calibrated strategies found **no intervention** with a paired macro-F1 CI
+  excluding zero; weighting significantly worsened Brier for LR. **Not adopted:**
+  class weighting, tuning, and calibration changes (sole exception noted for the
+  record: calibrated RF probabilities improved Brier, rejected on cost — see
+  `reports/v2_model_comparison.md`). Baseline LR (refined encoding, D-019) remains
+  the selected model. "Equal budget" here means equal candidate/evaluation
+  effort, not equal wall-clock runtime.
+- **Fairness screen role:** subgroup metrics are a disclosure/screening diagnostic
+  (train OOF), never a selection or threshold-tuning input (see D-026).
