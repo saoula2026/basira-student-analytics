@@ -1,6 +1,6 @@
 # PROJECT MEMORY — Basira
 
-_Last updated: 2026-12-14 by agent (V2 Stages A-H complete on `feature/p2-methodology-design`: train-only nested evaluation, no intervention adopted, additive product contract; final report `reports/v2_final_execution_report.md`. Phase 4 APPROVED by owner 2026-12-14 (gate closure note; M3-M5 outstanding non-blocking; Phase 5 not started)._
+_Last updated: 2026-12-14 by agent (V2 Stages A-H complete on `feature/p2-methodology-design`: train-only nested evaluation, no intervention adopted, additive product contract; final report `reports/v2_final_execution_report.md`. Phase 5 complete (PASS WITH NON-CRITICAL ISSUES; `reports/v2_phase5_final_report.md`). Phase 6 not started)._
 
 ## 1. Identity
 - Name: Basira (بصيرة) — Cost-Aware, Explainable Student Analytics Framework
@@ -17,9 +17,11 @@ _Last updated: 2026-12-14 by agent (V2 Stages A-H complete on `feature/p2-method
 - Model-agnostic: OpenCode is the only LLM gateway; no provider/model dependency in code.
 
 ## 3. Current state
-- Phase: 4 (Product) — Phase 3 gate approved 2026-12-13; **Phase 4 gate APPROVED by owner
-  2026-12-14** (closure note in `reports/gate_phase_4.md`; M3-M5 outstanding non-blocking).
-  Phase 5 not started — requires separate owner instruction.
+- Phase: 5 (Documentation & polish) — **complete 2026-12-14**: README/MODEL_SELECTION/
+  ARCHITECTURE/DECISIONS finalized (D-026 fairness decision), 8 live dashboard screenshots
+  + browser QA (M3 browser part closed), timed stranger test ≈12.3 min, dev-clone test-guard
+  regression found+fixed (`fde1eb9`). Gate: PASS WITH NON-CRITICAL ISSUES (M4/M5 + no GIF
+  remain documented). Phase 6 not started — requires separate owner instruction.
 - Done: UCI #697 selected (D-009), audit + strict pandera schema, unified loader/mapping/
   validation APIs with leakage-safety tests, OULAD mapping draft (no merge), consolidated QA
   report (`reports/qa/qa_report.json` + HTML), clean-clone `make verify` (exact HEAD 6034ff1
@@ -156,6 +158,17 @@ _Last updated: 2026-12-14 by agent (V2 Stages A-H complete on `feature/p2-method
   user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-14 — Phase 5 executed end-to-end (T-601..T-605) after Phase 4 approval:
+  docs finalized (README results/screenshots/limitations, MODEL_SELECTION implemented
+  rule + V2 outcomes, ARCHITECTURE corrected to shipped reality, D-026 fairness
+  decision), guard test `test_phase5_docs.py` (RED->GREEN), 8 Playwright live
+  screenshots (EN tabs, Predict submit 20.0%, AR RTL, dark, mobile; 0 console errors),
+  timed stranger test (local-path clone @ca61c7d: setup 163s + ml/api install 553s +
+  build 8s ~= 12.3min < 15min criterion, caches warm disclosed). Independent QA caught
+  dev-only clone verify failure (missing sklearn importorskip in V2 tests) — fixed
+  test-only (`fde1eb9`); clone then 178 passed/32 skipped. Final:
+  `reports/v2_phase5_final_report.md` — PASS WITH NON-CRITICAL ISSUES (M4/M5 remain,
+  no GIF/video). Phase 6 not started; no merge performed.
 - 2026-12-14 — Phase 4 APPROVED by owner after evidence-based review (reviewer
   recommendation: APPROVED; minor findings M1-M5). Documentation-only cleanup commit:
   M1 corrected (largest macro-F1 point gain = weighted RF +0.0029; no-adoption

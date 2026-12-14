@@ -56,10 +56,13 @@
   clone still passes `make verify` (API/ml tests skip).
 
 ## Phase 5 — Documentation & polish (week 6–7)
-- [ ] README with architecture diagram, results, screenshots, limitations.
-- [ ] `MODEL_SELECTION.md`, `ARCHITECTURE.md`, `DECISIONS.md` final.
-- [ ] Short demo video / GIF; optional technical write-up.
+- [x] README with architecture diagram, results, screenshots, limitations.
+- [x] `MODEL_SELECTION.md`, `ARCHITECTURE.md`, `DECISIONS.md` final.
+- [x] Short demo video / GIF; optional technical write-up. — Screenshots delivered
+  (`reports/figures/phase5_screenshots/`); GIF/video deferred as optional (see final report).
 - **Done when:** a stranger can understand, run, and evaluate the project in 15 minutes.
+  — Met: timed fresh-clone stranger test ≈12.3 min clone→demo-ready on this lab
+  (see `reports/v2_phase5_final_report.md`); Phase 5 gate: PASS WITH NON-CRITICAL ISSUES.
 
 ## Phase 6 — Optional production steps
 Docker, PostgreSQL, authentication, logging/monitoring, CI/CD, deployment. Not required for MVP.
