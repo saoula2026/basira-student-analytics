@@ -357,3 +357,38 @@ selection, calibration, or primary claims.
 - Phase: V2 — Status: done (`reports/v2_final_execution_report.md`)
 - Goal: `reports/v2_final_execution_report.md` + V1-integrity re-verification vs checkpoint tag.
 - Acceptance: stages, configs, results/uncertainty, tests, commits, limitations, recommendations.
+
+## Phase 5 — Documentation & polish (owner-approved scope: ROADMAP Phase 5 + gate §6)
+
+### T-601 README polish + 15-minute stranger test
+- Phase: 5 — Status: done
+- Goal: README with architecture, results, screenshots, limitations; timed fresh-clone
+  stranger test (clone → verify → demo build) recorded in the Phase 5 final report.
+- Acceptance: status/decision ranges current; results + screenshots + limitations present;
+  guard test `tests/unit/test_phase5_docs.py` green.
+
+### T-602 Dashboard screenshots + browser QA
+- Phase: 5 — Status: done
+- Goal: Live captures of all four tabs (EN), Arabic RTL, dark theme, mobile; interaction
+  checks (tabs, language/theme toggles, Predict submit) via headless browser.
+- Acceptance: PNGs committed under `reports/figures/phase5_screenshots/`; closes the
+  M3 browser-QA part of the Phase 4 review (clean-clone aspect via T-601).
+
+### T-603 Docs finalization (MODEL_SELECTION / ARCHITECTURE / DECISIONS)
+- Phase: 5 — Status: done
+- Goal: Finalize implemented selection rule + V2 outcomes; correct ARCHITECTURE tree/tech
+  to shipped reality; decision index current through D-026.
+- Acceptance: guard test green; no invented components/dependencies claimed.
+
+### T-604 Fairness follow-up decision
+- Phase: 5 — Status: done (D-026)
+- Goal: Decide scope-or-defer for a dedicated subgroup study; align dashboard copy.
+- Acceptance: D-026 recorded (diagnosed-and-tested via V2 D/E; no subgroup thresholds);
+  dashboard disclosure verified present and accurate (no copy change required).
+
+### T-605 Phase 5 gate + final report
+- Phase: 5 — Status: done
+- Goal: `reports/v2_phase5_final_report.md` + gate assessment (PASS / PASS WITH
+  NON-CRITICAL ISSUES / BLOCKED); roadmap/tasks/memory synchronized.
+- Acceptance: full `make verify` + dashboard build green at HEAD; V1 integrity intact;
+  branch pushed; Phase 6 not started.

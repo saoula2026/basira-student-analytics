@@ -574,3 +574,28 @@
   0.315, scholarship-ablation narrows the recall gap -0.395 -> -0.326 at macro-F1
   0.878 -> 0.872, and holder dropouts are never outlier-flagged. See
   `reports/v2_fairness_diagnosis.md`.
+
+## D-026 Fairness follow-up: diagnosis-complete, no subgroup thresholds (Phase 5, T-604)
+- Date: 2026-12-14
+- Status: accepted (Phase 5 gate §6 item 4 decision; evidence in V2 Stages D/E)
+- Context: The Phase 4 gate (§5/§6) required an owner decision on a dedicated
+  fairness study for the Scholarship-holder recall gap (train OOF 0.454 vs 0.848).
+  V2 Stage D diagnosed the gap and Stage E tested interventions leak-free; both
+  completed before this decision was needed.
+- Decision:
+  - The dedicated follow-up is **closed as diagnosed-and-tested**: the gap is
+    substantially a within-holder ranking limitation (holder ROC-AUC ≈0.83 vs
+    ≈0.94 for every strategy), not explained by calibration or weighting.
+  - **No intervention adopted** (weighting/tuning/calibration tested in Stage E;
+    see `reports/v2_model_comparison.md`). Baseline LR retained.
+  - **No per-group thresholds** are deployed or proposed. The gap remains
+    disclosed in the product (Overview fairness table + Predict advisory) as a
+    screening signal requiring human review, per D-017/D-018.
+  - Reopening requires a formal fairness policy framework (decision costs,
+    legal/ethics review, human-oversight/appeal route) and new evidence
+    (e.g. richer features or new cohorts) — a separate approved decision.
+- Consequences: dashboard copy needs no change (disclosure already present and
+  accurate); the gap must not be described as resolved in any product claim;
+  Phase 6 production steps, if ever approved, must include this policy work first.
+- Revisit when: a formal fairness policy process is commissioned, or new
+  cohort/feature evidence with a pre-registered protocol is approved.

@@ -83,18 +83,21 @@ basira-student-analytics/
 │   │   └── outliers.py         # Isolation Forest + PCA/DBSCAN detectors
 │   ├── models/
 │   │   └── baselines.py        # LogReg / RF / XGBoost factory + train-CV tuning
-│   ├── evaluation/             # metrics, costs, selection, fairness, sensitivity, protocol
+│   ├── evaluation/             # metrics, costs, selection, fairness (+diagnostics/comparison/robustness), protocol
 │   ├── explain/
 │   │   └── shap_analysis.py    # SHAP aggregation, normalized shares, stability, case selection
 │   ├── pipelines/              # splitting (locked split + CV) and preprocessing (refined/legacy encoding)
 │   ├── reporting/              # eda, plots (canonical MODEL_COLORS), qa reports
 │   └── api/                    # FastAPI app/schemas/service over committed tables
-├── dashboard/                  # React (Vite + TypeScript)
+├── dashboard/                  # React (Vite 5 + TypeScript, hand-written CSS/SVG)
 │   ├── src/
-│   │   ├── pages/              # Overview, Risk, SHAP Explorer, Model Performance, Experiments
-│   │   ├── components/
-│   │   ├── api/
-│   │   └── hooks/
+│   │   ├── main.tsx, App.tsx   # entry + tab shell (ARIA tablist)
+│   │   ├── api.ts, data.ts     # typed API client (coded errors) + data hooks
+│   │   ├── connection.ts       # explicit connection-status pipeline layer (Part 2/3)
+│   │   ├── features.ts, codebook.ts  # Predict form specs + UCI codebook dropdowns
+│   │   ├── i18n.ts, preferences.tsx, format.ts  # EN/AR copy, lang/theme prefs, formatting
+│   │   ├── components.tsx, styles.css
+│   │   └── pages/              # Overview, Performance, Explanations, Predict
 │   └── package.json
 ├── experiments/
 │   ├── configs/                # YAML per experiment
@@ -127,16 +130,16 @@ Raw datasets → Validation → Unified schema → Preprocessing Pipeline
 
 | Layer | Choice | Reason |
 |---|---|---|
-| ML | scikit-learn, XGBoost, SHAP, imbalanced-learn | Standard, explainable |
+| ML | scikit-learn, XGBoost, SHAP (metrics implemented numpy-only) | Standard, explainable |
 | Data | pandas, pandera | Validation of schemas |
 | Tracking | YAML configs + CSV/JSON results (MLflow optional later) | Simplicity |
 | API | FastAPI + Pydantic | Matches existing experience |
-| Frontend | React + TypeScript + Vite + a chart lib (Recharts) | Matches existing experience |
+| Frontend | React + TypeScript + Vite; hand-written CSS/SVG charts (no router/chart deps) | Dep-light demo (D-017) |
 | Quality | pytest, ruff, mypy (light), pre-commit | Discipline |
 | Later | Docker, PostgreSQL, auth, CI/CD, monitoring | Not required for MVP |
 
 ## 4.4 Engineering conventions
-- Python 3.11+, formatted with ruff, line length 100.
+- Python 3.12 (uv), formatted with ruff, line length 100.
 - Conventional commits: `feat:`, `fix:`, `docs:`, `exp:`, `test:`, `refactor:`, `chore:`.
 - Branches: `main` (stable), `dev`, `feat/<name>`, `exp/<name>`.
 - One experiment = one YAML config + one results folder + one entry in DECISIONS.md if it changes direction.

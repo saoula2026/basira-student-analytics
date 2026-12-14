@@ -7,9 +7,10 @@ risk detection, paired with a FastAPI + React decision-support dashboard. It is 
 **production-oriented research prototype** — not "production-ready" — built on public datasets
 with honest reporting of limits.
 
-**Status:** Phases 0–3 complete (methodology core + RQ1–RQ5 research value); Phase 4 product
-demo complete (FastAPI + React dashboard + fairness screen — see `reports/gate_phase_4.md`,
-approval pending). Phase 5 documentation polish is next.
+**Status:** Phases 0–4 complete — **Phase 4 APPROVED by owner 2026-12-14**
+(`reports/gate_phase_4.md` closure note); V2 research track complete (D-025,
+`reports/v2_final_execution_report.md`); Phase 5 documentation polish complete (this tree).
+Phase 4 approval is separate from any merge/release decision; no merge has been performed.
 
 ## Why Basira
 
@@ -35,6 +36,40 @@ complex to deploy and justify, or too opaque to trust. Basira focuses on a metho
 | RQ5 | Can SHAP produce actionable insights for decision-makers (as hypotheses, not causes)? |
 
 Details: [`docs/RESEARCH_QUESTIONS.md`](docs/RESEARCH_QUESTIONS.md).
+
+## Results (headline, with caveats)
+
+Full evidence: `reports/gate_phase_4.md`, `reports/v2_*.md`, `reports/v2_final_execution_report.md`.
+
+- **V1 (Phases 2–3):** Logistic Regression selected under the
+  cheapest-within-1-std cost rule (RQ3). Historical locked-test macro-F1 ≈ 0.891
+  (LR/RF/XGBoost 0.891–0.894, CIs overlapping). RQ1: outlier removal — no gain beyond
+  fold noise. RQ2: OULAD transfer drops modestly, no merge (D-016). RQ4/RQ5: SHAP
+  stable, first-semester approved units dominant, non-causal caveats throughout.
+- **Evaluation integrity caveat:** the 726-row locked set was scored repeatedly in
+  V1 and is now classified **potentially compromised / uncertain** (D-025). It is
+  not a pristine untouched test set, and no V2 number uses it.
+- **V2 (train-only nested/cross-fitted OOF):** no intervention (class weighting,
+  6-candidate tuning, cross-fitted Platt calibration, encoding variants) earned
+  adoption over baseline LR — all paired macro-F1 CIs cross zero. The scholarship-
+  holder recall gap persists under every strategy (within-holder ranking
+  limitation; see `reports/v2_fairness_diagnosis.md` and D-026).
+- **Transfer:** zero-shot UCI→OULAD macro-F1 0.802 (within-OULAD 0.815) but poor
+  transfer calibration (ECE 0.108); diagnostic target recalibration barely helps.
+- **Robustness:** graceful degradation to 10% input noise; unseen categories are
+  scored-but-surfaced via the Stage H predict contract (`unsupported_features`).
+
+## Dashboard screenshots
+
+Captured from the live demo (current HEAD; see Phase 5 report for capture protocol):
+
+![Overview (EN)](reports/figures/phase5_screenshots/phase5_overview_en.png)
+![Performance (EN)](reports/figures/phase5_screenshots/phase5_performance_en.png)
+![Explanations (EN)](reports/figures/phase5_screenshots/phase5_explanations_en.png)
+![Predict (EN)](reports/figures/phase5_screenshots/phase5_predict_en.png)
+
+Additional captures (Arabic RTL, dark theme, mobile) live alongside these files in
+`reports/figures/phase5_screenshots/`.
 
 ## Architecture
 
@@ -110,7 +145,7 @@ reports/           figures, tables, gate reports
 - [`AGENTS.md`](AGENTS.md) — agent rules, skills policy, LLM/provider policy, verification gates
 - [`docs/AGENT_PROTOCOL.md`](docs/AGENT_PROTOCOL.md) — autonomous loop + phase gates
 - [`docs/GIT_FLOW.md`](docs/GIT_FLOW.md) — branches, Conventional Commits, PR rules
-- [`docs/DECISIONS.md`](docs/DECISIONS.md) — D-001 … D-017
+- [`docs/DECISIONS.md`](docs/DECISIONS.md) — D-001 … D-026
 - [`PROJECT_MEMORY.md`](PROJECT_MEMORY.md) — current state and session log
 
 ## Documentation
@@ -133,6 +168,17 @@ reports/           figures, tables, gate reports
 ## Limitations
 
 - Public datasets are small; results do not imply institution-level performance.
+- The 726-row locked set is classified potentially compromised / uncertain (D-025);
+  V2 evidence is train-only nested OOF, not fresh test-set evidence.
+- Scholarship-holder dropout recall is materially lower than non-holders (train OOF
+  0.454 vs 0.848) under every tested strategy; this gap is disclosed in the product
+  and is **not resolved** (see D-026). No per-group thresholds are applied.
+- Transfer probabilities do not carry to OULAD (zero-shot ECE 0.108); ranking
+  transfers better than calibrated probabilities, and two of five harmonized
+  mappings are low-confidence.
+- Backend does not range-reject numeric inputs (frontend range warnings only);
+  unseen categorical codes are ignored by the encoder but now surfaced as
+  `unsupported_features`. Some full-data codes are absent from locked-train support.
 - SHAP describes model behavior, not causes; explanations are hypotheses for intervention.
 - The dashboard supports human review; it must not trigger automated high-stakes decisions.
 - Local LLM inference on the lab is slow and optional; cloud models are the primary path.
