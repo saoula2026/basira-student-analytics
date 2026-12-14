@@ -476,3 +476,23 @@
   request failed; Predict pauses with a retry) from scorer-unavailable (server reachable,
   `prediction_ready` false). Frontend maps API failures to plain messages and never echoes
   backend `detail`; `PredictorUnavailable` messages no longer embed the absolute data path.
+
+## D-023 Dashboard language/theme preferences scoped to the app root (Part 3)
+- Date: 2026-12-14
+- Status: accepted (owner-approved dashboard remediation, Part 3 of 4)
+- Context: Part 3 adds Arabic RTL + dark mode strictly inside the dashboard. The
+  connection-status layer (`connection.ts`, pre-Part-3 step) must be consumed as-is.
+- Decision:
+  - `lang`/`dir`/`data-theme` are applied to the App root wrapper (`.dash-root`) only;
+    preferences persist in localStorage (`basira-lang`, `basira-theme`, initial theme from
+    `prefers-color-scheme`). `index.html` and anything outside `dashboard/` are untouched.
+  - Part 3 translates top-bar chrome + the full Predict surface (labels, hints, validation
+    messages, result/fairness copy). Overview/Performance/Explanations copy and API error
+    strings remain English until Part 4's semantic-glossary audit completes coverage.
+  - The connection pill label is localised at render time from `ConnectionStatus.kind`;
+    tone/predictor/unreachable fields are consumed unchanged from the layer.
+  - Dark mode is a scoped override block (`.dash-root[data-theme="dark"]`) plus logical
+    CSS properties (`text-align: start/end`, `border-inline-start`); light theme unchanged.
+- Consequences: Arabic users see Predict fully localised while research pages stay English
+  until Part 4; RTL arrow-key tab navigation follows the reversed visual order.
+- Revisit when: Part 4 completes the translation layer, or browser-based visual QA is run.

@@ -1,3 +1,5 @@
+import type { Lang } from "./i18n";
+
 export type FeatureKind = "numeric" | "categorical" | "binary";
 
 export type GroupId =
@@ -419,35 +421,52 @@ export const FEATURES: FeatureSpec[] = [
  * backend performs no range checks, so this is the only guard against
  * silently extrapolating an out-of-scale value (e.g. 100 on a 0-20 grade).
  */
-export function validateFeatureValue(feature: FeatureSpec, rawText: string): string | null {
+export function validateFeatureValue(
+  feature: FeatureSpec,
+  rawText: string,
+  lang: Lang = "en",
+): string | null {
+  const ar = lang === "ar";
   const text = rawText.trim();
   if (text === "") {
-    return `“${feature.label}” is required — enter a number.`;
+    return ar
+      ? `حقل «${feature.label}» مطلوب — أدخل رقمًا.`
+      : `“${feature.label}” is required — enter a number.`;
   }
   const value = Number(text);
   if (!Number.isFinite(value)) {
-    return `“${feature.label}” must be a number (got “${rawText}”).`;
+    return ar
+      ? `يجب أن يكون «${feature.label}» رقمًا (أدخلت «${rawText}»).`
+      : `“${feature.label}” must be a number (got “${rawText}”).`;
   }
   if (feature.integer && !Number.isInteger(value)) {
-    return `“${feature.label}” must be a whole number (got ${value}).`;
+    return ar
+      ? `يجب أن يكون «${feature.label}» عددًا صحيحًا (أدخلت ${value}).`
+      : `“${feature.label}” must be a whole number (got ${value}).`;
   }
   if (feature.max === 20 && value > 20) {
-    return (
-      `“${feature.label}” uses a 0–20 scale, so ${value} is out of range. ` +
-      "If your value is a percentage (0–100), convert it first: percentage ÷ 5 = grade /20."
-    );
+    return ar
+      ? `يستخدم «${feature.label}» مقياسًا من 0 إلى 20، لذا ${value} خارج النطاق. ` +
+          "إذا كان الرقم نسبة مئوية (0–100)، حوّله أولًا: النسبة ÷ 5 = الدرجة /20."
+      : `“${feature.label}” uses a 0–20 scale, so ${value} is out of range. ` +
+          "If your value is a percentage (0–100), convert it first: percentage ÷ 5 = grade /20.";
   }
   if (feature.max === 200 && value > 200) {
-    return (
-      `“${feature.label}” uses a 0–200 scale, so ${value} is out of range. ` +
-      "If your value is a percentage (0–100), convert it first: percentage × 2 = grade /200."
-    );
+    return ar
+      ? `يستخدم «${feature.label}» مقياسًا من 0 إلى 200، لذا ${value} خارج النطاق. ` +
+          "إذا كان الرقم نسبة مئوية (0–100)، حوّله أولًا: النسبة × 2 = الدرجة /200."
+      : `“${feature.label}” uses a 0–200 scale, so ${value} is out of range. ` +
+          "If your value is a percentage (0–100), convert it first: percentage × 2 = grade /200.";
   }
   if (feature.min !== undefined && value < feature.min) {
-    return `“${feature.label}” must be at least ${feature.min} (got ${value}).`;
+    return ar
+      ? `يجب ألا يقل «${feature.label}» عن ${feature.min} (أدخلت ${value}).`
+      : `“${feature.label}” must be at least ${feature.min} (got ${value}).`;
   }
   if (feature.max !== undefined && value > feature.max) {
-    return `“${feature.label}” must be at most ${feature.max} (got ${value}).`;
+    return ar
+      ? `يجب ألا يزيد «${feature.label}» عن ${feature.max} (أدخلت ${value}).`
+      : `“${feature.label}” must be at most ${feature.max} (got ${value}).`;
   }
   return null;
 }
@@ -457,7 +476,11 @@ export function validateFeatureValue(feature: FeatureSpec, rawText: string): str
  * observed in the dataset: the score would extrapolate beyond the data
  * the model was trained on. Returns null when there is nothing to warn.
  */
-export function rangeWarning(feature: FeatureSpec, rawText: string): string | null {
+export function rangeWarning(
+  feature: FeatureSpec,
+  rawText: string,
+  lang: Lang = "en",
+): string | null {
   if (feature.observedMin === undefined && feature.observedMax === undefined) {
     return null;
   }
@@ -473,12 +496,15 @@ export function rangeWarning(feature: FeatureSpec, rawText: string): string | nu
   const lo = feature.observedMin ?? "…";
   const hi = feature.observedMax ?? "…";
   if (feature.max === 200 && below) {
-    return (
-      `Below the dataset range (${lo}–${hi}). Is this a 0–100 percentage? ` +
-      "This field uses the 0–200 scale (percentage × 2)."
-    );
+    return lang === "ar"
+      ? `أقل من نطاق البيانات (${lo}–${hi}). هل أدخلت نسبة مئوية من 0 إلى 100؟ ` +
+          "هذا الحقل يستخدم مقياس 0–200 (النسبة × 2)."
+      : `Below the dataset range (${lo}–${hi}). Is this a 0–100 percentage? ` +
+          "This field uses the 0–200 scale (percentage × 2).";
   }
-  return `Outside the range seen in the dataset (${lo}–${hi}); the score may extrapolate.`;
+  return lang === "ar"
+    ? `خارج النطاق المشاهد في البيانات (${lo}–${hi})؛ قد يقدّر النموذج خارج نطاق بياناته.`
+    : `Outside the range seen in the dataset (${lo}–${hi}); the score may extrapolate.`;
 }
 
 export function demoProfile(): Record<string, number> {

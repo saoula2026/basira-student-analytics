@@ -42,8 +42,11 @@ def test_api_client_maps_errors_to_friendly_messages() -> None:
 def test_predict_distinguishes_unreachable_from_unavailable() -> None:
     predict = _text(PREDICT)
     app = _text(APP)
+    i18n = (SRC / "i18n.ts").read_text(encoding="utf-8")
     assert "unreachable" in predict
-    assert "Cannot reach the API" in predict
+    # Copy moved to the i18n dictionary in Part 3; Predict consumes it.
+    assert "Cannot reach the API server" in i18n
+    assert "t.predict.unreachableTitle" in predict
     assert "unreachable=" in app
     assert "onRetry" in predict
 
@@ -58,8 +61,11 @@ def test_predict_copy_is_plain_and_path_free() -> None:
         "p = {fmt",
     ):
         assert raw not in predict, raw
-    assert "demo cutoff" in predict
-    assert "estimated dropout risk" in predict
+    # English result copy now lives in the i18n dictionary (Part 3).
+    i18n = (SRC / "i18n.ts").read_text(encoding="utf-8")
+    assert "demo cutoff" in i18n
+    assert "estimated dropout risk" in i18n
+    assert "t.predict.demoCutoff" in predict
 
 
 def test_app_and_preset_copy_is_plain() -> None:

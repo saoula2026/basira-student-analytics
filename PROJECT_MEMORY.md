@@ -1,6 +1,6 @@
 # PROJECT MEMORY — Basira
 
-_Last updated: 2026-12-14 by agent (Dashboard remediation Part 2: API status feedback, plain copy, Predict hardening on `feature/p2-methodology-design`; Parts 3–4 await owner confirmation. Phase 4 gate still awaiting approval)._
+_Last updated: 2026-12-14 by agent (Dashboard remediation Part 3: Arabic RTL + dark mode, dashboard-scoped, on `feature/p2-methodology-design`; Part 4 awaits owner confirmation. Phase 4 gate still awaiting approval)._
 
 ## 1. Identity
 - Name: Basira (بصيرة) — Cost-Aware, Explainable Student Analytics Framework
@@ -146,6 +146,19 @@ _Last updated: 2026-12-14 by agent (Dashboard remediation Part 2: API status fee
   user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-14 — Dashboard remediation Part 3 (owner-approved, one part per turn): Arabic
+  RTL + English and light/dark themes scoped to the dashboard root wrapper (`.dash-root`
+  carries `lang`/`dir`/`data-theme`; `index.html` untouched). New `i18n.ts` dictionary +
+  `preferences.tsx` (localStorage `basira-lang`/`basira-theme`, system-scheme initial
+  theme); top-bar language/theme controls; Predict fully localised incl. Arabic feature
+  labels/hints/options and bilingual validation messages (`features.ts` `lang` param);
+  pill label localised from `ConnectionStatus.kind` with the layer consumed as-is
+  (connection guard updated). Dark mode = scoped override block (tokens + tinted-surface
+  overrides, light theme untouched); RTL via logical properties + targeted overrides
+  (skip-link, threshold marker via `--cutoff-pos`, table row shadows) and RTL-aware tab
+  arrow keys. Overview/Performance/Explanations + API error strings remain English until
+  Part 4 (D-023). Guard `tests/unit/test_dashboard_part3_rtl_dark.py` (RED first; Part 2/
+  connection guards updated for the i18n relocation). Part 4 NOT started.
 - 2026-12-14 — Pre-Part-3 focused step (owner instruction, hard stop before Part 3):
   extracted Part 2's scattered App.tsx status logic into the explicit pure pipeline layer
   `dashboard/src/connection.ts` (`deriveConnectionStatus`, `ConnectionStatus/Kind`,

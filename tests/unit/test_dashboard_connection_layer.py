@@ -51,7 +51,9 @@ def test_app_consumes_layer_instead_of_inline_logic() -> None:
     app = APP.read_text(encoding="utf-8")
     assert 'from "./connection"' in app
     assert "deriveConnectionStatus" in app
-    assert "connection.pillLabel" in app
+    # Tone is consumed as-is; the label is localised from `kind` in Part 3.
+    assert "connection.pillTone" in app
+    assert "t.connectionPartial(connection.failedCount)" in app
     assert "connection.unreachable" in app
     # The ad-hoc threshold now lives only in the layer, as a named constant.
     assert "failedCount >= 5" not in app

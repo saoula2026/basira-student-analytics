@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { Row } from "./api";
 import { clamp, fmt, fmtInt, modelLabel, num } from "./format";
+import { usePreferences } from "./preferences";
 
 export type IconName =
   | "grid"
@@ -202,7 +203,7 @@ export function Skeleton({ lines = 3 }: { lines?: number }) {
 }
 
 export function ErrorBox({
-  title = "Something went wrong",
+  title,
   message,
   hint,
   onRetry,
@@ -212,21 +213,18 @@ export function ErrorBox({
   hint?: ReactNode;
   onRetry?: () => void;
 }) {
+  const { t } = usePreferences();
   return (
     <div className="error-box" role="alert">
       <div className="error-icon">
         <Icon name="alert" size={20} />
       </div>
       <div>
-        <strong>{title}.</strong> {message}
-        <div className="hint">
-          {hint ?? (
-            <>Start the API server, then retry. (See the project README for the exact setup command.)</>
-          )}
-        </div>
+        <strong>{title ?? t.errorBox.defaultTitle}.</strong> {message}
+        <div className="hint">{hint ?? t.errorBox.defaultHint}</div>
         {onRetry ? (
           <button type="button" className="button secondary small" onClick={onRetry}>
-            Retry
+            {t.retry}
           </button>
         ) : null}
       </div>

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import type { PredictResponse, Row } from "../api";
 import { predict } from "../api";
 import { Caveat, Icon, Panel, Skeleton } from "../components";
@@ -13,6 +13,7 @@ import {
   type FeatureSpec,
 } from "../features";
 import { modelLabel, num, percent } from "../format";
+import { usePreferences } from "../preferences";
 
 function fieldId(feature: FeatureSpec): string {
   return `field-${feature.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
@@ -31,6 +32,7 @@ export function Predict({
   fairness: Row[];
   onRetry?: () => void;
 }) {
+  const { t, lang } = usePreferences();
   const [raw, setRaw] = useState<Record<string, string>>(() =>
     Object.fromEntries(FEATURES.map((feature) => [feature.name, String(feature.defaultValue)])),
   );
@@ -82,7 +84,9 @@ export function Predict({
     const features: Record<string, number> = {};
     for (const feature of FEATURES) {
       const text = raw[feature.name] ?? "";
-      const validationError = validateFeatureValue(feature, text);
+      const copy = t.features[feature.name];
+      const displayFeature = copy ? { ...feature, label: copy.label } : feature;
+      const validationError = validateFeatureValue(displayFeature, text, lang);
       if (validationError) {
         setError(validationError);
         setResult(null);
@@ -118,22 +122,20 @@ export function Predict({
     <div className="predict-layout">
       <Panel
         className="predict-form-panel"
-        eyebrow="Profile inputs"
-        title="Describe one student"
-        description="Fields start with typical values from the training data — change any of them. Presets are illustrative examples, not real students. Editing any field clears the previous score. Check each field's scale hint before scoring: grades are entered on their own scales, not as percentages."
+        eyebrow={t.predict.panelEyebrow}
+        title={t.predict.panelTitle}
+        description={t.predict.panelDescription}
       >
         {unreachable ? (
           <div className="notice notice-warn" role="status">
             <Icon name="alert" size={20} />
             <div>
-              <strong>Cannot reach the API server.</strong> Scoring needs the API, so it is
-              paused until the connection is back. Check that the server is running, then
-              retry. Read-only tabs may also be affected.
+              <strong>{t.predict.unreachableTitle}</strong> {t.predict.unreachableBody}
               {onRetry ? (
                 <>
                  {" "}
                   <button type="button" className="button secondary small" onClick={onRetry}>
-                    Retry connection
+                    {t.predict.retryConnection}
                   </button>
                 </>
               ) : null}
@@ -143,20 +145,18 @@ export function Predict({
           <div className="notice notice-warn" role="status">
             <Icon name="alert" size={20} />
             <div>
-              <strong>Scoring unavailable in this setup.</strong> The API server is reachable,
-              but it cannot prepare the scoring model because its local dataset or ML packages
-              are missing. See the project README for setup. Read-only tabs still work.
+              <strong>{t.predict.unavailableTitle}</strong> {t.predict.unavailableBody}
             </div>
           </div>
         ) : ready === null ? (
           <div className="notice" role="status">
             <Icon name="clock" size={20} />
-            <div>Checking predictor availability…</div>
+            <div>{t.predict.checkingAvailability}</div>
           </div>
         ) : null}
 
         <div className="preset-bar">
-          <div className="preset-buttons" role="group" aria-label="Profile presets">
+          <div className="preset-buttons" role="group" aria-label={t.predict.presetsAria}>
             {PRESETS.map((preset) => (
               <button
                 key={preset.id}
@@ -166,7 +166,7 @@ export function Predict({
                 disabled={ready !== true}
                 onClick={() => applyPreset(preset.id)}
               >
-                {preset.label}
+                {(t.presets[preset.id] ?? preset).label}
               </button>
             ))}
           </div>
@@ -176,13 +176,13 @@ export function Predict({
             onClick={reset}
             disabled={ready !== true}
           >
-            Reset to defaults
+            {t.predict.resetDefaults}
           </button>
         </div>
         <p className="preset-description">
           {currentPreset
-            ? currentPreset.description
-            : "Custom profile — edits are no longer the preset."}
+            ? (t.presets[currentPreset.id]?.description ?? currentPreset.description)
+            : t.predict.customProfile}
         </p>
 
         <form
@@ -203,20 +203,26 @@ export function Predict({
                   disabled={ready !== true || busy}
                 >
                   <legend>
-                    <span>{group.title}</span>
-                    <small>{group.description}</small>
+                    <span>{(t.groups[group.id] ?? group).title}</span>
+                    <small>{(t.groups[group.id] ?? group).description}</small>
                   </legend>
                   <div className="form-grid">
                     {fields.map((feature) => {
                       const text = raw[feature.name] ?? "";
-                      const hardError = validateFeatureValue(feature, text);
+                      const copy = t.features[feature.name];
+                      const displayLabel = copy?.label ?? feature.label;
+                      const displayHint = copy?.hint ?? feature.hint;
+                      const displayFeature = copy
+                        ? { ...feature, label: displayLabel }
+                        : feature;
+                      const hardError = validateFeatureValue(displayFeature, text, lang);
                       const showError = hardError !== null && text.trim() !== "";
-                      const warning = showError ? null : rangeWarning(feature, text);
+                      const warning = showError ? null : rangeWarning(displayFeature, text, lang);
                       const hintId = `${fieldId(feature)}-hint`;
                       const errorId = `${fieldId(feature)}-error`;
                       const warningId = `${fieldId(feature)}-warning`;
                       const describedBy = [
-                        feature.hint ? hintId : null,
+                        displayHint ? hintId : null,
                         showError ? errorId : null,
                         warning ? warningId : null,
                       ]
@@ -225,7 +231,7 @@ export function Predict({
                       return (
                         <label className="field" key={feature.name}>
                           <span className="field-label">
-                            {feature.label}
+                            {displayLabel}
                             {feature.unit ? (
                               <span className="field-unit"> ({feature.unit})</span>
                             ) : null}
@@ -242,7 +248,13 @@ export function Predict({
                             >
                               {feature.options.map((option) => (
                                 <option key={option.value} value={String(option.value)}>
-                                  {option.label}
+                                  {feature.name === "Daytime/evening attendance"
+                                    ? option.value === 1
+                                      ? t.options.daytime
+                                      : t.options.evening
+                                    : option.value === 1
+                                      ? t.options.yes
+                                      : t.options.no}
                                 </option>
                               ))}
                             </select>
@@ -261,9 +273,9 @@ export function Predict({
                               onChange={(event) => update(feature.name, event.target.value)}
                             />
                           )}
-                          {feature.hint ? (
+                          {displayHint ? (
                             <span className="field-hint" id={hintId}>
-                              {feature.hint}
+                              {displayHint}
                             </span>
                           ) : null}
                           {showError ? (
@@ -291,12 +303,9 @@ export function Predict({
               disabled={ready !== true || busy}
               aria-busy={busy}
             >
-              {busy ? "Scoring…" : "Score profile"}
+              {busy ? t.predict.scoring : t.predict.scoreProfile}
             </button>
-            <span className="submit-hint">
-              Scores one profile from the completed-semester record you entered. Nothing is
-              stored.
-            </span>
+            <span className="submit-hint">{t.predict.submitHint}</span>
           </div>
           {error ? (
             <p className="form-error" role="alert">
@@ -307,17 +316,14 @@ export function Predict({
       </Panel>
 
       <aside className="predict-aside" ref={resultRef}>
-        <Panel eyebrow="Result" title="Estimated dropout risk" className="result-panel">
+        <Panel eyebrow={t.predict.resultEyebrow} title={t.predict.resultTitle} className="result-panel">
           <div aria-live="polite" aria-atomic="true">
             {busy ? (
               <Skeleton lines={4} />
             ) : result ? (
               <ProbabilityResult result={result} />
             ) : (
-              <p className="empty-note">
-                Enter a student's details manually (or pick a preset), then choose “Score
-                profile” to see the estimated dropout risk.
-              </p>
+              <p className="empty-note">{t.predict.emptyNote}</p>
             )}
           </div>
         </Panel>
@@ -325,38 +331,31 @@ export function Predict({
         <div className="aside-card fairness-note">
           <div className="aside-card-head">
             <Icon name="users" size={18} />
-            <h2>Fairness disclosure</h2>
+            <h2>{t.predict.fairnessTitle}</h2>
           </div>
           <p>
             {scholarship && nonScholarship ? (
               <>
-                In a fairness check, each training student's score came from a model that had
-                not trained on that student. It found lower dropout recall for scholarship
-                holders: <strong>{percent(num(scholarship, "recall_pos"))}</strong> vs{" "}
-                <strong>{percent(num(nonScholarship, "recall_pos"))}</strong> for non-holders.
+                {t.predict.fairnessBefore}{" "}
+                <strong>{percent(num(scholarship, "recall_pos"))}</strong> {t.predict.fairnessVs}{" "}
+                <strong>{percent(num(nonScholarship, "recall_pos"))}</strong>{" "}
+                {t.predict.fairnessForNonHolders}
               </>
             ) : (
-              <>
-                The fairness check flags a scholarship-holder recall gap, using the same
-                training-student method described on the Overview tab.
-              </>
+              <>{t.predict.fairnessFallback}</>
             )}{" "}
-            Read the Overview fairness table before using any score. This demo is not a fairness
-            certification.
+            {t.predict.fairnessClosing}
           </p>
         </div>
 
-        <Caveat title="A score is not a decision.">
-          The percentage is the model's risk estimate for this profile — not a measured fact
-          and not a judgement about the student. Verify the underlying records and involve a
-          human advisor before any action. Do not use this demo to rank or sanction students.
-        </Caveat>
+        <Caveat title={t.predict.caveatTitle}>{t.predict.caveatBody}</Caveat>
       </aside>
     </div>
   );
 }
 
 function ProbabilityResult({ result }: { result: PredictResponse }) {
+  const { t } = usePreferences();
   const pct = result.dropout_probability * 100;
   const threshold = result.threshold * 100;
   const above = result.dropout_probability >= result.threshold;
@@ -364,32 +363,33 @@ function ProbabilityResult({ result }: { result: PredictResponse }) {
     <div className="probability-result">
       <div className="probability-headline">
         <span className={above ? "risk-chip danger" : "risk-chip good"}>
-          {above
-            ? "At or above the demo cutoff · higher estimated risk"
-            : "Below the demo cutoff · lower estimated risk"}
+          {above ? t.predict.riskHigher : t.predict.riskLower}
         </span>
         <span className="probability-value">{pct.toFixed(1)}%</span>
-        <span className="probability-label">estimated dropout risk</span>
+        <span className="probability-label">{t.predict.estimatedRiskLabel}</span>
       </div>
       <div
         className="probability-track"
         role="img"
-        aria-label={`Estimated dropout risk ${pct.toFixed(1)} percent. Demo cutoff ${threshold.toFixed(0)} percent.`}
+        aria-label={t.predict.resultAria(pct.toFixed(1), threshold.toFixed(0))}
       >
         <div
           className={`probability-fill ${above ? "danger" : "good"}`}
           style={{ width: `${pct}%` }}
         />
-        <span className="threshold-marker" style={{ left: `${threshold}%` }} />
+        <span
+          className="threshold-marker"
+          style={{ "--cutoff-pos": `${threshold}%` } as CSSProperties}
+        />
       </div>
       <div className="probability-scale">
         <span>0%</span>
-        <span>demo cutoff {threshold.toFixed(0)}%</span>
+        <span>{t.predict.demoCutoff(threshold.toFixed(0))}</span>
         <span>100%</span>
       </div>
       <div className="result-meta">
         <span className="chip chip-quiet">{modelLabel(result.model)}</span>
-        <span className="chip chip-quiet">demo cutoff {threshold.toFixed(0)}%</span>
+        <span className="chip chip-quiet">{t.predict.demoCutoff(threshold.toFixed(0))}</span>
       </div>
     </div>
   );

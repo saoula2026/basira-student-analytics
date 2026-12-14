@@ -6,46 +6,16 @@ import { Explanations } from "./pages/Explanations";
 import { Overview } from "./pages/Overview";
 import { Performance } from "./pages/Performance";
 import { Predict } from "./pages/Predict";
+import { usePreferences } from "./preferences";
 
 const TABS = [
-  {
-    id: "overview",
-    label: "Overview",
-    icon: "grid",
-    title: "Study overview",
-    description:
-      "Dropout early warning at the end of the first semester, with the cost-aware model choice and subgroup screening in one place.",
-  },
-  {
-    id: "performance",
-    label: "Performance",
-    icon: "gauge",
-    title: "Performance & cost",
-    description:
-      "Locked-split metrics, the cost-aware selection rule, and the RQ1/RQ2 experiments.",
-  },
-  {
-    id: "explanations",
-    label: "Explanations",
-    icon: "target",
-    title: "Explanations",
-    description:
-      "Global SHAP importance, refit stability, and signed drivers for illustrative cases.",
-  },
-  {
-    id: "predict",
-    label: "Predict",
-    icon: "pulse",
-    title: "Score a demo profile",
-    description:
-      "Enter one student's details manually to see the model's estimated dropout risk. Nothing is stored.",
-  },
+  { id: "overview", icon: "grid" },
+  { id: "performance", icon: "gauge" },
+  { id: "explanations", icon: "target" },
+  { id: "predict", icon: "pulse" },
 ] as const satisfies ReadonlyArray<{
   id: string;
-  label: string;
   icon: IconName;
-  title: string;
-  description: string;
 }>;
 
 type Tab = (typeof TABS)[number]["id"];
@@ -56,10 +26,12 @@ function tabFromHash(): Tab {
 }
 
 export default function App() {
+  const { t, lang, dir, theme, toggleLanguage, toggleTheme } = usePreferences();
   const [tab, setTab] = useState<Tab>(tabFromHash);
   const { data, errors, loading, reload } = useDashboardData();
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const active = TABS.find((entry) => entry.id === tab) ?? TABS[0];
+  const activeCopy = t.tabs[active.id] ?? t.tabs.overview;
 
   useEffect(() => {
     const onHashChange = () => setTab(tabFromHash());
@@ -76,9 +48,11 @@ export default function App() {
   }
 
   function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    // In RTL the visual tab order is reversed, so arrow keys follow it.
+    const step = dir === "rtl" ? -1 : 1;
     let nextIndex = index;
-    if (event.key === "ArrowRight") nextIndex = (index + 1) % TABS.length;
-    else if (event.key === "ArrowLeft") nextIndex = (index - 1 + TABS.length) % TABS.length;
+    if (event.key === "ArrowRight") nextIndex = (index + step + TABS.length) % TABS.length;
+    else if (event.key === "ArrowLeft") nextIndex = (index - step + TABS.length) % TABS.length;
     else if (event.key === "Home") nextIndex = 0;
     else if (event.key === "End") nextIndex = TABS.length - 1;
     else return;
@@ -104,10 +78,19 @@ export default function App() {
     errors.models ?? errors.costs ?? errors.frontier ?? errors.outliers ?? errors.transfer;
   const explanationsError = errors.importance ?? errors.stability ?? errors.cases;
 
+  const pillLabel =
+    connection.kind === "checking"
+      ? t.connectionChecking
+      : connection.kind === "connected"
+        ? t.connectionConnected
+        : connection.kind === "unreachable"
+          ? t.connectionUnreachable
+          : t.connectionPartial(connection.failedCount);
+
   return (
-    <>
+    <div className="dash-root" dir={dir} lang={lang} data-theme={theme}>
       <a className="skip-link" href="#main">
-        Skip to content
+        {t.skipToContent}
       </a>
 
       <header className="topbar">
@@ -130,39 +113,55 @@ export default function App() {
             </span>
             <span className="brand-text">
               <strong>Basira</strong>
-              <small>Student analytics</small>
+              <small>{t.brandSub}</small>
             </span>
           </a>
           <div className="topbar-actions">
-            <StatusPill tone={connection.pillTone}>{connection.pillLabel}</StatusPill>
+            <StatusPill tone={connection.pillTone}>{pillLabel}</StatusPill>
             {connection.showRetry ? (
               <button
                 type="button"
                 className="button ghost small"
                 onClick={() => void reload()}
               >
-                Retry
+                {t.retry}
               </button>
             ) : null}
-            <span className="prototype-badge">Research prototype</span>
+            <button
+              type="button"
+              className="button ghost small topbar-pref-btn"
+              onClick={toggleLanguage}
+              aria-label={t.languageToggleAria}
+            >
+              {lang === "en" ? "العربية" : "English"}
+            </button>
+            <button
+              type="button"
+              className="button ghost small topbar-pref-btn"
+              onClick={toggleTheme}
+              aria-pressed={theme === "dark"}
+            >
+              {theme === "dark" ? t.themeToLight : t.themeToDark}
+            </button>
+            <span className="prototype-badge">{t.prototypeBadge}</span>
           </div>
         </div>
       </header>
 
       <div className="shell page-shell">
         <section className="page-head" aria-labelledby="page-title">
-          <p className="eyebrow">Phase 4 · early warning from the completed-semester record</p>
-          <h1 id="page-title">{active.title}</h1>
-          <p className="page-sub">{active.description}</p>
+          <p className="eyebrow">{t.pageEyebrow}</p>
+          <h1 id="page-title">{activeCopy.title}</h1>
+          <p className="page-sub">{activeCopy.description}</p>
           <div className="meta-chips">
             <span>UCI #697</span>
             <span>n = 3,630</span>
-            <span>30 profile fields</span>
-            <span>test data held back</span>
+            <span>{t.chips.fields}</span>
+            <span>{t.chips.testHeldBack}</span>
           </div>
         </section>
 
-        <nav className="tabs" role="tablist" aria-label="Dashboard sections">
+        <nav className="tabs" role="tablist" aria-label={t.tabsAria}>
           {TABS.map((entry, index) => {
             const selected = tab === entry.id;
             return (
@@ -182,7 +181,7 @@ export default function App() {
                 onKeyDown={(event) => onTabKeyDown(event, index)}
               >
                 <Icon name={entry.icon} size={16} />
-                {entry.label}
+                {(t.tabs[entry.id] ?? t.tabs.overview).label}
               </button>
             );
           })}
@@ -190,8 +189,8 @@ export default function App() {
 
         {connection.kind === "unreachable" ? (
           <ErrorBox
-            title="Cannot reach the API"
-            message={errors.summary ?? "All report endpoints failed."}
+            title={t.offlineTitle}
+            message={errors.summary ?? t.connectionUnreachable}
             onRetry={reload}
           />
         ) : null}
@@ -275,15 +274,11 @@ export default function App() {
 
         <footer className="footer">
           <p>
-            <strong>Basira</strong> · production-oriented research prototype · scores are
-            associational, not causal, and not automated decisions.
+            <strong>Basira</strong> · {t.footerLine1}
           </p>
-          <p>
-            Data: saved Phase 2–4 report tables · scores use the completed-semester record
-            entered in Predict · see the project reports for the underlying evidence.
-          </p>
+          <p>{t.footerLine2}</p>
         </footer>
       </div>
-    </>
+    </div>
   );
 }
