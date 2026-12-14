@@ -22,6 +22,7 @@ def _toy(n: int = 200) -> tuple[np.ndarray, np.ndarray]:
 
 
 def test_platt_roundtrip_valid_and_deterministic() -> None:
+    pytest.importorskip("sklearn")
     y, scores = _toy()
     calibrator = fit_platt(y, scores)
     out = apply_platt(calibrator, scores)
@@ -31,6 +32,7 @@ def test_platt_roundtrip_valid_and_deterministic() -> None:
 
 
 def test_platt_improves_brier_on_fit_data() -> None:
+    pytest.importorskip("sklearn")
     from basira.evaluation.metrics import brier_score
 
     y, scores = _toy(400)
@@ -39,6 +41,7 @@ def test_platt_improves_brier_on_fit_data() -> None:
 
 
 def test_fit_platt_rejects_single_class() -> None:
+    pytest.importorskip("sklearn")
     with pytest.raises(ValueError, match="both classes"):
         fit_platt(np.zeros(10, dtype=int), np.linspace(0.1, 0.9, 10))
 

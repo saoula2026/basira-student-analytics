@@ -7,6 +7,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
+pytest.importorskip("sklearn")
+
 from basira.data.loaders import frame_hash
 from basira.data.schema import UCI697_FLOAT_FEATURES, UCI697_INT_FEATURES
 from basira.evaluation.protocol import (

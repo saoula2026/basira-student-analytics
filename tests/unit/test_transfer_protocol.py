@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import pytest
+
+pytest.importorskip("sklearn")
+
 from basira.data.oulad import OULAD_FEATURES
 from basira.data.transfer_protocol import (
     MAPPING_CONFIDENCE,

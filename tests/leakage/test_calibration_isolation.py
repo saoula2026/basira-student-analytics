@@ -55,6 +55,7 @@ def test_oof_frame_rejects_length_mismatch_and_duplicate_rows() -> None:
 
 
 def test_cross_fitted_platt_returns_valid_probabilities() -> None:
+    pytest.importorskip("sklearn")
     y, scores, folds = _toy()
     calibrated = cross_fitted_platt_scores(y, scores, folds)
     assert calibrated.shape == scores.shape
@@ -63,6 +64,7 @@ def test_cross_fitted_platt_returns_valid_probabilities() -> None:
 
 
 def test_platt_for_fold_is_invariant_to_that_folds_labels() -> None:
+    pytest.importorskip("sklearn")
     y, scores, folds = _toy()
     base = cross_fitted_platt_scores(y, scores, folds)
     flipped = y.copy()
@@ -87,6 +89,7 @@ def test_threshold_for_fold_is_invariant_to_that_folds_labels() -> None:
 
 
 def test_cross_fitted_helpers_reject_single_fold_and_bad_lengths() -> None:
+    pytest.importorskip("sklearn")
     y, scores, folds = _toy(20)
     with pytest.raises(ValueError, match="at least two folds"):
         cross_fitted_platt_scores(y, scores, np.zeros(20, dtype=int))
@@ -97,6 +100,7 @@ def test_cross_fitted_helpers_reject_single_fold_and_bad_lengths() -> None:
 
 
 def test_platt_is_deterministic() -> None:
+    pytest.importorskip("sklearn")
     y, scores, folds = _toy()
     first = cross_fitted_platt_scores(y, scores, folds)
     second = cross_fitted_platt_scores(y, scores, folds)
