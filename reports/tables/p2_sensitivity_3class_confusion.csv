@@ -1,0 +1,10 @@
+model,true_label,true_label_name,predicted_Graduate,predicted_Enrolled,predicted_Dropout
+logistic_regression,0,Graduate,386,28,28
+logistic_regression,1,Enrolled,69,55,35
+logistic_regression,2,Dropout,38,20,226
+random_forest,0,Graduate,405,14,23
+random_forest,1,Enrolled,77,43,39
+random_forest,2,Dropout,56,18,210
+xgboost,0,Graduate,399,26,17
+xgboost,1,Enrolled,63,70,26
+xgboost,2,Dropout,45,28,211

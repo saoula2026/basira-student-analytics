@@ -1,0 +1,3 @@
+cluster_id,size,members,method
+1,4,Curricular units 1st sem (credited); Curricular units 1st sem (enrolled); Curricular units 1st sem (approved); Curricular units 1st sem (grade),pearson
+1,2,Curricular units 1st sem (enrolled); Curricular units 1st sem (approved),spearman

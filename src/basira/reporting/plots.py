@@ -293,6 +293,110 @@ def plot_shap_local(cases: pd.DataFrame, path: str | Path) -> Path:
     return _save(fig, path)
 
 
+ZERO_GRADE_CATEGORY_LABELS = {
+    "positive_grade": "Grade > 0",
+    "zero_no_enrollment": "0: no enrollment",
+    "zero_enrolled_no_evaluations": "0: enrolled, no evaluations",
+    "zero_assessed_no_approvals": "0: assessed, no approvals",
+    "zero_assessed_with_approvals": "0: assessed, with approvals",
+}
+
+TARGET_DEFINITION_LABELS = {
+    "primary_binary": "Primary binary\n(Dropout vs Graduate)",
+    "enrolled_as_negative": "Enrolled as\nnon-dropout",
+    "three_class": "Three-class\nmacro-F1",
+}
+
+
+def plot_zero_grade_breakdown(breakdown: pd.DataFrame, path: str | Path) -> Path:
+    """Stacked outcome shares for the first-semester zero-grade categories."""
+    frame = breakdown.copy()
+    label_columns = [
+        column
+        for column in frame.columns
+        if column.endswith("_n") and column not in {"n", "share_of_rows"}
+    ]
+    if not label_columns:
+        raise ValueError("breakdown has no '<label>_n' outcome columns")
+
+    frame["category_label"] = frame["category"].map(
+        lambda value: ZERO_GRADE_CATEGORY_LABELS.get(value, str(value))
+    )
+    totals = frame["n"].to_numpy(dtype=float)
+    left = np.zeros(len(frame))
+    colors = sns.color_palette("Set2", len(label_columns))
+
+    fig, axis = plt.subplots(figsize=(9, 4.5))
+    for color, column in zip(colors, label_columns, strict=True):
+        counts = frame[column].to_numpy(dtype=float)
+        shares = np.divide(counts, totals, out=np.zeros_like(counts), where=totals > 0)
+        axis.barh(
+            frame["category_label"],
+            shares,
+            left=left,
+            color=color,
+            label=column[: -len("_n")],
+        )
+        left += shares
+
+    axis.set_xlim(0.0, 1.0)
+    axis.set_xlabel("Share of students in category")
+    axis.set_ylabel("")
+    axis.set_title(f"First-semester zero grades — prediction point: {PREDICTION_POINT_LABEL}")
+    axis.legend(title="Outcome", loc="lower right", fontsize=8)
+    for index, total in enumerate(totals):
+        axis.text(1.01, index, f"n={int(total)}", va="center", fontsize=8)
+    return _save(fig, path)
+
+
+def plot_sensitivity_summary(
+    summary: pd.DataFrame, per_class: pd.DataFrame, path: str | Path
+) -> Path:
+    """Per-class recall and macro-F1 across target definitions and models."""
+    summary_frame = summary.copy()
+    per_class_frame = per_class.copy()
+    for frame in (summary_frame, per_class_frame):
+        if "model" not in frame.columns:
+            raise ValueError("sensitivity frames must include a 'model' column")
+        frame["model_label"] = frame["model"].map(_clean_label)
+
+    summary_frame["target_label"] = summary_frame["target_definition"].map(
+        lambda value: TARGET_DEFINITION_LABELS.get(value, str(value))
+    )
+
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
+    sns.barplot(
+        data=per_class_frame,
+        x="label_name",
+        y="recall",
+        hue="model_label",
+        ax=axes[0],
+    )
+    axes[0].set_xlabel("True outcome")
+    axes[0].set_ylabel("Recall")
+    axes[0].set_ylim(0.0, 1.05)
+    axes[0].set_title("Three-class sensitivity: per-class recall")
+    axes[0].legend(title="Model", fontsize=8)
+
+    sns.barplot(
+        data=summary_frame,
+        x="target_label",
+        y="macro_f1",
+        hue="model_label",
+        ax=axes[1],
+    )
+    axes[1].set_xlabel("")
+    axes[1].set_ylabel("Macro-F1")
+    axes[1].set_ylim(0.0, 1.05)
+    axes[1].set_title("Target-definition sensitivity: macro-F1")
+    if axes[1].legend_ is not None:
+        axes[1].legend_.remove()
+
+    fig.suptitle(f"Target sensitivity — prediction point: {PREDICTION_POINT_LABEL}")
+    fig.tight_layout()
+    return _save(fig, path)
+
+
 def plot_fairness(table: pd.DataFrame, path: str | Path) -> Path:
     """Dropout precision/recall by subgroup attribute (suppressed groups omitted)."""
     frame = table[table["attribute"] != "overall"].dropna(subset=["precision_pos", "recall_pos"])

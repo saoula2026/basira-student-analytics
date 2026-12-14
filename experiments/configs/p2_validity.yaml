@@ -1,0 +1,14 @@
+experiment_id: p2_validity_v1
+seed: 42
+data_path: data/raw/uci_697/data.csv
+phase2_summary: reports/tables/phase2_model_summary.csv
+test_size: 0.2
+cv: { n_splits: 5, seeds: [42, 43, 44] }
+correlation_threshold: 0.70
+locked_split:
+  train_hash: 44cc829eb90bedc2db6a3aa1e3e1201d7b4aa2fe65bc06295d9d032b143143b1
+  test_hash: 207c7ddd66d80916af500fdcca738fa9a7b758e9daaa1e8e05cb9b61c45368ec
+models:
+  logistic_regression: { params: {} }
+  random_forest: { params: {} }
+  xgboost: { params: {} }

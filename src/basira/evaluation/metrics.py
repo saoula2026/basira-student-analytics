@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Any
 
 import numpy as np
@@ -198,6 +199,57 @@ def compute_metrics(
         "pr_auc": _average_precision(true, scores),
         "brier_score": brier_score(true, scores),
         "log_loss": log_loss(true, scores),
+    }
+
+
+def multiclass_metrics(
+    y_true: np.ndarray, y_pred: np.ndarray, *, labels: Sequence[int]
+) -> dict[str, Any]:
+    """Compute multiclass accuracy, balanced accuracy, macro-F1, and per-class rows.
+
+    Macro averages use labels with positive support. ``per_class`` always
+    includes every requested label so absent classes remain visible.
+    """
+    true = np.asarray(y_true).astype(int)
+    pred = np.asarray(y_pred).astype(int)
+    if len(true) != len(pred):
+        raise ValueError("y_true and y_pred must have the same length")
+
+    label_tuple = tuple(int(label) for label in labels)
+    if not label_tuple:
+        raise ValueError("labels must not be empty")
+    if len(set(label_tuple)) != len(label_tuple):
+        raise ValueError("labels must be unique")
+
+    unexpected = (set(np.unique(true)) | set(np.unique(pred))) - set(label_tuple)
+    if unexpected:
+        raise ValueError(f"unexpected labels: {sorted(unexpected)}")
+
+    rows: list[dict[str, Any]] = []
+    for label in label_tuple:
+        tp = int(np.sum((true == label) & (pred == label)))
+        fp = int(np.sum((true != label) & (pred == label)))
+        fn = int(np.sum((true == label) & (pred != label)))
+        precision, recall, f1 = _class_metrics(tp, fp, fn)
+        rows.append(
+            {
+                "label": label,
+                "precision": precision,
+                "recall": recall,
+                "f1": f1,
+                "support": int(np.sum(true == label)),
+                "tp": tp,
+                "fp": fp,
+                "fn": fn,
+            }
+        )
+
+    present = [row for row in rows if row["support"] > 0]
+    return {
+        "accuracy": float(np.mean(true == pred)) if len(true) else 0.0,
+        "balanced_accuracy": float(np.mean([row["recall"] for row in present])) if present else 0.0,
+        "macro_f1": float(np.mean([row["f1"] for row in present])) if present else 0.0,
+        "per_class": rows,
     }
 
 

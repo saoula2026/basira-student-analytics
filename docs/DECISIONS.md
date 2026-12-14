@@ -149,6 +149,10 @@
 - Consequences: Smaller n (3,630) than the full dataset; results must disclose the exclusion.
   No merged-dataset claims. The loader normalizes the published `;` separator, BOM, and a
   stray header tab.
+- Follow-up (2026-12-14, P2.1): the deferred three-class view and `Enrolled`-as-non-dropout
+  sensitivity run are documented in `reports/p2_validity_sensitivity.md`. Three-class `Enrolled`
+  recall is 0.270–0.440, and the broader binary task is consistently weaker (macro-F1 0.819–0.839
+  vs 0.891–0.894), supporting the exclusion. The primary target is unchanged.
 - Revisit when: the data audit (T-102) finds label/leakage problems, or a newer licensed
   dataset with a cleaner early-warning target is approved.
 

@@ -60,11 +60,19 @@ def normalize_model_params(name: str, params: Mapping[str, Any] | None = None) -
     return overrides
 
 
-def build_model(name: str, params: Mapping[str, Any] | None = None) -> Pipeline:
+def build_model(
+    name: str,
+    params: Mapping[str, Any] | None = None,
+    *,
+    numeric_features: Sequence[str] | None = None,
+    categorical_features: Sequence[str] | None = None,
+) -> Pipeline:
     """Build a preprocessing + baseline estimator pipeline.
 
     ``params`` override the built-in defaults, so experiment configs control
-    hyperparameters while the factory keeps safe defaults.
+    hyperparameters while the factory keeps safe defaults. ``numeric_features``
+    and ``categorical_features`` override the UCI #697 defaults for sensitivity
+    and ablation variants without changing the model family.
     """
     overrides = normalize_model_params(name, params)
     if name == "logistic_regression":
@@ -73,7 +81,12 @@ def build_model(name: str, params: Mapping[str, Any] | None = None) -> Pipeline:
             "random_state": SEED,
             **overrides,
         }
-        return build_pipeline(LogisticRegression(**settings), scale_numeric=True)
+        return build_pipeline(
+            LogisticRegression(**settings),
+            scale_numeric=True,
+            numeric_features=numeric_features,
+            categorical_features=categorical_features,
+        )
     if name == "random_forest":
         settings = {
             "n_estimators": 300,
@@ -81,7 +94,12 @@ def build_model(name: str, params: Mapping[str, Any] | None = None) -> Pipeline:
             "n_jobs": -1,
             **overrides,
         }
-        return build_pipeline(RandomForestClassifier(**settings), scale_numeric=False)
+        return build_pipeline(
+            RandomForestClassifier(**settings),
+            scale_numeric=False,
+            numeric_features=numeric_features,
+            categorical_features=categorical_features,
+        )
     if name == "xgboost":
         settings = {
             "n_estimators": 300,
@@ -92,7 +110,12 @@ def build_model(name: str, params: Mapping[str, Any] | None = None) -> Pipeline:
             "eval_metric": "logloss",
             **overrides,
         }
-        return build_pipeline(XGBClassifier(**settings), scale_numeric=False)
+        return build_pipeline(
+            XGBClassifier(**settings),
+            scale_numeric=False,
+            numeric_features=numeric_features,
+            categorical_features=categorical_features,
+        )
     raise ValueError(f"unknown model {name!r}; expected one of {MODEL_NAMES}")
 
 

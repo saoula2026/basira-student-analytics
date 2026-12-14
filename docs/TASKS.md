@@ -211,3 +211,26 @@ explicitly approved).
   partial-failure retry, no console errors); independent QA audit 34/34 (locked-split hashes,
   train-only corruption probe, fairness recomputation, API-vs-table diff). Owner manual review
   returned CHANGES REQUESTED; notebook/dashboard defects fixed and recorded in gate §2.2.
+
+## Owner remediation — P2.1 validity & sensitivity (done)
+
+### T-406 Feature validity + D-009 target sensitivity
+- Phase: 4 remediation — Status: done
+- Goal: Audit zero first-semester grades vs non-participation, engineered participation ratios,
+  macroeconomic cohort indicators, near-duplicate profiles, and curricular correlation clusters;
+  execute the deferred D-009 three-class and `Enrolled`-as-non-dropout sensitivity analyses.
+- Acceptance: `make validity` regenerates committed tables/figures from the local raw CSV; the
+  locked Phase 2 split is verified by hash; feature variants use training CV only; sensitivity
+  targets are scored once on their own holdouts; no primary target or threshold changes.
+- Implemented: `src/basira/data/validity.py`, `src/basira/evaluation/sensitivity.py`,
+  `scripts/run_p2_validity.py`, `experiments/configs/p2_validity.yaml`, `make validity`;
+  `build_model` feature-list override; `multiclass_metrics`; three-class and enrolled-as-negative
+  target mappings; two sensitivity figures.
+- Evidence: `make validity` exit 0 on the real CSV (4,424 audit rows; locked 2,904/726 split;
+  15 tables + 2 figures committed under `reports/`); report `reports/p2_validity_sensitivity.md`;
+  `make verify` exit 0 with the Part 3 tests.
+- Key results: zero grades split into non-participation/failure states (100% Dropout for
+  enrolled-without-evaluations vs 41.7% Graduate for no-enrollment); ratios give a small
+  Random-Forest CV gain only; macro indicators are 10 cohort-level combinations; no exact duplicate
+  profiles and `International` is redundant with `Nacionality`; three-class `Enrolled` recall
+  0.270–0.440; broader binary macro-F1 0.819–0.839 vs primary 0.891–0.894.

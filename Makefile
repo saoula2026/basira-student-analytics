@@ -8,11 +8,12 @@ RQ2_RUN ?= experiments/runs/rq2_cross_dataset_v1-seed42
 RQ3_RUN ?= experiments/runs/rq3_cost_frontier_v1-seed42
 RQ4_RUN ?= experiments/runs/rq4_shap_v1-seed42
 FAIRNESS_RUN ?= experiments/runs/phase4_fairness_v1-seed42
+VALIDITY_RUN ?= experiments/runs/p2_validity_v1-seed42
 
 .PHONY: setup test lint format format-check typecheck verify verify-fast \
         check-structure check-docs check-secrets check-repro check-config \
         hooks train api dashboard dashboard-build swap-up swap-down bench-local clean \
-        audit-data qa-render notebook phase2 rq1 rq2 rq3 rq4 phase3 fairness
+        audit-data qa-render notebook phase2 rq1 rq2 rq3 rq4 phase3 fairness validity
 
 setup:
 	@command -v $(UV) >/dev/null 2>&1 || curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -115,6 +116,16 @@ fairness:
 	$(PY) scripts/run_phase4_fairness.py --config experiments/configs/phase4_fairness.yaml
 	cp $(FAIRNESS_RUN)/fairness.csv reports/tables/phase4_fairness.csv
 	cp $(FAIRNESS_RUN)/figures/phase4_fairness.png reports/figures/
+
+validity:
+	$(PY) scripts/run_p2_validity.py --config experiments/configs/p2_validity.yaml
+	@for f in $(VALIDITY_RUN)/tables/*.csv; do \
+		cp "$$f" "reports/tables/p2_$$(basename "$$f")"; \
+	done
+	@for f in $(VALIDITY_RUN)/figures/p2_*.png; do \
+		cp "$$f" reports/figures/; \
+	done
+	@echo "VALIDITY: P2.1 audit + sensitivity tables/figures copied to reports/"
 
 train:
 	@echo "train pipeline lands in Phase 2"

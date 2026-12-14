@@ -46,6 +46,28 @@ def test_params_override_builtin_defaults() -> None:
     assert pipeline.named_steps["model"].n_estimators == 10
 
 
+def test_feature_lists_override_preprocessing_columns() -> None:
+    features, target = _synthetic()
+    features["pass_rate"] = np.linspace(0.0, 1.0, len(features))
+
+    pipeline = build_model(
+        "logistic_regression",
+        {},
+        numeric_features=["Age at enrollment", "pass_rate"],
+        categorical_features=["Gender"],
+    ).fit(features[["Age at enrollment", "pass_rate", "Gender"]], target)
+
+    transformers = pipeline.named_steps["preprocess"].transformers
+    assert list(transformers[0][2]) == ["Age at enrollment", "pass_rate"]
+    assert list(transformers[1][2]) == ["Gender"]
+    assert set(
+        np.unique(pipeline.predict(features[["Age at enrollment", "pass_rate", "Gender"]]))
+    ) <= {
+        0,
+        1,
+    }
+
+
 def test_experiment_config_models_match_factory() -> None:
     config = yaml.safe_load(
         Path("experiments/configs/phase2_baselines.yaml").read_text(encoding="utf-8")

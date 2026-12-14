@@ -21,6 +21,8 @@ from basira.reporting.plots import (  # noqa: E402
     plot_metric_bars,
     plot_precision_recall_curves,
     plot_roc_curves,
+    plot_sensitivity_summary,
+    plot_zero_grade_breakdown,
 )
 
 
@@ -127,5 +129,52 @@ def test_plot_cost_frontier_writes_png(tmp_path: Path) -> None:
     path = tmp_path / "costs.png"
 
     plot_cost_frontier(costs, path)
+
+    assert path.exists()
+
+
+def test_plot_zero_grade_breakdown_writes_png(tmp_path: Path) -> None:
+    table = pd.DataFrame(
+        {
+            "category": [
+                "positive_grade",
+                "zero_no_enrollment",
+                "zero_enrolled_no_evaluations",
+                "zero_assessed_no_approvals",
+                "zero_assessed_with_approvals",
+            ],
+            "n": [80, 10, 10, 10, 0],
+            "Dropout_n": [20, 4, 10, 9, 0],
+            "Enrolled_n": [10, 2, 0, 1, 0],
+            "Graduate_n": [50, 4, 0, 0, 0],
+        }
+    )
+    path = tmp_path / "zero_grade.png"
+
+    plot_zero_grade_breakdown(table, path)
+
+    assert path.exists()
+
+
+def test_plot_sensitivity_summary_writes_png(tmp_path: Path) -> None:
+    summary = pd.DataFrame(
+        {
+            "target_definition": ["primary_binary"] * 3
+            + ["enrolled_as_negative"] * 3
+            + ["three_class"] * 3,
+            "model": ["logistic_regression", "random_forest", "xgboost"] * 3,
+            "macro_f1": [0.89, 0.89, 0.89, 0.84, 0.82, 0.83, 0.68, 0.65, 0.66],
+        }
+    )
+    per_class = pd.DataFrame(
+        {
+            "model": ["logistic_regression"] * 3 + ["random_forest"] * 3 + ["xgboost"] * 3,
+            "label_name": ["Graduate", "Enrolled", "Dropout"] * 3,
+            "recall": [0.87, 0.35, 0.80, 0.91, 0.27, 0.75, 0.90, 0.33, 0.73],
+        }
+    )
+    path = tmp_path / "sensitivity.png"
+
+    plot_sensitivity_summary(summary, per_class, path)
 
     assert path.exists()

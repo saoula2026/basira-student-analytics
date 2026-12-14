@@ -1,6 +1,6 @@
 # PROJECT MEMORY — Basira
 
-_Last updated: 2026-12-13 by agent (Part 2 / P1.2–P1.3: train-CV tuning, calibration metrics, threshold reconciliation)._
+_Last updated: 2026-12-14 by agent (Part 3 / P2.1: feature validity audit + D-009 target sensitivity)._
 
 ## 1. Identity
 - Name: Basira (بصيرة) — Cost-Aware, Explainable Student Analytics Framework
@@ -71,6 +71,11 @@ _Last updated: 2026-12-13 by agent (Part 2 / P1.2–P1.3: train-CV tuning, calib
   fresh clone at `76cc6f4` 62 passed / 14 skipped; `make notebook` exit 0 (3 inline figures);
   30/30 browser checks at 1440/390; `npm audit --omit=dev` 0. Gate §2.2 records the evidence;
   **still awaiting owner APPROVED / CHANGES REQUESTED — no Phase 5 started**.
+- Owner remediation Parts 1–3: Part 1 (`3c192a6`) fixed RQ1 test contamination; Part 2
+  (`010ee7d`) added train-CV tuning, calibration metrics, and threshold reconciliation; Part 3
+  (P2.1) adds `make validity` + `reports/p2_validity_sensitivity.md` (zero-grade/participation
+  validity, ratio and macro ablations, duplicate/redundancy checks, and the deferred 3-class and
+  `Enrolled`-as-non-dropout sensitivity analyses). Primary target/pipeline unchanged.
 
 ## 4. Locked decisions
 - D-001: Project name = Basira
@@ -116,6 +121,20 @@ _Last updated: 2026-12-13 by agent (Part 2 / P1.2–P1.3: train-CV tuning, calib
   user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-14 — Part 3 (P2.1) remediation: added `src/basira/data/validity.py` (zero-grade
+  decomposition, participation-ratio summary, macro cohorts, duplicate/correlation/nearest-neighbor
+  checks), `src/basira/evaluation/sensitivity.py` (training-CV feature variants and one-shot
+  binary/multiclass sensitivity), three-class and `Enrolled`-as-non-dropout target mappings,
+  `multiclass_metrics`, optional feature-list overrides in `build_model`, `scripts/run_p2_validity.py`,
+  `experiments/configs/p2_validity.yaml`, and `make validity`. Real run: 4,424 audit rows, locked
+  2,904/726 split (hashes verified), 15 tables + 2 figures committed; report
+  `reports/p2_validity_sensitivity.md`, `DATASET_STRATEGY.md` §5.9, D-009 follow-up, T-406.
+  Findings: zero grades are heterogeneous (100% Dropout for enrolled-without-evaluations vs 41.7%
+  Graduate for no-enrollment); ratios give a small RF-only CV gain; macro indicators are 10
+  cohort-level combinations (362–571 students); no exact duplicate profiles, `International` is
+  redundant with `Nacionality`, curricular counters form a correlated block (|r| 0.710–0.786);
+  three-class `Enrolled` recall 0.270–0.440; broader binary macro-F1 0.819–0.839 vs primary
+  0.891–0.894. No primary target/pipeline change. `make verify` 159 passed.
 - 2026-12-13 — Part 2 (P1.2 & P1.3) remediation: added regularization/hyperparameter tuning
   support (`normalize_model_params`, `expand_param_grid`, `tune_model_cv`) in
   `src/basira/models/baselines.py` evaluated strictly via training CV (keeping `X_test`/`y_test`

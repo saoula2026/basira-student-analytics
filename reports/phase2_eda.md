@@ -24,8 +24,9 @@ Executed output: raw label counts `Graduate 2209, Dropout 1421, Enrolled 794`; m
 - The class split is usable but not balanced (61% Graduate / 39% Dropout), so accuracy alone is
   not reported in Phase 2; macro-F1, PR-AUC, balanced accuracy, per-class metrics, and the
   FN:FP cost table lead the comparison.
-- The 3-class view and the `Enrolled`-as-negative sensitivity run are deferred, not silently
-  dropped.
+- The 3-class view and the `Enrolled`-as-negative sensitivity run are reported in
+  `reports/p2_validity_sensitivity.md` (P2.1, 2026-12-14); they supplement, and do not replace, the
+  primary binary result.
 
 ## 3. Key descriptive findings
 
