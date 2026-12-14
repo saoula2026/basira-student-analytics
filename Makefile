@@ -190,6 +190,17 @@ v2-diagnosis:
 	cp $(V2_DIAG_RUN)/figures/v2_fairness_*.png reports/figures/
 	@echo "V2-DIAGNOSIS: tables/figures copied; report at reports/v2_fairness_diagnosis.md"
 
+V2_MODELS_RUN ?= experiments/runs/v2_model_comparison_v1-seed42
+
+v2-models:
+	$(PY) scripts/run_v2_model_comparison.py --config experiments/configs/v2_model_comparison.yaml
+	cp $(V2_MODELS_RUN)/metrics.csv reports/tables/v2_model_metrics.csv
+	cp $(V2_MODELS_RUN)/costs.csv reports/tables/v2_model_costs.csv
+	cp $(V2_MODELS_RUN)/paired.csv reports/tables/v2_model_paired.csv
+	cp $(V2_MODELS_RUN)/gap_ci.csv reports/tables/v2_model_gap_ci.csv
+	cp $(V2_MODELS_RUN)/oof_by_strategy.csv reports/tables/v2_oof_by_strategy.csv
+	@echo "V2-MODELS: tables copied; report at reports/v2_model_comparison.md"
+
 train:
 	@echo "No standalone train target; use: make phase2 (locked-split baselines)"
 	@exit 0

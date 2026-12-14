@@ -330,7 +330,7 @@ selection, calibration, or primary claims.
 - Acceptance: facts/evidence/hypotheses separated; proceeding justified or redirect recorded.
 
 ### T-504 Stage E — Equal-budget interventions and comparison (to do)
-- Phase: V2 — Status: todo (depends T-503 gate)
+- Phase: V2 — Status: done (no intervention adopted; see v2_model_comparison.md verdict)
 - Goal: Nested/cross-fitted calibration, class weighting, encoding variants, 6-candidate
   pre-registered tuning per model, paired CIs, latency/size/fit-time; `reports/v2_model_comparison.md`.
 - Acceptance: subgroup thresholds diagnostic only; adoption judged under the cost rule.
