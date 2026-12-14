@@ -39,6 +39,27 @@ NUMERIC_FEATURES: tuple[str, ...] = (
 CATEGORICAL_FEATURES: tuple[str, ...] = tuple(
     column for column in PREDICTION_POINT_FEATURES if column not in NUMERIC_FEATURES
 )
+# Binary 0/1 indicators among the categorical features (Part 3 audit on all
+# 4,424 rows). Refined encoding keeps one column per binary via
+# ``drop="if_binary"`` instead of a redundant complement pair.
+BINARY_FEATURES: tuple[str, ...] = (
+    "Daytime/evening attendance",
+    "Displaced",
+    "Educational special needs",
+    "Debtor",
+    "Tuition fees up to date",
+    "Gender",
+    "Scholarship holder",
+    "International",
+)
+# Genuinely ordinal codes: application preference rank (1st choice, 2nd, ...).
+# Other UCI codes (course, parents' qualifications/occupations, marital
+# status, ...) are nominal identifiers, not ordered levels, and stay one-hot.
+ORDINAL_FEATURES: tuple[str, ...] = ("Application order",)
+# Perfectly redundant with ``Nacionality == 1`` on every audited row (0
+# mismatches, Part 3). Kept in the 30-feature input schema; excluded from
+# model features under refined encoding.
+REDUNDANT_FEATURES: tuple[str, ...] = ("International",)
 
 
 def assert_prediction_point_cutoff(columns: Iterable[str]) -> None:

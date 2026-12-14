@@ -110,8 +110,8 @@ def test_explain_logistic_regression_returns_positive_class_values() -> None:
 
     values, names = explain_model(pipeline, features, model_name="logistic_regression")
 
-    assert values.shape == (12, 4)
-    assert names == ["num__amount", "num__score", "cat__kind_a", "cat__kind_b"]
+    assert values.shape == (12, 3)
+    assert names == ["num__amount", "num__score", "cat__kind_b"]
     assert np.isfinite(values).all()
 
 
@@ -123,8 +123,8 @@ def test_explain_random_forest_returns_positive_class_values() -> None:
 
     values, names = explain_model(pipeline, features, model_name="random_forest")
 
-    assert values.shape == (12, 4)
-    assert names == ["num__amount", "num__score", "cat__kind_a", "cat__kind_b"]
+    assert values.shape == (12, 3)
+    assert names == ["num__amount", "num__score", "cat__kind_b"]
     assert np.isfinite(values).all()
 
 
@@ -142,6 +142,6 @@ def test_explain_xgboost_returns_positive_class_values() -> None:
 
     values, names = explain_model(pipeline, features, model_name="xgboost")
 
-    assert values.shape == (12, 4)
-    assert names == ["num__amount", "num__score", "cat__kind_a", "cat__kind_b"]
+    assert values.shape == (12, 3)
+    assert names == ["num__amount", "num__score", "cat__kind_b"]
     assert np.isfinite(values).all()

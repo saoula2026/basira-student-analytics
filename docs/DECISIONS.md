@@ -361,3 +361,34 @@
   consumers keep their existing columns.
 - Revisit when: cohort/temporal uncertainty, nested CV, or a formal fairness audit with
   per-group decision costs is approved.
+
+## D-019 Refined default encoding (P3.1) and canonical plotting (P3.3)
+- Date: 2026-12-14
+- Status: accepted (owner-requested Part 5 remediation)
+- Context: Part 3 showed binary one-hot complement pairs, an ordinal
+  `Application order` expanded to 8 columns, and `International` perfectly redundant with
+  `Nacionality == 1`; plotting defined model colors inconsistently in three places and
+  generated the same cost-frontier figure three times.
+- Options considered:
+  1. Refined encoding as opt-in only — rejected: leaves redundant columns as the de-facto
+     pipeline and the cleanup undone.
+  2. Refined encoding as default with a pre-registered training-CV adoption rule, legacy
+     kept as an explicit opt-out, all downstream tables regenerated (selected).
+  3. Refined encoding plus participation ratios in the default — rejected: Part 3 and the
+     Part 5 CV show an RF-only, CI-crossing gain with no LR/XGBoost benefit.
+- Decision:
+  - Default encoding is refined: `drop="if_binary"`, `Application order` ordinal-numeric,
+    `International` excluded from model features (30-feature input schema unchanged);
+    transformed width 234 -> 220. Adopted under the pre-registered rule (LR CV macro-F1
+    delta ~0.0000, worst model -0.0002; test rows never used for the decision).
+  - Zero first-semester grades remain observed values; macro indicators and the curricular
+    counter block are kept with their Part 3 caveats.
+  - Plotting: one canonical `MODEL_COLORS` palette in `reporting/plots.py`; the RQ3 cost
+    frontier is the single canonical cost-frontier figure (Phase 2 and algorithm-table
+    duplicates removed); calibration/threshold views and SHAP scale labels are standard.
+- Consequences: Phase 2-4 committed tables were regenerated under refined encoding;
+  historical gate/EDA numbers are superseded (see `reports/p3_encoding_plotting.md`).
+  The dashboard demo prediction changes when rerun. `encoding="legacy"` remains available
+  for exact Phase 2 reproduction.
+- Revisit when: a future dataset breaks the `International` complement rule, or a
+  preregistered CV study shows ratios help the selected model.

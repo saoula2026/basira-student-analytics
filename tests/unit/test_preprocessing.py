@@ -33,7 +33,9 @@ def test_pipeline_accepts_explicit_feature_lists() -> None:
     names = list(pipeline.named_steps["preprocess"].get_feature_names_out())
     assert not any("ignored" in name for name in names)
     assert "num__amount" in names
-    assert "cat__kind_a" in names
+    # Refined default: binary indicator keeps one column (drop="if_binary").
+    assert "cat__kind_b" in names
+    assert "cat__kind_a" not in names
 
 
 def test_pipeline_supports_numeric_only_feature_lists() -> None:

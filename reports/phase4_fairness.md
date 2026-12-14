@@ -14,25 +14,25 @@
 
 | Attribute | Group | n | Prevalence | Accuracy | Macro-F1 | Precision (dropout) | Recall (dropout) |
 |---|---|---:|---:|---:|---:|---:|---:|
-| overall | all | 2,904 | 0.392 | 0.885 | 0.877 | 0.886 | 0.810 |
-| Gender | 0 | 1,943 | 0.304 | 0.892 | 0.866 | 0.877 | 0.749 |
-| Gender | 1 | 961 | 0.569 | 0.870 | 0.868 | 0.894 | 0.876 |
-| Scholarship holder | 0 | 2,109 | 0.488 | 0.876 | 0.875 | 0.893 | 0.847 |
-| Scholarship holder | 1 | 795 | 0.136 | 0.908 | 0.761 | 0.778 | 0.454 |
-| Debtor | 0 | 2,575 | 0.344 | 0.885 | 0.869 | 0.876 | 0.776 |
-| Debtor | 1 | 329 | 0.760 | 0.881 | 0.834 | 0.914 | 0.932 |
-| Age band | 21-30 | 752 | 0.535 | 0.872 | 0.872 | 0.894 | 0.863 |
-| Age band | <21 | 1,658 | 0.259 | 0.887 | 0.844 | 0.838 | 0.699 |
-| Age band | >30 | 494 | 0.619 | 0.895 | 0.890 | 0.932 | 0.895 |
+| overall | all | 2,904 | 0.392 | 0.886 | 0.878 | 0.887 | 0.811 |
+| Gender | 0 | 1,943 | 0.304 | 0.892 | 0.867 | 0.879 | 0.749 |
+| Gender | 1 | 961 | 0.569 | 0.872 | 0.870 | 0.896 | 0.878 |
+| Scholarship holder | 0 | 2,109 | 0.488 | 0.877 | 0.876 | 0.894 | 0.848 |
+| Scholarship holder | 1 | 795 | 0.136 | 0.909 | 0.763 | 0.790 | 0.454 |
+| Debtor | 0 | 2,575 | 0.344 | 0.885 | 0.868 | 0.876 | 0.775 |
+| Debtor | 1 | 329 | 0.760 | 0.894 | 0.851 | 0.922 | 0.940 |
+| Age band | 21-30 | 752 | 0.535 | 0.874 | 0.873 | 0.897 | 0.863 |
+| Age band | <21 | 1,658 | 0.259 | 0.889 | 0.847 | 0.841 | 0.704 |
+| Age band | >30 | 494 | 0.619 | 0.893 | 0.888 | 0.932 | 0.892 |
 
 ![Fairness screening](figures/phase4_fairness.png)
 
 ## Reading
 
-- **Gender:** recall spread across reported groups is 0.127 and precision spread is 0.017 (train OOF, threshold 0.5).
-- **Scholarship holder:** recall spread across reported groups is 0.394 and precision spread is 0.115 (train OOF, threshold 0.5).
-- **Debtor:** recall spread across reported groups is 0.156 and precision spread is 0.037 (train OOF, threshold 0.5).
-- **Age band:** recall spread across reported groups is 0.196 and precision spread is 0.094 (train OOF, threshold 0.5).
+- **Gender:** recall spread across reported groups is 0.128 and precision spread is 0.017 (train OOF, threshold 0.5).
+- **Scholarship holder:** recall spread across reported groups is 0.395 and precision spread is 0.103 (train OOF, threshold 0.5).
+- **Debtor:** recall spread across reported groups is 0.165 and precision spread is 0.045 (train OOF, threshold 0.5).
+- **Age band:** recall spread across reported groups is 0.188 and precision spread is 0.091 (train OOF, threshold 0.5).
 
 ## Limitations
 

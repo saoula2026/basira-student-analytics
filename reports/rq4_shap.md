@@ -20,46 +20,46 @@ comparable; rankings are unaffected by the unit change.
 
 | Rank | Feature | Mean absolute SHAP | Share of total |
 |---:|---|---:|---:|
-| 1 | Curricular units 1st sem (approved) | 2.6963 | 31.1% |
-| 2 | Curricular units 1st sem (enrolled) | 0.7930 | 9.1% |
-| 3 | Tuition fees up to date | 0.5818 | 6.7% |
-| 4 | Course | 0.4835 | 5.6% |
-| 5 | Curricular units 1st sem (credited) | 0.4109 | 4.7% |
-| 6 | Curricular units 1st sem (grade) | 0.3290 | 3.8% |
-| 7 | Scholarship holder | 0.3258 | 3.8% |
-| 8 | Unemployment rate | 0.2859 | 3.3% |
-| 9 | Curricular units 1st sem (evaluations) | 0.2844 | 3.3% |
-| 10 | Displaced | 0.2652 | 3.1% |
+| 1 | Curricular units 1st sem (approved) | 2.6787 | 31.6% |
+| 2 | Curricular units 1st sem (enrolled) | 0.7915 | 9.3% |
+| 3 | Tuition fees up to date | 0.5631 | 6.6% |
+| 4 | Course | 0.4760 | 5.6% |
+| 5 | Curricular units 1st sem (credited) | 0.4084 | 4.8% |
+| 6 | Curricular units 1st sem (grade) | 0.3263 | 3.8% |
+| 7 | Scholarship holder | 0.3214 | 3.8% |
+| 8 | Unemployment rate | 0.2840 | 3.3% |
+| 9 | Curricular units 1st sem (evaluations) | 0.2818 | 3.3% |
+| 10 | Application mode | 0.2588 | 3.0% |
 
 ### Random Forest — SHAP units: `probability`
 
 | Rank | Feature | Mean absolute SHAP | Share of total |
 |---:|---|---:|---:|
-| 1 | Curricular units 1st sem (approved) | 0.1307 | 24.7% |
-| 2 | Tuition fees up to date | 0.0678 | 12.8% |
-| 3 | Curricular units 1st sem (grade) | 0.0632 | 11.9% |
-| 4 | Scholarship holder | 0.0451 | 8.5% |
-| 5 | Gender | 0.0321 | 6.1% |
-| 6 | Debtor | 0.0251 | 4.7% |
-| 7 | Age at enrollment | 0.0248 | 4.7% |
-| 8 | Course | 0.0198 | 3.7% |
-| 9 | Application mode | 0.0187 | 3.5% |
-| 10 | Curricular units 1st sem (evaluations) | 0.0173 | 3.3% |
+| 1 | Curricular units 1st sem (approved) | 0.1223 | 24.4% |
+| 2 | Curricular units 1st sem (grade) | 0.0708 | 14.1% |
+| 3 | Tuition fees up to date | 0.0488 | 9.7% |
+| 4 | Scholarship holder | 0.0329 | 6.6% |
+| 5 | Age at enrollment | 0.0266 | 5.3% |
+| 6 | Gender | 0.0231 | 4.6% |
+| 7 | Course | 0.0230 | 4.6% |
+| 8 | Debtor | 0.0227 | 4.5% |
+| 9 | Application mode | 0.0206 | 4.1% |
+| 10 | Curricular units 1st sem (evaluations) | 0.0204 | 4.1% |
 
 ### XGBoost — SHAP units: `margin`
 
 | Rank | Feature | Mean absolute SHAP | Share of total |
 |---:|---|---:|---:|
-| 1 | Tuition fees up to date | 1.6971 | 23.9% |
-| 2 | Curricular units 1st sem (approved) | 1.2369 | 17.4% |
-| 3 | Application mode | 0.5567 | 7.9% |
-| 4 | Course | 0.5495 | 7.8% |
-| 5 | Curricular units 1st sem (evaluations) | 0.3030 | 4.3% |
-| 6 | Curricular units 1st sem (enrolled) | 0.2904 | 4.1% |
-| 7 | Mother's occupation | 0.2545 | 3.6% |
-| 8 | Previous qualification (grade) | 0.2362 | 3.3% |
-| 9 | Curricular units 1st sem (grade) | 0.2235 | 3.2% |
-| 10 | Father's occupation | 0.2132 | 3.0% |
+| 1 | Curricular units 1st sem (approved) | 1.3507 | 19.0% |
+| 2 | Course | 0.8259 | 11.6% |
+| 3 | Scholarship holder | 0.7007 | 9.9% |
+| 4 | Application mode | 0.4567 | 6.4% |
+| 5 | Debtor | 0.4321 | 6.1% |
+| 6 | Gender | 0.3459 | 4.9% |
+| 7 | Curricular units 1st sem (evaluations) | 0.2939 | 4.1% |
+| 8 | Mother's qualification | 0.2688 | 3.8% |
+| 9 | Previous qualification (grade) | 0.2648 | 3.7% |
+| 10 | Mother's occupation | 0.2411 | 3.4% |
 
 ![Global SHAP importance](figures/rq4_shap_global.png)
 
@@ -70,18 +70,18 @@ comparable; rankings are unaffected by the unit change.
 | Model | Mean pairwise Spearman | Minimum pair | Pairs |
 |---|---|---:|---:|
 | Logistic Regression | 1.000 | 1.000 | 3 |
-| Random Forest | 0.993 | 0.991 | 3 |
+| Random Forest | 0.995 | 0.994 | 3 |
 | XGBoost | 1.000 | 1.000 | 3 |
 
-Cross-model agreement at seed 42 (mean pairwise Spearman across model rankings): 0.754. Logistic Regression rankings are expected to be identical across seeds because the deterministic lbfgs solver and fixed background do not vary.
+Cross-model agreement at seed 42 (mean pairwise Spearman across model rankings): 0.713. Logistic Regression rankings are expected to be identical across seeds because the deterministic lbfgs solver and fixed background do not vary.
 
 ### Row bootstrap (fixed fit, resampled explanation rows)
 
 | Model | Bootstrap resamples | Mean Spearman vs full ranking | 95% interval | Worst resample |
 |---|---:|---:|---|---:|
-| Logistic Regression | 200 | 0.998 | [0.996, 1.000] | 0.995 |
-| Random Forest | 200 | 0.998 | [0.996, 1.000] | 0.995 |
-| XGBoost | 200 | 0.999 | [0.996, 1.000] | 0.996 |
+| Logistic Regression | 200 | 0.998 | [0.995, 1.000] | 0.994 |
+| Random Forest | 200 | 0.998 | [0.995, 1.000] | 0.994 |
+| XGBoost | 200 | 1.000 | [0.999, 1.000] | 0.999 |
 
 These intervals describe which explanation rows were sampled; they hold the fitted
 model and its SHAP values fixed, so they do not measure refit uncertainty.
@@ -90,49 +90,49 @@ model and its SHAP values fixed, so they do not measure refit uncertainty.
 
 | Model | Folds | Mean pairwise Spearman | Worst pair | Mean top-10 Jaccard |
 |---|---:|---:|---:|---:|
-| Logistic Regression | 5 | 0.917 | 0.859 | 0.646 |
-| Random Forest | 5 | 0.979 | 0.970 | 1.000 |
-| XGBoost | 5 | 0.840 | 0.791 | 0.608 |
+| Logistic Regression | 5 | 0.911 | 0.866 | 0.646 |
+| Random Forest | 5 | 0.987 | 0.980 | 1.000 |
+| XGBoost | 5 | 0.801 | 0.717 | 0.523 |
 
 Mean share across CV folds (top five per model, same dimensionless scale):
 
 | Model | Feature | Mean share | Fold SD | Fold range |
 |---|---|---:|---:|---:|
-| Logistic Regression | Curricular units 1st sem (approved) | 29.8% | 2.0% | 27.3%–33.2% |
-| Logistic Regression | Curricular units 1st sem (enrolled) | 9.1% | 1.3% | 7.0%–10.4% |
-| Logistic Regression | Tuition fees up to date | 6.6% | 0.4% | 6.3%–7.3% |
-| Logistic Regression | Course | 5.5% | 0.4% | 4.9%–6.0% |
-| Logistic Regression | Curricular units 1st sem (credited) | 4.7% | 0.8% | 3.8%–5.9% |
-| Random Forest | Curricular units 1st sem (approved) | 22.4% | 1.5% | 19.7%–24.1% |
-| Random Forest | Tuition fees up to date | 12.7% | 0.6% | 11.8%–13.7% |
-| Random Forest | Curricular units 1st sem (grade) | 12.2% | 0.9% | 11.3%–13.6% |
-| Random Forest | Scholarship holder | 9.1% | 0.5% | 8.5%–9.8% |
-| Random Forest | Gender | 5.7% | 0.5% | 4.9%–6.3% |
-| XGBoost | Tuition fees up to date | 22.4% | 4.0% | 17.4%–27.5% |
-| XGBoost | Curricular units 1st sem (approved) | 16.3% | 2.1% | 14.0%–20.0% |
-| XGBoost | Course | 8.8% | 1.8% | 6.1%–10.8% |
-| XGBoost | Mother's qualification | 7.0% | 2.9% | 3.8%–11.9% |
-| XGBoost | Application mode | 5.0% | 4.6% | 1.4%–13.7% |
+| Logistic Regression | Curricular units 1st sem (approved) | 30.3% | 2.0% | 27.7%–33.8% |
+| Logistic Regression | Curricular units 1st sem (enrolled) | 9.3% | 1.3% | 7.2%–10.8% |
+| Logistic Regression | Tuition fees up to date | 6.4% | 0.4% | 6.1%–7.1% |
+| Logistic Regression | Course | 5.6% | 0.3% | 5.0%–5.9% |
+| Logistic Regression | Curricular units 1st sem (credited) | 4.8% | 0.8% | 3.9%–6.0% |
+| Random Forest | Curricular units 1st sem (approved) | 24.8% | 0.5% | 24.2%–25.5% |
+| Random Forest | Curricular units 1st sem (grade) | 13.5% | 0.7% | 12.4%–14.3% |
+| Random Forest | Tuition fees up to date | 9.2% | 0.3% | 8.9%–9.6% |
+| Random Forest | Scholarship holder | 6.4% | 0.4% | 5.9%–7.1% |
+| Random Forest | Age at enrollment | 5.9% | 0.3% | 5.2%–6.3% |
+| XGBoost | Curricular units 1st sem (approved) | 17.7% | 2.3% | 14.3%–20.7% |
+| XGBoost | Course | 10.9% | 2.3% | 7.3%–14.1% |
+| XGBoost | Mother's qualification | 9.5% | 2.0% | 6.2%–12.1% |
+| XGBoost | Scholarship holder | 9.0% | 2.1% | 5.8%–12.3% |
+| XGBoost | Debtor | 5.1% | 0.9% | 3.9%–5.8% |
 
 ## RQ4 — Bootstrap share intervals (seed 42 fit, top five per model)
 
 | Model | Feature | Mean |SHAP| share | 95% bootstrap interval |
 |---|---|---:|---|
-| Logistic Regression | Curricular units 1st sem (approved) | 31.1% | [30.0%, 32.2%] |
-| Logistic Regression | Curricular units 1st sem (enrolled) | 9.1% | [8.5%, 9.8%] |
-| Logistic Regression | Tuition fees up to date | 6.7% | [6.2%, 7.3%] |
-| Logistic Regression | Course | 5.6% | [5.2%, 5.9%] |
-| Logistic Regression | Curricular units 1st sem (credited) | 4.7% | [4.4%, 5.1%] |
-| Random Forest | Curricular units 1st sem (approved) | 24.7% | [24.0%, 25.4%] |
-| Random Forest | Tuition fees up to date | 12.8% | [12.0%, 13.9%] |
-| Random Forest | Curricular units 1st sem (grade) | 11.9% | [11.5%, 12.5%] |
-| Random Forest | Scholarship holder | 8.5% | [8.2%, 8.8%] |
-| Random Forest | Gender | 6.1% | [5.8%, 6.3%] |
-| XGBoost | Tuition fees up to date | 23.9% | [23.5%, 24.3%] |
-| XGBoost | Curricular units 1st sem (approved) | 17.4% | [16.9%, 18.2%] |
-| XGBoost | Application mode | 7.9% | [7.7%, 7.9%] |
-| XGBoost | Course | 7.8% | [7.5%, 8.1%] |
-| XGBoost | Curricular units 1st sem (evaluations) | 4.3% | [4.1%, 4.4%] |
+| Logistic Regression | Curricular units 1st sem (approved) | 31.6% | [30.5%, 32.7%] |
+| Logistic Regression | Curricular units 1st sem (enrolled) | 9.3% | [8.6%, 10.0%] |
+| Logistic Regression | Tuition fees up to date | 6.6% | [6.1%, 7.3%] |
+| Logistic Regression | Course | 5.6% | [5.3%, 6.0%] |
+| Logistic Regression | Curricular units 1st sem (credited) | 4.8% | [4.5%, 5.2%] |
+| Random Forest | Curricular units 1st sem (approved) | 24.4% | [23.8%, 25.0%] |
+| Random Forest | Curricular units 1st sem (grade) | 14.1% | [13.6%, 14.7%] |
+| Random Forest | Tuition fees up to date | 9.7% | [9.1%, 10.6%] |
+| Random Forest | Scholarship holder | 6.6% | [6.3%, 6.8%] |
+| Random Forest | Age at enrollment | 5.3% | [5.1%, 5.4%] |
+| XGBoost | Curricular units 1st sem (approved) | 19.0% | [18.4%, 19.7%] |
+| XGBoost | Course | 11.6% | [11.2%, 12.0%] |
+| XGBoost | Scholarship holder | 9.9% | [9.7%, 10.1%] |
+| XGBoost | Application mode | 6.4% | [6.3%, 6.5%] |
+| XGBoost | Debtor | 6.1% | [6.0%, 6.2%] |
 
 ## RQ5 — Local case explanations (outcome-free selection)
 
@@ -148,25 +148,25 @@ push it downward. Contributions are in the model's own SHAP units, not probabili
 
 | Rank | Feature | Signed SHAP contribution |
 |---:|---|---:|
-| 1 | Curricular units 1st sem (approved) | +5.7231 |
-| 2 | Tuition fees up to date | +2.3467 |
-| 3 | Course | +1.3065 |
-| 4 | Mother's occupation | +1.0903 |
-| 5 | Father's occupation | -1.0598 |
-| 6 | Curricular units 1st sem (grade) | +0.9970 |
+| 1 | Curricular units 1st sem (approved) | +5.6858 |
+| 2 | Tuition fees up to date | +2.2713 |
+| 3 | Course | +1.3207 |
+| 4 | Mother's occupation | +1.0905 |
+| 5 | Father's occupation | -1.0316 |
+| 6 | Curricular units 1st sem (grade) | +0.9889 |
 
-### Logistic Regression — Prediction closest to the 0.5 threshold (test row 182, p=0.499, observed y=0)
+### Logistic Regression — Prediction closest to the 0.5 threshold (test row 56, p=0.500, observed y=1)
 
-- Selection: predicted_score_only; predicted p=0.499; observed y=0
+- Selection: predicted_score_only; predicted p=0.500; observed y=1
 
 | Rank | Feature | Signed SHAP contribution |
 |---:|---|---:|
-| 1 | Curricular units 1st sem (approved) | +1.2866 |
-| 2 | Father's occupation | +0.7741 |
-| 3 | Curricular units 1st sem (enrolled) | -0.7380 |
-| 4 | Unemployment rate | -0.5320 |
-| 5 | Gender | +0.3571 |
-| 6 | Application mode | +0.3342 |
+| 1 | Curricular units 1st sem (approved) | +2.3801 |
+| 2 | Curricular units 1st sem (enrolled) | -0.7366 |
+| 3 | Curricular units 1st sem (without evaluations) | -0.4572 |
+| 4 | Gender | +0.3568 |
+| 5 | Father's occupation | +0.3525 |
+| 6 | Unemployment rate | -0.3046 |
 
 ### Logistic Regression — Lowest predicted dropout risk (test row 595, p=0.001, observed y=0)
 
@@ -174,12 +174,12 @@ push it downward. Contributions are in the model's own SHAP units, not probabili
 
 | Rank | Feature | Signed SHAP contribution |
 |---:|---|---:|
-| 1 | Curricular units 1st sem (approved) | -7.5864 |
-| 2 | Curricular units 1st sem (enrolled) | +2.9520 |
-| 3 | Course | -1.5789 |
-| 4 | Curricular units 1st sem (credited) | +1.3528 |
-| 5 | Scholarship holder | -0.5019 |
-| 6 | Curricular units 1st sem (evaluations) | +0.3932 |
+| 1 | Curricular units 1st sem (approved) | -7.5371 |
+| 2 | Curricular units 1st sem (enrolled) | +2.9462 |
+| 3 | Course | -1.5388 |
+| 4 | Curricular units 1st sem (credited) | +1.3448 |
+| 5 | Scholarship holder | -0.4952 |
+| 6 | Curricular units 1st sem (evaluations) | +0.3896 |
 
 ![Local SHAP drivers](figures/rq4_shap_local.png)
 

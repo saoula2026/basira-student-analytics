@@ -48,6 +48,7 @@ from basira.explain.shap_analysis import (
     select_explanation_cases,
     shap_scale,
 )
+from basira.features.prediction_point import REDUNDANT_FEATURES
 from basira.models.baselines import build_model
 from basira.pipelines.splitting import SplitData
 from basira.reporting.plots import MODEL_LABELS, plot_shap_importance, plot_shap_local
@@ -103,6 +104,10 @@ def _feature_groups(
             if name == f"num__{feature}" or name.startswith(f"cat__{feature}_")
         ]
         if not columns:
+            # Part 5 refined encoding excludes redundant features (International)
+            # from model features; they have no SHAP group by design.
+            if feature in REDUNDANT_FEATURES:
+                continue
             raise ValueError(f"no transformed columns found for feature {feature!r}")
         groups[feature] = columns
 
@@ -646,7 +651,11 @@ def run(
     global_figure = plot_shap_importance(
         importance, out_dir / "figures" / "rq4_shap_global.png", top_n=12
     )
-    local_figure = plot_shap_local(local_table, out_dir / "figures" / "rq4_shap_local.png")
+    local_figure = plot_shap_local(
+        local_table,
+        out_dir / "figures" / "rq4_shap_local.png",
+        scale=shap_scale(local_model),
+    )
 
     protocol = {
         "seed": seed,

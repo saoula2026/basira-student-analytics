@@ -66,13 +66,16 @@ def build_model(
     *,
     numeric_features: Sequence[str] | None = None,
     categorical_features: Sequence[str] | None = None,
+    encoding: str = "refined",
 ) -> Pipeline:
     """Build a preprocessing + baseline estimator pipeline.
 
     ``params`` override the built-in defaults, so experiment configs control
     hyperparameters while the factory keeps safe defaults. ``numeric_features``
     and ``categorical_features`` override the UCI #697 defaults for sensitivity
-    and ablation variants without changing the model family.
+    and ablation variants without changing the model family. ``encoding``
+    selects the Part 5 refined representation (default) or the legacy full
+    one-hot representation used for the Phase 2 committed results.
     """
     overrides = normalize_model_params(name, params)
     if name == "logistic_regression":
@@ -86,6 +89,7 @@ def build_model(
             scale_numeric=True,
             numeric_features=numeric_features,
             categorical_features=categorical_features,
+            encoding=encoding,
         )
     if name == "random_forest":
         settings = {
@@ -99,6 +103,7 @@ def build_model(
             scale_numeric=False,
             numeric_features=numeric_features,
             categorical_features=categorical_features,
+            encoding=encoding,
         )
     if name == "xgboost":
         settings = {
@@ -115,6 +120,7 @@ def build_model(
             scale_numeric=False,
             numeric_features=numeric_features,
             categorical_features=categorical_features,
+            encoding=encoding,
         )
     raise ValueError(f"unknown model {name!r}; expected one of {MODEL_NAMES}")
 

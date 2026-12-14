@@ -10,11 +10,12 @@ RQ4_RUN ?= experiments/runs/rq4_shap_v1-seed42
 FAIRNESS_RUN ?= experiments/runs/phase4_fairness_v1-seed42
 UNCERTAINTY_RUN ?= experiments/runs/p2_uncertainty_v1-seed42
 VALIDITY_RUN ?= experiments/runs/p2_validity_v1-seed42
+ENCODING_RUN ?= experiments/runs/p3_encoding_v1-seed42
 
 .PHONY: setup test lint format format-check typecheck verify verify-fast \
         check-structure check-docs check-secrets check-repro check-config \
         hooks train api dashboard dashboard-build swap-up swap-down bench-local clean \
-        audit-data qa-render notebook phase2 rq1 rq2 rq3 rq4 phase3 fairness validity uncertainty
+        audit-data qa-render notebook phase2 rq1 rq2 rq3 rq4 phase3 fairness validity uncertainty encoding
 
 setup:
 	@command -v $(UV) >/dev/null 2>&1 || curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -138,6 +139,8 @@ uncertainty:
 	cp $(UNCERTAINTY_RUN)/cost_ci.csv reports/tables/p2_cost_ci.csv
 	cp $(UNCERTAINTY_RUN)/figures/p2_paired_differences.png reports/figures/
 	cp $(UNCERTAINTY_RUN)/figures/p2_cost_ci.png reports/figures/
+	cp $(UNCERTAINTY_RUN)/figures/p2_calibration_curves.png reports/figures/
+	cp $(UNCERTAINTY_RUN)/figures/p2_threshold_curves.png reports/figures/
 
 validity:
 	$(PY) scripts/run_p2_validity.py --config experiments/configs/p2_validity.yaml
@@ -148,6 +151,12 @@ validity:
 		cp "$$f" reports/figures/; \
 	done
 	@echo "VALIDITY: P2.1 audit + sensitivity tables/figures copied to reports/"
+
+encoding:
+	$(PY) scripts/run_p3_encoding.py --config experiments/configs/p3_encoding.yaml
+	cp $(ENCODING_RUN)/cv.csv reports/tables/p3_encoding_cv.csv
+	cp $(ENCODING_RUN)/summary.csv reports/tables/p3_encoding_summary.csv
+	cp $(ENCODING_RUN)/deltas.csv reports/tables/p3_encoding_deltas.csv
 
 train:
 	@echo "train pipeline lands in Phase 2"

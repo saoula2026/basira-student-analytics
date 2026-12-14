@@ -110,7 +110,8 @@ def test_synthetic_phase2_run_writes_guarded_outputs(tmp_path: Path) -> None:
         set(thresholds["operating_point"])
     )
     figures = list((out_dir / "figures").glob("phase2_*.png"))
-    assert len(figures) == 5
+    # Part 5: duplicate cost frontier removed (canonical figure is RQ3's).
+    assert len(figures) == 4
 
 
 def test_synthetic_phase2_run_supports_train_cv_param_grid(tmp_path: Path) -> None:

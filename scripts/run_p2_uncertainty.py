@@ -43,7 +43,12 @@ from basira.evaluation.protocol import (
     reconstruct_split,
 )
 from basira.models.baselines import build_model
-from basira.reporting.plots import plot_cost_ci, plot_paired_differences
+from basira.reporting.plots import (
+    plot_calibration_curve,
+    plot_cost_ci,
+    plot_paired_differences,
+    plot_threshold_curves,
+)
 
 DEFAULT_CONFIG = ROOT / "experiments" / "configs" / "p2_uncertainty.yaml"
 METRICS = (
@@ -218,6 +223,12 @@ def run(
         paired, out_dir / "figures" / "p2_paired_differences.png", metrics=tuple(paired_metrics)
     )
     cost_figure = plot_cost_ci(costs, out_dir / "figures" / "p2_cost_ci.png")
+    calibration_figure = plot_calibration_curve(
+        y_test, scores, out_dir / "figures" / "p2_calibration_curves.png"
+    )
+    threshold_figure = plot_threshold_curves(
+        y_test, scores, out_dir / "figures" / "p2_threshold_curves.png"
+    )
 
     protocol = {
         "seed": seed,
@@ -247,7 +258,12 @@ def run(
                     orient="records"
                 ),
                 "cost_ci": costs.where(pd.notna(costs), None).to_dict(orient="records"),
-                "figures": [str(paired_figure), str(cost_figure)],
+                "figures": [
+                    str(paired_figure),
+                    str(cost_figure),
+                    str(calibration_figure),
+                    str(threshold_figure),
+                ],
             },
             indent=2,
         ),

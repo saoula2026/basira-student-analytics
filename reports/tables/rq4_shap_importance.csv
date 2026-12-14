@@ -1,91 +1,88 @@
 model,feature,mean_abs_shap,mean_abs_shap_share,rank,scale
-logistic_regression,Curricular units 1st sem (approved),2.6962504276792894,0.31060529559002914,1,log_odds
-logistic_regression,Curricular units 1st sem (enrolled),0.7930363335318107,0.09135697569542682,2,log_odds
-logistic_regression,Tuition fees up to date,0.58181577271408,0.06702458280863129,3,log_odds
-logistic_regression,Course,0.48350506407557853,0.05569928957813203,4,log_odds
-logistic_regression,Curricular units 1st sem (credited),0.4108530035578988,0.04732984640599253,5,log_odds
-logistic_regression,Curricular units 1st sem (grade),0.32895477955783947,0.037895254643783044,6,log_odds
-logistic_regression,Scholarship holder,0.32575224326914676,0.037526325734073655,7,log_odds
-logistic_regression,Unemployment rate,0.2859127438572516,0.03293685608987546,8,log_odds
-logistic_regression,Curricular units 1st sem (evaluations),0.2843795711862478,0.032760236164003975,9,log_odds
-logistic_regression,Displaced,0.26523508944965873,0.03055481142019436,10,log_odds
-logistic_regression,Application mode,0.26005205238960577,0.029957730844308285,11,log_odds
-logistic_regression,Debtor,0.24929317583990768,0.028718319253815953,12,log_odds
-logistic_regression,Gender,0.24777729798026388,0.02854369167254996,13,log_odds
-logistic_regression,Father's occupation,0.2182105043929722,0.02513762724783901,14,log_odds
-logistic_regression,Mother's occupation,0.17052400041636723,0.019644190691926373,15,log_odds
-logistic_regression,Age at enrollment,0.16728707642850665,0.01927130035439298,16,log_odds
-logistic_regression,Father's qualification,0.11925828560418711,0.013738432703200935,17,log_odds
-logistic_regression,Mother's qualification,0.11800532952270287,0.013594093442257097,18,log_odds
-logistic_regression,Application order,0.10633418455978891,0.012249589462261375,19,log_odds
-logistic_regression,Curricular units 1st sem (without evaluations),0.09552010718721977,0.011003818793350863,20,log_odds
-logistic_regression,GDP,0.07963288529320316,0.009173627056768456,21,log_odds
-logistic_regression,Admission grade,0.0678913363738347,0.007821012612892687,22,log_odds
-logistic_regression,Previous qualification (grade),0.06731022922615186,0.007754069662963937,23,log_odds
-logistic_regression,Daytime/evening attendance,0.05593505797850365,0.006443661552689087,24,log_odds
-logistic_regression,Marital status,0.05559512202535987,0.0064045012780632685,25,log_odds
-logistic_regression,Inflation rate,0.04988827608190585,0.005747078453775028,26,log_odds
-logistic_regression,Previous qualification,0.04810456387258069,0.005541596628964768,27,log_odds
-logistic_regression,Nacionality,0.02955240152138651,0.0034044064734172806,28,log_odds
-logistic_regression,International,0.017314983170867645,0.001994668377504078,29,log_odds
-logistic_regression,Educational special needs,0.001450614482880516,0.0001671093069163061,30,log_odds
-random_forest,Curricular units 1st sem (approved),0.1307042460593879,0.2468905720022073,1,probability
-random_forest,Tuition fees up to date,0.06777599502979095,0.12802379942056957,2,probability
-random_forest,Curricular units 1st sem (grade),0.06323980824112671,0.11945528091617987,3,probability
-random_forest,Scholarship holder,0.04505302715353073,0.08510180793447339,4,probability
-random_forest,Gender,0.03206442059416721,0.06056729892169175,5,probability
-random_forest,Debtor,0.025062158429887217,0.04734054796929352,6,probability
-random_forest,Age at enrollment,0.02484371712604215,0.04692792863915552,7,probability
-random_forest,Course,0.01984774852592485,0.03749091658655868,8,probability
-random_forest,Application mode,0.018657433007555208,0.03524249935411578,9,probability
-random_forest,Curricular units 1st sem (evaluations),0.01731776940757126,0.0327119747348904,10,probability
-random_forest,Previous qualification (grade),0.010930329545118151,0.020646577253050292,11,probability
-random_forest,Curricular units 1st sem (enrolled),0.008719046432849901,0.0164696283863802,12,probability
-random_forest,Admission grade,0.008599232239516903,0.01624330831172458,13,probability
-random_forest,Mother's occupation,0.0065243002583106596,0.012323916561643881,14,probability
-random_forest,Previous qualification,0.005899021209596791,0.011142811076150934,15,probability
-random_forest,Father's qualification,0.005643425613265626,0.010660010058724353,16,probability
-random_forest,Father's occupation,0.005038460822505421,0.009517276691331544,17,probability
-random_forest,Mother's qualification,0.005000910634688803,0.009446347187292151,18,probability
-random_forest,Unemployment rate,0.004935876254169364,0.00932350209319354,19,probability
-random_forest,Displaced,0.0045761408644398194,0.0086439887734854,20,probability
-random_forest,Application order,0.004314701643874303,0.008150149585737027,21,probability
-random_forest,GDP,0.0031305899640804804,0.005913450941639738,22,probability
-random_forest,Inflation rate,0.003024577930710039,0.005713202117695235,23,probability
-random_forest,Curricular units 1st sem (credited),0.0023767322177715633,0.004489469886655983,24,probability
-random_forest,Marital status,0.0016229184715888607,0.0030655719446288222,25,probability
-random_forest,Daytime/evening attendance,0.0014612919600778635,0.0027602715195795833,26,probability
-random_forest,Curricular units 1st sem (without evaluations),0.0012432835279736288,0.0023484698518735254,27,probability
-random_forest,International,0.0006981273496658176,0.0013187104924736969,28,probability
-random_forest,Nacionality,0.000673092656587461,0.0012714218245048936,29,probability
-random_forest,Educational special needs,0.000423144798354111,0.0007992889630986971,30,probability
-xgboost,Tuition fees up to date,1.6971422010216832,0.23940937638427562,1,margin
-xgboost,Curricular units 1st sem (approved),1.2368985289764223,0.1744845572130639,2,margin
-xgboost,Application mode,0.5567141398694896,0.07853354007120115,3,margin
-xgboost,Course,0.5494926959730315,0.07751483852762733,4,margin
-xgboost,Curricular units 1st sem (evaluations),0.30302801265666063,0.04274700581567272,5,margin
-xgboost,Curricular units 1st sem (enrolled),0.2904233104111909,0.040968908551765944,6,margin
-xgboost,Mother's occupation,0.2544525732980918,0.03589465388109339,7,margin
-xgboost,Previous qualification (grade),0.23624038634120714,0.03332553013924267,8,margin
-xgboost,Curricular units 1st sem (grade),0.22350354422815144,0.0315287924082759,9,margin
-xgboost,Father's occupation,0.21319713427290093,0.030074906470691058,10,margin
-xgboost,Scholarship holder,0.16832148575175235,0.023744469916334904,11,margin
-xgboost,Gender,0.1600130243026767,0.02257242695314741,12,margin
-xgboost,Age at enrollment,0.14311307899239561,0.020188416134709775,13,margin
-xgboost,Admission grade,0.13647563887345374,0.019252097776291,14,margin
-xgboost,Displaced,0.1359668892626099,0.019180330409364094,15,margin
-xgboost,Application order,0.12565017302233783,0.017724990603465583,16,margin
-xgboost,Curricular units 1st sem (credited),0.09964358751898113,0.014056340791154762,17,margin
-xgboost,Unemployment rate,0.09910922355784076,0.013980960105539949,18,margin
-xgboost,Mother's qualification,0.09656284991847403,0.013621752889624188,19,margin
-xgboost,Father's qualification,0.08827052311843503,0.012451985979829109,20,margin
-xgboost,GDP,0.07654087912383009,0.010797329845377089,21,margin
-xgboost,Inflation rate,0.05447075693414626,0.007683981896704247,22,margin
-xgboost,Curricular units 1st sem (without evaluations),0.032591578564106306,0.00459756966429481,23,margin
-xgboost,Debtor,0.032033897779520204,0.004518899763340797,24,margin
-xgboost,Previous qualification,0.031498281301682966,0.004443342389973404,25,margin
-xgboost,Nacionality,0.028915460226600655,0.00407899367333353,26,margin
-xgboost,Marital status,0.009934727037254946,0.0014014540461638198,27,margin
-xgboost,Daytime/evening attendance,0.008666483005483124,0.0012225476984418753,28,margin
+logistic_regression,Curricular units 1st sem (approved),2.678700113630199,0.31563651675000814,1,log_odds
+logistic_regression,Curricular units 1st sem (enrolled),0.7914873299542582,0.09326251289098762,2,log_odds
+logistic_regression,Tuition fees up to date,0.5631276173037947,0.06635443762707037,3,log_odds
+logistic_regression,Course,0.4759895790492163,0.05608679074448206,4,log_odds
+logistic_regression,Curricular units 1st sem (credited),0.4084176935122797,0.04812466222080614,5,log_odds
+logistic_regression,Curricular units 1st sem (grade),0.32629432883172876,0.03844790421431501,6,log_odds
+logistic_regression,Scholarship holder,0.32143891514886946,0.03787578124525256,7,log_odds
+logistic_regression,Unemployment rate,0.2840280554189771,0.033467585869562014,8,log_odds
+logistic_regression,Curricular units 1st sem (evaluations),0.28181813733110306,0.03320718686333877,9,log_odds
+logistic_regression,Application mode,0.25882946696214665,0.03049838650041272,10,log_odds
+logistic_regression,Debtor,0.24836301342980577,0.02926510364098997,11,log_odds
+logistic_regression,Gender,0.24753627744851894,0.029167687710002596,12,log_odds
+logistic_regression,Displaced,0.24586955270568564,0.028971294246795544,13,log_odds
+logistic_regression,Father's occupation,0.21498812890908103,0.02533247518308503,14,log_odds
+logistic_regression,Mother's occupation,0.1692716840993664,0.019945616338935827,15,log_odds
+logistic_regression,Age at enrollment,0.1675424557150253,0.01974185794839356,16,log_odds
+logistic_regression,Mother's qualification,0.1251757446367517,0.014749704835450378,17,log_odds
+logistic_regression,Father's qualification,0.1156574177037699,0.01362814160292314,18,log_odds
+logistic_regression,Curricular units 1st sem (without evaluations),0.0930662367113466,0.010966178197077748,19,log_odds
+logistic_regression,GDP,0.08246772898672902,0.009717335131769927,20,log_odds
+logistic_regression,Previous qualification (grade),0.0725991210854567,0.008554497601999611,21,log_odds
+logistic_regression,Admission grade,0.06860477497302955,0.008083835922774965,22,log_odds
+logistic_regression,Marital status,0.0579385146550672,0.006827009435786116,23,log_odds
+logistic_regression,Daytime/evening attendance,0.04995909700003187,0.00588677891818792,24,log_odds
+logistic_regression,Inflation rate,0.046380969100371226,0.005465161051750325,25,log_odds
+logistic_regression,Previous qualification,0.044648464300231706,0.005261016594673484,26,log_odds
+logistic_regression,Nacionality,0.04004437763199316,0.004718507983357322,27,log_odds
+logistic_regression,Application order,0.004783233913696177,0.0005636178845244179,28,log_odds
+logistic_regression,Educational special needs,0.0016329595613344733,0.00019241484528655588,29,log_odds
+random_forest,Curricular units 1st sem (approved),0.12225925275161395,0.2438392161760014,1,probability
+random_forest,Curricular units 1st sem (grade),0.07080443527482723,0.14121547130894255,2,probability
+random_forest,Tuition fees up to date,0.04883078565769847,0.0973902607127978,3,probability
+random_forest,Scholarship holder,0.032864385609641035,0.06554617214487221,4,probability
+random_forest,Age at enrollment,0.02657150197139245,0.05299536900071458,5,probability
+random_forest,Gender,0.023124841863112845,0.04612119890468562,6,probability
+random_forest,Course,0.02301839030949737,0.04590888725701794,7,probability
+random_forest,Debtor,0.022687331979783235,0.04524861000348331,8,probability
+random_forest,Application mode,0.020596223730169297,0.04107801199106988,9,probability
+random_forest,Curricular units 1st sem (evaluations),0.020405547087954046,0.040697718132450454,10,probability
+random_forest,Previous qualification (grade),0.011172441979028157,0.022282808324314056,11,probability
+random_forest,Admission grade,0.010802254738981082,0.02154449065575425,12,probability
+random_forest,Curricular units 1st sem (enrolled),0.009953484604770106,0.019851666271655664,13,probability
+random_forest,Previous qualification,0.007382429993571257,0.014723842184475111,14,probability
+random_forest,Mother's occupation,0.00691170250962249,0.013785002643620373,15,probability
+random_forest,Father's qualification,0.005930853186764991,0.011828753732478742,16,probability
+random_forest,Father's occupation,0.005886534853261653,0.011740363304266036,17,probability
+random_forest,Mother's qualification,0.005857422903142732,0.011682301154051734,18,probability
+random_forest,Unemployment rate,0.005456078626090703,0.010881842524291307,19,probability
+random_forest,GDP,0.003888750967724307,0.007755895496924213,20,probability
+random_forest,Inflation rate,0.0033219824475381053,0.006625507500882652,21,probability
+random_forest,Application order,0.0032489161315278053,0.006479780835425142,22,probability
+random_forest,Displaced,0.0027398238033058742,0.0054644247664080055,23,probability
+random_forest,Curricular units 1st sem (credited),0.002388020056356613,0.00476277194281216,24,probability
+random_forest,Marital status,0.0018061473549389631,0.0036022595052288267,25,probability
+random_forest,Curricular units 1st sem (without evaluations),0.0016317540527191463,0.0032544418541098747,26,probability
+random_forest,Daytime/evening attendance,0.0010017879373766538,0.0019980098023400666,27,probability
+random_forest,Nacionality,0.0006324195185053403,0.0012613252266480148,28,probability
+random_forest,Educational special needs,0.00021740227971462007,0.00043359664227776793,29,probability
+xgboost,Curricular units 1st sem (approved),1.3506950241944575,0.18997483732494558,1,margin
+xgboost,Course,0.8259252194336362,0.11616612661918391,2,margin
+xgboost,Scholarship holder,0.7006835932573996,0.09855093064011233,3,margin
+xgboost,Application mode,0.4567128684716145,0.06423652366961927,4,margin
+xgboost,Debtor,0.43210536071173744,0.06077548531535199,5,margin
+xgboost,Gender,0.3458871058914451,0.048648914445888536,6,margin
+xgboost,Curricular units 1st sem (evaluations),0.2938717721368779,0.041332973843886275,7,margin
+xgboost,Mother's qualification,0.26882742978762336,0.03781049483975477,8,margin
+xgboost,Previous qualification (grade),0.26481665936309895,0.03724638122024903,9,margin
+xgboost,Mother's occupation,0.2410951587292555,0.03390995949417831,10,margin
+xgboost,Curricular units 1st sem (enrolled),0.23580951566266578,0.03316653543193897,11,margin
+xgboost,Curricular units 1st sem (grade),0.22304220566030247,0.03137081722958411,12,margin
+xgboost,Father's occupation,0.20068478494139835,0.028226252921581086,13,margin
+xgboost,Father's qualification,0.19112336066301036,0.026881441554585158,14,margin
+xgboost,Unemployment rate,0.17557969859438197,0.024695230292955103,15,margin
+xgboost,Displaced,0.16458020124009737,0.02314815439269211,16,margin
+xgboost,Curricular units 1st sem (credited),0.14962083287537098,0.02104412385976872,17,margin
+xgboost,Tuition fees up to date,0.14190719599422508,0.01995920321859486,18,margin
+xgboost,Admission grade,0.12225434132994373,0.01719503528953604,19,margin
+xgboost,Age at enrollment,0.07185806945062848,0.010106815239442565,20,margin
+xgboost,GDP,0.06651777239130251,0.009355704110031698,21,margin
+xgboost,Curricular units 1st sem (without evaluations),0.059174253332066884,0.008322840426016173,22,margin
+xgboost,Application order,0.05352964275468464,0.00752892769442794,23,margin
+xgboost,Inflation rate,0.05251788124749976,0.007386623751423691,24,margin
+xgboost,Previous qualification,0.010506413057933948,0.0014777237465134331,25,margin
+xgboost,Marital status,0.0077931991409585415,0.0010961110484044826,26,margin
+xgboost,Nacionality,0.0016989473653726342,0.00023895642138224403,27,margin
+xgboost,Daytime/evening attendance,0.0010442679060671796,0.00014687595795141752,28,margin
 xgboost,Educational special needs,0.0,0.0,29,margin
-xgboost,International,0.0,0.0,30,margin

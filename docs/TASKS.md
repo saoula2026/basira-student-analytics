@@ -253,3 +253,22 @@ explicitly approved).
   `make fairness|rq4|rq2|uncertainty`; new unit tests for bootstrap/paired/cost helpers,
   subgroup CI/calibration/gap utilities, normalized/bootstrap SHAP, transfer CIs, and the
   hash-verified Phase 2 protocol.
+
+## Owner remediation — P3.1/P3.3 encoding & plotting cleanup (done)
+
+### T-408 Refined encoding and plotting cleanup
+- Phase: 4 remediation — Status: done
+- Goal: Non-redundant default preprocessing (`drop='if_binary'`, ordinal handling,
+  redundant-feature removal, clean Part 3 handling) decided on training CV with the locked
+  test split scored only in final regenerated runs; unified plotting (canonical colors,
+  single cost frontier, error bars, calibration/threshold views, SHAP scale labels).
+- Acceptance: `make encoding` records the pre-registered adoption decision; downstream
+  tables regenerated consistently; `make verify` passes with new encoding/plotting tests.
+- Implemented: `src/basira/pipelines/preprocessing.py` (`encoding` refined/legacy),
+  feature constants in `src/basira/features/prediction_point.py`,
+  `src/basira/models/baselines.py`, `src/basira/reporting/plots.py` (`MODEL_COLORS`,
+  calibration/threshold curves), `scripts/{run_p3_encoding,run_p2_uncertainty,run_rq4_shap,run_phase2,plot_algorithm_tables}.py`,
+  `experiments/configs/p3_encoding.yaml`, `make encoding`; report
+  `reports/p3_encoding_plotting.md`.
+- Evidence: refined adopted (LR CV delta ~0.0000, width 234 -> 220); ratios not adopted;
+  `make verify` exit 0 (see PROJECT_MEMORY).

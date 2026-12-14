@@ -1,5 +1,7 @@
 # P2.1 — Scientific validity and target sensitivity
 
+> **Supersession note (Part 5, 2026-12-14):** tables were regenerated under the refined default encoding (D-019); numbers below cite the legacy encoding. Current values: see `reports/p3_encoding_plotting.md` and the committed `reports/tables/`.
+
 _Date: 2026-12-14 · Scope: owner remediation Part 3 (P2.1) · Status: complete_
 
 This report closes the deferred D-009 sensitivity analyses and the feature-validity questions raised

@@ -1,5 +1,7 @@
 # P2.2/P2.3 — Fairness, explainability, and uncertainty rigor
 
+> **Supersession note (Part 5, 2026-12-14):** tables were regenerated under the refined default encoding (D-019); numbers below cite the legacy encoding. Current values: see `reports/p3_encoding_plotting.md` and the committed `reports/tables/`.
+
 _Owner-requested remediation Part 4. Date: 2026-12-14._
 
 This report closes the Part 4 gaps: bootstrap CIs beyond test macro-F1/PR-AUC, a statistical

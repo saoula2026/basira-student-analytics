@@ -39,7 +39,6 @@ from basira.models.baselines import build_model, tune_model_cv
 from basira.pipelines.splitting import repeated_cv_splits, stratified_split
 from basira.reporting.plots import (
     plot_confusion_matrices,
-    plot_cost_frontier,
     plot_metric_bars,
     plot_precision_recall_curves,
     plot_roc_curves,
@@ -387,7 +386,7 @@ def run(config: dict[str, Any], data_path: Path, out_dir: Path) -> dict[str, Any
             y_test, test_predictions, figures_dir / "phase2_confusion_matrices.png"
         ),
         plot_metric_bars(pd.DataFrame(summary_rows), figures_dir / "phase2_metric_bars.png"),
-        plot_cost_frontier(pd.DataFrame(cost_rows), figures_dir / "phase2_cost_frontier.png"),
+        # Part 5: cost frontier is generated once by RQ3 (canonical); not duplicated here.
     ]
 
     summary = pd.DataFrame(summary_rows)

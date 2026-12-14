@@ -1,6 +1,6 @@
 # PROJECT MEMORY — Basira
 
-_Last updated: 2026-12-14 by agent (Part 4 / P2.2+P2.3: fairness, explainability, and uncertainty rigor)._
+_Last updated: 2026-12-14 by agent (Part 5 / P3.1+P3.3: refined encoding + plotting cleanup)._
 
 ## 1. Identity
 - Name: Basira (بصيرة) — Cost-Aware, Explainable Student Analytics Framework
@@ -71,15 +71,20 @@ _Last updated: 2026-12-14 by agent (Part 4 / P2.2+P2.3: fairness, explainability
   fresh clone at `76cc6f4` 62 passed / 14 skipped; `make notebook` exit 0 (3 inline figures);
   30/30 browser checks at 1440/390; `npm audit --omit=dev` 0. Gate §2.2 records the evidence;
   **still awaiting owner APPROVED / CHANGES REQUESTED — no Phase 5 started**.
-- Owner remediation Parts 1–4: Part 1 (`3c192a6`) fixed RQ1 test contamination; Part 2
+- Owner remediation Parts 1–5: Part 1 (`3c192a6`) fixed RQ1 test contamination; Part 2
   (`010ee7d`) added train-CV tuning, calibration metrics, and threshold reconciliation; Part 3
   (P2.1) adds `make validity` + `reports/p2_validity_sensitivity.md` (zero-grade/participation
   validity, ratio and macro ablations, duplicate/redundancy checks, and the deferred 3-class and
   `Enrolled`-as-non-dropout sensitivity analyses). Part 4 (P2.2/P2.3, D-018) adds expanded
   bootstrap CIs, paired model-difference and cost intervals (`make uncertainty`), train-OOF
   fairness gap tests/calibration/threshold curves across all three models, and outcome-free RQ5
-  cases with normalized SHAP shares plus bootstrap/CV-fold stability. Primary
-  target/pipeline unchanged; Phase 4 gate still awaiting owner approval — no Phase 5 started.
+  cases with normalized SHAP shares plus bootstrap/CV-fold stability. Part 5 (P3.1/P3.3, D-019)
+  makes the refined encoding the default (`drop="if_binary"`, ordinal `Application order`,
+  redundant `International` excluded; width 234→220; adopted on training CV only, ratios not
+  adopted) and unifies plotting (canonical `MODEL_COLORS`, single RQ3 cost frontier,
+  calibration/threshold views, SHAP scale labels); Phase 2–4 tables regenerated accordingly
+  (historical gate numbers superseded). Primary target/model ladder unchanged; Phase 4 gate
+  still awaiting owner approval — no Phase 5 (roadmap) started.
 
 ## 4. Locked decisions
 - D-001: Project name = Basira
@@ -125,6 +130,17 @@ _Last updated: 2026-12-14 by agent (Part 4 / P2.2+P2.3: fairness, explainability
   user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-14 — Part 5 (P3.1/P3.3) remediation: refined encoding is now the default
+  (`build_pipeline`/`build_model` `encoding="refined"`; `drop="if_binary"`, ordinal
+  `Application order` → numeric, redundant `International` excluded from model features,
+  zero grades preserved; `legacy` opt-out retained). Adopted under a pre-registered
+  training-CV rule via `make encoding` (LR delta ~0.0000, worst −0.0002, width 234→220;
+  ratios not adopted — RF-only, CI-crossing). Plotting: canonical `MODEL_COLORS`, RQ3 as
+  the single cost frontier (Phase 2 + algorithm duplicates deleted), CI error bars on
+  cost/RQ2/fairness charts, new calibration/threshold curves, SHAP scale labels.
+  Phase 2/3/4 + validity tables regenerated (LR test macro-F1 0.8931; RQ3 still selects LR
+  at 221 params; fairness gap persists). Report `reports/p3_encoding_plotting.md`, D-019,
+  T-408. `make verify` 199 passed.
 - 2026-12-14 — Part 4 (P2.2/P2.3) remediation: expanded bootstrap CIs to all test metrics,
   paired model differences, transfer and cost intervals (`src/basira/evaluation/protocol.py`
   hash-verifies the locked split; `scripts/run_p2_uncertainty.py` + `make uncertainty`);

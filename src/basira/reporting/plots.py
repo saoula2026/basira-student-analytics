@@ -32,6 +32,23 @@ MODEL_LABELS = {
     "random_forest": "Random Forest",
     "xgboost": "XGBoost",
 }
+# Canonical model colors (Part 5): every chart that encodes model identity
+# must use these so colors never swap meaning between figures.
+MODEL_COLORS = {
+    "logistic_regression": "#1e40af",
+    "random_forest": "#b45309",
+    "xgboost": "#0b7a58",
+}
+DETECTOR_COLORS = {
+    "none": "#475569",
+    "isolation_forest": "#b45309",
+    "pca_dbscan": "#0b7a58",
+}
+SHAP_SCALE_LABELS = {
+    "log_odds": "log-odds units",
+    "probability": "probability units",
+    "margin": "tree-margin units",
+}
 
 
 def _clean_label(name: str) -> str:
@@ -60,6 +77,7 @@ def plot_roc_curves(y_true: np.ndarray, scores: Mapping[str, np.ndarray], path: 
         axis.plot(
             false_positive_rate,
             true_positive_rate,
+            color=MODEL_COLORS.get(name),
             label=f"{_clean_label(name)} (AUC {auc(false_positive_rate, true_positive_rate):.3f})",
         )
     axis.plot([0, 1], [0, 1], linestyle="--", color="grey", label="Chance")
@@ -83,6 +101,7 @@ def plot_precision_recall_curves(
         axis.plot(
             recall,
             precision,
+            color=MODEL_COLORS.get(name),
             label=f"{_clean_label(name)} (AP {average_precision:.3f})",
         )
     axis.axhline(baseline, linestyle="--", color="grey", label=f"Chance ({baseline:.3f})")
@@ -149,22 +168,47 @@ def plot_metric_bars(summary: pd.DataFrame, path: str | Path) -> Path:
 
 
 def plot_cost_frontier(costs: pd.DataFrame, path: str | Path) -> Path:
-    """Cost per 1,000 students for each FN:FP ratio, one line per model."""
+    """Cost per 1,000 students for each FN:FP ratio, one line per model.
+
+    This is the canonical cost-frontier figure (RQ3). When the table carries
+    ``cost_low``/``cost_high`` bootstrap intervals they are drawn as error bars.
+    """
     frame = costs.copy()
-    frame["model_label"] = frame["model"].map(_clean_label)
+    if frame.empty:
+        raise ValueError("cost frontier table is empty")
+    has_ci = {"cost_low", "cost_high"}.issubset(frame.columns)
+    models = list(frame["model"].drop_duplicates())
     fig, axis = plt.subplots(figsize=(7, 5))
-    sns.lineplot(
-        data=frame,
-        x="ratio",
-        y="cost_per_1000",
-        hue="model_label",
-        marker="o",
-        ax=axis,
-    )
+    for model in models:
+        subset = frame[frame["model"] == model].sort_values("ratio")
+        color = MODEL_COLORS.get(model)
+        if has_ci:
+            axis.errorbar(
+                subset["ratio"],
+                subset["cost_per_1000"],
+                yerr=[
+                    subset["cost_per_1000"] - subset["cost_low"],
+                    subset["cost_high"] - subset["cost_per_1000"],
+                ],
+                fmt="o-",
+                capsize=3,
+                color=color,
+                label=_clean_label(model),
+            )
+        else:
+            axis.plot(
+                subset["ratio"],
+                subset["cost_per_1000"],
+                marker="o",
+                color=color,
+                label=_clean_label(model),
+            )
     ratios = sorted(frame["ratio"].unique())
-    axis.set_xticks(ratios, [f"{ratio}:1" for ratio in ratios])
+    axis.set_xticks(ratios, [f"{ratio:g}:1" for ratio in ratios])
     axis.set_xlabel("FN:FP cost ratio")
-    axis.set_ylabel("Cost per 1,000 students (FP=1)")
+    axis.set_ylabel(
+        "Cost per 1,000 students (FP=1, 95% CI)" if has_ci else "Cost per 1,000 students (FP=1)"
+    )
     axis.set_title(f"Cost frontier — prediction point: {PREDICTION_POINT_LABEL}")
     axis.legend(title="Model", fontsize=8)
     return _save(fig, path)
@@ -196,6 +240,7 @@ def plot_outlier_effect(table: pd.DataFrame, path: str | Path) -> Path:
                 yerr=subset[f"{metric}_std"],
                 fmt="o",
                 capsize=4,
+                color=DETECTOR_COLORS.get(detector),
                 label=DETECTOR_LABELS[detector],
             )
         axis.set_xticks(np.arange(len(models)), [_clean_label(name) for name in models])
@@ -258,22 +303,37 @@ def plot_distribution_shift(shift: pd.DataFrame, path: str | Path) -> Path:
 
 
 def plot_shap_importance(table: pd.DataFrame, path: str | Path, *, top_n: int = 12) -> Path:
-    """Top original-feature SHAP importances, one panel per model."""
+    """Top original-feature SHAP importances, one panel per model.
+
+    Panel titles and axes state the SHAP scale (log-odds / probability /
+    tree-margin) when the table carries a ``scale`` column, because raw
+    magnitudes are not comparable across explainers.
+    """
     models = list(table["model"].drop_duplicates())
     fig, axes = plt.subplots(len(models), 1, figsize=(9, 3.2 * len(models)), squeeze=False)
     for axis, model in zip(axes.ravel(), models, strict=True):
         subset = (
             table[table["model"] == model].sort_values("mean_abs_shap", ascending=True).tail(top_n)
         )
-        axis.barh(subset["feature"], subset["mean_abs_shap"])
-        axis.set_xlabel("Mean absolute SHAP (summed over one-hot columns)")
-        axis.set_title(_clean_label(model))
+        axis.barh(
+            subset["feature"],
+            subset["mean_abs_shap"],
+            color=MODEL_COLORS.get(model),
+        )
+        scale_token = str(subset["scale"].iloc[0]) if "scale" in subset.columns else ""
+        scale_label = SHAP_SCALE_LABELS.get(scale_token, scale_token)
+        if scale_label:
+            axis.set_xlabel(f"Mean absolute SHAP ({scale_label}, summed over one-hot columns)")
+            axis.set_title(f"{_clean_label(model)} — SHAP units: {scale_label}")
+        else:
+            axis.set_xlabel("Mean absolute SHAP (summed over one-hot columns)")
+            axis.set_title(_clean_label(model))
     fig.suptitle(f"Global SHAP importance — prediction point: {PREDICTION_POINT_LABEL}")
     fig.tight_layout()
     return _save(fig, path)
 
 
-def plot_shap_local(cases: pd.DataFrame, path: str | Path) -> Path:
+def plot_shap_local(cases: pd.DataFrame, path: str | Path, *, scale: str | None = None) -> Path:
     """Signed local drivers for selected cases, one panel per case."""
     labels = list(cases["case_label"].drop_duplicates())
     fig, axes = plt.subplots(len(labels), 1, figsize=(9, 3.0 * len(labels)), squeeze=False)
@@ -286,7 +346,12 @@ def plot_shap_local(cases: pd.DataFrame, path: str | Path) -> Path:
         colors = np.where(subset["contribution"] >= 0, positive_color, negative_color)
         axis.barh(subset["feature"], subset["contribution"], color=colors)
         axis.axvline(0.0, color="black", linewidth=0.8)
-        axis.set_xlabel("Signed SHAP contribution to dropout score")
+        scale_label = SHAP_SCALE_LABELS.get(scale, scale) if scale else None
+        axis.set_xlabel(
+            f"Signed SHAP contribution to dropout score ({scale_label})"
+            if scale_label
+            else "Signed SHAP contribution to dropout score"
+        )
         axis.set_title(label)
     fig.suptitle(f"Local SHAP drivers — prediction point: {PREDICTION_POINT_LABEL}")
     fig.tight_layout()
@@ -365,11 +430,16 @@ def plot_sensitivity_summary(
     )
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
+    model_palette = {
+        MODEL_LABELS.get(model, model): MODEL_COLORS.get(model)
+        for model in summary_frame["model"].drop_duplicates()
+    }
     sns.barplot(
         data=per_class_frame,
         x="label_name",
         y="recall",
         hue="model_label",
+        palette=model_palette,
         ax=axes[0],
     )
     axes[0].set_xlabel("True outcome")
@@ -383,6 +453,7 @@ def plot_sensitivity_summary(
         x="target_label",
         y="macro_f1",
         hue="model_label",
+        palette=model_palette,
         ax=axes[1],
     )
     axes[1].set_xlabel("")
@@ -614,11 +685,7 @@ def plot_cost_ci(table: pd.DataFrame, path: str | Path) -> Path:
     models = list(subset["model"].drop_duplicates())
     ratios = sorted(subset["fn_fp_ratio"].unique())
     positions = np.arange(len(ratios))
-    colors = {
-        "logistic_regression": "#1e40af",
-        "random_forest": "#b45309",
-        "xgboost": "#0b7a58",
-    }
+    colors = MODEL_COLORS
     offsets = np.linspace(-0.12, 0.12, len(models)) if len(models) > 1 else np.zeros(1)
     fig, axis = plt.subplots(figsize=(8.5, 4.6))
     for offset, model in zip(offsets, models, strict=True):
@@ -641,5 +708,84 @@ def plot_cost_ci(table: pd.DataFrame, path: str | Path) -> Path:
     axis.set_title(f"Cost uncertainty — prediction point: {PREDICTION_POINT_LABEL}")
     axis.legend(fontsize=8)
     axis.grid(axis="y", alpha=0.25)
+    fig.tight_layout()
+    return _save(fig, path)
+
+
+def plot_calibration_curve(
+    y_true: np.ndarray,
+    scores: Mapping[str, np.ndarray],
+    path: str | Path,
+    *,
+    n_bins: int = 10,
+) -> Path:
+    """Reliability curves (observed fraction vs mean predicted) per model."""
+    true = np.asarray(y_true).astype(int)
+    fig, axis = plt.subplots(figsize=(6.5, 5))
+    edges = np.linspace(0.0, 1.0, n_bins + 1)
+    for name, values in scores.items():
+        predicted = np.asarray(values, dtype=float)
+        centers: list[float] = []
+        observed: list[float] = []
+        for lower, upper in zip(edges[:-1], edges[1:], strict=True):
+            mask = (predicted >= lower) & (predicted < upper if upper < 1.0 else predicted <= upper)
+            if not mask.any():
+                continue
+            centers.append(float(predicted[mask].mean()))
+            observed.append(float(true[mask].mean()))
+        axis.plot(
+            centers,
+            observed,
+            marker="o",
+            color=MODEL_COLORS.get(name),
+            label=_clean_label(name),
+        )
+    axis.plot([0.0, 1.0], [0.0, 1.0], color="black", linewidth=0.8, linestyle=":")
+    axis.set_xlim(0.0, 1.0)
+    axis.set_ylim(0.0, 1.0)
+    axis.set_xlabel("Mean predicted dropout probability")
+    axis.set_ylabel("Observed dropout fraction")
+    axis.set_title(f"Calibration curves — prediction point: {PREDICTION_POINT_LABEL}")
+    axis.legend(fontsize=8)
+    return _save(fig, path)
+
+
+def plot_threshold_curves(
+    y_true: np.ndarray,
+    scores: Mapping[str, np.ndarray],
+    path: str | Path,
+) -> Path:
+    """Dropout precision and recall across shared thresholds, one panel per metric."""
+    true = np.asarray(y_true).astype(int)
+    thresholds = np.arange(0.05, 1.0, 0.05)
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.5), sharex=True)
+    for axis, metric, title in (
+        (axes[0], "precision", "Precision (dropout)"),
+        (axes[1], "recall", "Recall (dropout)"),
+    ):
+        for name, values in scores.items():
+            predicted = np.asarray(values, dtype=float)
+            rates: list[float] = []
+            for threshold in thresholds:
+                flagged = predicted >= threshold
+                if metric == "precision":
+                    denom = int(flagged.sum())
+                    rates.append(float(np.sum((true == 1) & flagged) / denom) if denom else np.nan)
+                else:
+                    denom = int(np.sum(true == 1))
+                    rates.append(float(np.sum((true == 1) & flagged) / denom) if denom else np.nan)
+            axis.plot(
+                thresholds,
+                rates,
+                color=MODEL_COLORS.get(name),
+                label=_clean_label(name),
+            )
+        axis.set_xlim(0.0, 1.0)
+        axis.set_ylim(0.0, 1.05)
+        axis.set_xlabel("Decision threshold")
+        axis.set_ylabel("Rate at threshold")
+        axis.set_title(title)
+        axis.legend(fontsize=8)
+    fig.suptitle(f"Threshold curves — prediction point: {PREDICTION_POINT_LABEL}")
     fig.tight_layout()
     return _save(fig, path)

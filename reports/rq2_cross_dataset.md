@@ -41,7 +41,7 @@
 - OULAD → UCI transfer changes macro-F1 by -0.045 and PR-AUC by -0.036: a modest drop.
 - Counting OULAD `Fail` as non-dropout changes within-OULAD macro-F1 by -0.036; the ranking of models is not re-tuned for this sensitivity run.
 - The 95% bootstrap interval for UCI → OULAD macro-F1 overlaps the within-UCI interval; the OULAD → UCI interval sits just below the within-OULAD interval. Both drops are directionally consistent but small relative to sampling error.
-- Context: the Phase 2 30-feature UCI LogReg scored 0.891 macro-F1. The 5-feature harmonized UCI model scores 0.824, so part of the gap is feature loss from harmonization, not transfer alone.
+- Context: the Phase 2 30-feature UCI LogReg scored 0.893 macro-F1. The 5-feature harmonized UCI model scores 0.824, so part of the gap is feature loss from harmonization, not transfer alone.
 
 ## Limitations
 
