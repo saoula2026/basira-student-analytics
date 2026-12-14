@@ -1,0 +1,10 @@
+experiment_id: rq2_cross_dataset_v1
+seed: 42
+test_size: 0.2
+cutoff_fraction: 0.5
+uci:
+  path: data/raw/uci_697/data.csv
+oulad:
+  dir: data/external/oulad
+bootstrap:
+  n_resamples: 2000

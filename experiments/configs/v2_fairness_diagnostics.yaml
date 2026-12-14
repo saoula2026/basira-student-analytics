@@ -1,0 +1,12 @@
+experiment_id: v2_fairness_diagnostics_v1
+seed: 42
+data_path: data/raw/uci_697/data.csv
+phase2_run: experiments/runs/phase2_baselines_v1-seed42
+oof_path: reports/tables/v2_oof_predictions.csv
+model: logistic_regression
+n_splits: 5
+background_rows: 500
+ablations:
+  full: []
+  drop_scholarship: ["Scholarship holder"]
+  drop_financial: ["Scholarship holder", "Debtor", "Tuition fees up to date"]

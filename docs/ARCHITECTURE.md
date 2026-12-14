@@ -65,55 +65,39 @@ basira-student-analytics/
 │   ├── interim/
 │   ├── processed/
 │   └── external/
-├── notebooks/
+├── notebooks/                 # executed narrative workspace (make notebooks)
 │   ├── 01_eda.ipynb
-│   ├── 02_outliers.ipynb
-│   ├── 03_dataset_merge.ipynb
-│   └── 04_explainability.ipynb
+│   ├── 02_modeling.ipynb
+│   ├── 03_evaluation_and_uncertainty.ipynb
+│   ├── 04_robustness_and_transfer.ipynb
+│   └── 05_explainability_and_fairness.ipynb
 ├── src/basira/
 │   ├── __init__.py
 │   ├── config.py               # paths, seeds, constants
-│   ├── data/
-│   │   ├── loaders.py
-│   │   ├── mapping.py          # unified schema + column mapping
-│   │   ├── validation.py       # schema checks (pandera / pydantic)
-│   │   └── splits.py           # stratified / grouped splits
+│   ├── cli_common.py           # shared runner CLI/config helpers (Part 6)
+│   ├── data/                   # loaders, schema, mapping, validation, audit,
+│   │                           # oulad/cross-dataset, validity (Part 3)
 │   ├── features/
-│   │   ├── preprocessing.py    # ColumnTransformer
-│   │   └── selection.py
+│   │   └── prediction_point.py # 30-feature cutoff, numeric/categorical/binary/ordinal/redundant sets
 │   ├── anomaly/
-│   │   ├── isolation_forest.py
-│   │   ├── pca_dbscan.py
-│   │   └── autoencoder.py      # optional, experiment only
+│   │   └── outliers.py         # Isolation Forest + PCA/DBSCAN detectors
 │   ├── models/
-│   │   ├── baselines.py        # LogReg
-│   │   ├── ensembles.py        # RF, XGBoost
-│   │   └── registry.py
-│   ├── evaluation/
-│   │   ├── metrics.py
-│   │   ├── cost.py             # cost-aware scoring
-│   │   ├── shift.py            # distribution shift tests
-│   │   └── stability.py        # multi-seed / CV stability
+│   │   └── baselines.py        # LogReg / RF / XGBoost factory + train-CV tuning
+│   ├── evaluation/             # metrics, costs, selection, fairness (+diagnostics/comparison/robustness), protocol
 │   ├── explain/
-│   │   ├── shap_explainer.py
-│   │   └── importance.py
-│   ├── pipelines/
-│   │   ├── train.py
-│   │   └── experiment.py
-│   └── api/
-│       ├── main.py             # FastAPI app
-│       ├── schemas.py
-│       ├── routes/
-│       │   ├── predict.py
-│       │   ├── explain.py
-│       │   └── models.py
-│       └── deps.py
-├── dashboard/                  # React (Vite + TypeScript)
+│   │   └── shap_analysis.py    # SHAP aggregation, normalized shares, stability, case selection
+│   ├── pipelines/              # splitting (locked split + CV) and preprocessing (refined/legacy encoding)
+│   ├── reporting/              # eda, plots (canonical MODEL_COLORS), qa reports
+│   └── api/                    # FastAPI app/schemas/service over committed tables
+├── dashboard/                  # React (Vite 5 + TypeScript, hand-written CSS/SVG)
 │   ├── src/
-│   │   ├── pages/              # Overview, Risk, SHAP Explorer, Model Performance, Experiments
-│   │   ├── components/
-│   │   ├── api/
-│   │   └── hooks/
+│   │   ├── main.tsx, App.tsx   # entry + tab shell (ARIA tablist)
+│   │   ├── api.ts, data.ts     # typed API client (coded errors) + data hooks
+│   │   ├── connection.ts       # explicit connection-status pipeline layer (Part 2/3)
+│   │   ├── features.ts, codebook.ts  # Predict form specs + UCI codebook dropdowns
+│   │   ├── i18n.ts, preferences.tsx, format.ts  # EN/AR copy, lang/theme prefs, formatting
+│   │   ├── components.tsx, styles.css
+│   │   └── pages/              # Overview, Performance, Explanations, Predict
 │   └── package.json
 ├── experiments/
 │   ├── configs/                # YAML per experiment
@@ -146,16 +130,16 @@ Raw datasets → Validation → Unified schema → Preprocessing Pipeline
 
 | Layer | Choice | Reason |
 |---|---|---|
-| ML | scikit-learn, XGBoost, SHAP, imbalanced-learn | Standard, explainable |
+| ML | scikit-learn, XGBoost, SHAP (metrics implemented numpy-only) | Standard, explainable |
 | Data | pandas, pandera | Validation of schemas |
 | Tracking | YAML configs + CSV/JSON results (MLflow optional later) | Simplicity |
 | API | FastAPI + Pydantic | Matches existing experience |
-| Frontend | React + TypeScript + Vite + a chart lib (Recharts) | Matches existing experience |
+| Frontend | React + TypeScript + Vite; hand-written CSS/SVG charts (no router/chart deps) | Dep-light demo (D-017) |
 | Quality | pytest, ruff, mypy (light), pre-commit | Discipline |
 | Later | Docker, PostgreSQL, auth, CI/CD, monitoring | Not required for MVP |
 
 ## 4.4 Engineering conventions
-- Python 3.11+, formatted with ruff, line length 100.
+- Python 3.12 (uv), formatted with ruff, line length 100.
 - Conventional commits: `feat:`, `fix:`, `docs:`, `exp:`, `test:`, `refactor:`, `chore:`.
 - Branches: `main` (stable), `dev`, `feat/<name>`, `exp/<name>`.
 - One experiment = one YAML config + one results folder + one entry in DECISIONS.md if it changes direction.

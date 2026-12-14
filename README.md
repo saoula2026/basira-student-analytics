@@ -1,115 +1,223 @@
-# Basira — Cost-Aware, Explainable Student Analytics Framework
+# Basira — Cost-Aware, Explainable Student Analytics
 
-> **Basira (بصيرة)** — "See risk early. Explain every decision. Spend only the complexity you need."
+[![CI](https://img.shields.io/github/actions/workflow/status/saoula2026/basira-student-analytics/ci.yml?branch=develop&label=CI)](https://github.com/saoula2026/basira-student-analytics/actions)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](#)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Basira is an interpretable, cost-aware machine-learning framework for early student-dropout
-risk detection, paired with a FastAPI + React decision-support dashboard. It is a
-**production-oriented research prototype** — not "production-ready" — built on public datasets
-with honest reporting of limits.
+> **Basira (بصيرة)** — Arabic for *insight / foresight*. The name is the mission: see risk
+> early, and understand *why* — without pretending the model knows more than it does.
 
-**Status:** Phase 0 bootstrap — scaffold, docs, governance, OpenCode configuration, and
-verification tooling are in place (gate report pending). Research core starts in Phase 1.
+Basira is a research-oriented machine-learning project for early student-dropout
+risk detection, built as a **production-oriented research prototype** (never
+"production-ready"). It pairs a leakage-safe, cost-aware modelling methodology
+with a FastAPI + React decision-support dashboard (English/Arabic, RTL, light/dark).
 
-## Why Basira
+> The datasets available are limited in size, so this project does not claim
+> industrial-scale performance. It demonstrates a robust, interpretable, and
+> cost-aware ML methodology that can be transferred to an institution's own data.
+> — *Basira brief, honest positioning statement*
 
-Educational institutions need early-warning systems, but most ML solutions are either too
-complex to deploy and justify, or too opaque to trust. Basira focuses on a methodology:
+**Status:** Phases 0–5 complete. Phase 4 **APPROVED** by the owner (2026-12-14);
+the V2 research track (train-only nested evaluation) and Phase 5 documentation/QA
+pass are complete. Results below always state their evaluation protocol.
 
-- **Simple-first:** start with a regularized Logistic Regression; escalate only with a measured,
-  cost-justified gain.
-- **Cost-aware:** every extra model must justify training time, inference time, maintenance, and
-  interpretability loss. Results include a performance-vs-cost frontier.
-- **Explainable:** permutation importance and SHAP explanations (with explicit causal caveats).
-- **Honest:** small public datasets, reported confidence intervals, stability checks, and
-  negative results stated plainly.
+## Why Basira exists — the philosophy
+
+Educational institutions need early-warning systems, but most ML solutions are
+either too complex to deploy and justify, or too opaque to trust. Datasets are
+also small and heterogeneous. Basira was built around five commitments, kept
+from the first project brief to the final code:
+
+1. **Simple-first.** Start with a baseline. Escalate only if the gain is meaningful.
+2. **Cost-aware.** Every extra model must justify its cost: training time, inference
+   time, maintenance, interpretability loss.
+3. **Explainable.** Every prediction can be explained to a non-technical decision-maker.
+4. **Honest.** We claim "production-oriented research prototype", never "production-ready".
+   We state dataset limits openly.
+5. **Spec-first.** Think slow, move fast. Specs and decisions are written before code.
+
+Three tensions run through every experiment in this repository:
+
+- **Performance vs. complexity.** A model that is 0.2 points better and 4,000× larger
+  (Random Forest serialized ≈37.9 MB vs Logistic Regression ≈8.9 KB here) has not
+  earned its place. Basira selects models by a cheapest-within-1-std rule, not by
+  leaderboard order.
+- **Explanation vs. causation.** SHAP explains the *model*, in per-model units. It is
+  attribution, never evidence that intervening on a feature would change an outcome.
+  Every explanation surface in the product says so.
+- **Prediction vs. decision.** A probability estimates risk; a threshold is a policy
+  choice made by a human. The product keeps them separate — the demo cutoff is
+  labelled a policy, near-threshold scores are flagged as uncertain, and no
+  subgroup-specific thresholds are applied anywhere.
 
 ## Research questions
 
-| ID | Question |
-|---|---|
-| RQ1 | Does outlier removal improve performance and stability? |
-| RQ2 | Does merging educational datasets improve generalization (or is cross-dataset evaluation more honest)? |
-| RQ3 | Is a simple model sufficient compared with complex models, at what cost? |
-| RQ4 | Which features drive dropout risk, and are they stable? |
-| RQ5 | Can SHAP produce actionable insights for decision-makers (as hypotheses, not causes)? |
+| ID | Question | What we did | Honest answer |
+|---|---|---|---|
+| RQ1 | Does outlier removal improve performance and stability? | Isolation Forest & PCA+DBSCAN vs none, train-fold-only detectors | **No.** All policies within fold noise; removal is an experiment, not a default |
+| RQ2 | Does merging datasets improve generalization? | Cross-dataset evaluation (UCI ↔ OULAD), no merge | Transfer drops modestly (zero-shot macro-F1 0.802 vs within 0.815) with **poor calibration** (ECE 0.108); merging was rejected in favour of honest cross-evaluation |
+| RQ3 | Is a simple model sufficient, and at what cost? | LogReg → Random Forest → XGBoost performance-vs-cost frontier | **Logistic Regression selected.** Complex models' gains stayed within uncertainty while costing orders of magnitude more |
+| RQ4 | Which features drive the model's scores, and are they stable? | SHAP global importance + refit/bootstrap/CV-fold stability | First-semester approved units dominate; rankings stable (first-semester performance is genuinely predictive — and non-causal) |
+| RQ5 | Can explanations support decision-makers? | Outcome-free local cases (selected by predicted score only) | Useful for *verification prompts* (check the record), not as intervention effects |
 
-Details: [`docs/RESEARCH_QUESTIONS.md`](docs/RESEARCH_QUESTIONS.md).
+## The research journey — including what didn't work
+
+Basira evolved through investigation, comparison, and documented negative results.
+Three episodes capture the project's character:
+
+**The Scholarship Holder investigation.** The fairness screen found dropout recall
+of 0.454 for scholarship holders vs 0.848 for non-holders (train out-of-fold).
+Instead of reaching for a threshold fix, we diagnosed first: within-holder ranking
+is genuinely weaker (ROC-AUC ≈0.83 vs ≈0.94, for *every* model family), holder
+dropouts' median score is 0.376 vs 0.972, and calibration has a poor tail
+(MCE 0.315). We then tested the obvious temptation — **removing the Scholarship
+Holder feature**. It narrows the recall gap (−0.395 → −0.326) and raises holder
+recall (0.454 → 0.509), but costs overall macro-F1 (0.878 → 0.872) and holder
+precision (0.790 → 0.625), and deleting a group-defining feature to chase parity
+is a policy decision, not a modelling trick. It was **not adopted as a fix**, and
+the gap remains disclosed in the product as unresolved (decision D-026). Later,
+class weighting, tuning, and cross-fitted calibration were all tested under an
+equal-budget nested protocol — none closed the gap, because the limitation is in
+the ranking itself, not the operating point.
+
+**Encoding and validity audits.** A feature-validity audit showed zero
+first-semester grades are heterogeneous (100% dropout when enrolled-but-never-assessed
+vs 41.7% graduate when never enrolled), that `International` is perfectly redundant
+with nationality, and that curricular counters form a correlated block. The refined
+encoding this motivated (single-column binaries, ordinal application order,
+redundant feature excluded; width 234 → 220) was adopted only after winning on
+training CV under a pre-registered rule — and weaker ideas from the same audit
+(participation ratios, macro indicators) were tested and **not** adopted.
+
+**V2: complexity on trial.** The second research track re-asked the hard questions
+leak-free — persisted out-of-fold predictions, cross-fitted calibration, equal-budget
+model comparison with paired bootstrap CIs, formalized OULAD transfer, measured
+robustness. Its headline is a negative result, reported as such: **no tested
+intervention earned adoption over baseline Logistic Regression** (all paired
+macro-F1 CIs cross zero; the sole CI-supported gain, calibrated-RF Brier score,
+was rejected on cost). Robustness probing also found a real product hazard —
+inputs with every categorical value unseen previously scored ≈0 silently — which
+is now surfaced explicitly in the API contract instead of hidden.
+
+## Results (with their protocols)
+
+| Claim | Number | Protocol |
+|---|---|---|
+| Selected model | Logistic Regression (RQ3 cost rule) | Cheapest within 1 std of best CV macro-F1 |
+| Historical test macro-F1 | ≈0.891 (LR/RF/XGB indistinguishable) | Locked 726-row set — **now classified potentially compromised/uncertain** after repeated V1 scoring; not a pristine test set (D-025) |
+| Train-OOF macro-F1 (V2 reference) | 0.878 | 5-fold OOF, locked training split only |
+| Zero-shot transfer UCI→OULAD | macro-F1 0.802, ECE 0.108 | 5 harmonized features, student-disjoint OULAD test; probabilities do **not** transfer-calibrated |
+| Scholarship-holder recall gap | 0.454 vs 0.848 (unresolved) | Train OOF, shared 0.5 threshold; disclosed in product |
+| Model costs (full-train refits) | LR 8.9 KB · XGBoost 461 KB · RF 37.9 MB | Measured on the lab machine; single-machine figures |
+
+## Dashboard
+
+![Overview](assets/screenshots/phase5_overview_en.png)
+![Performance](assets/screenshots/phase5_performance_en.png)
+![Explanations](assets/screenshots/phase5_explanations_en.png)
+![Predict — submitted result](assets/screenshots/phase5_predict_en.png)
+
+The dashboard is bilingual (English/Arabic with full RTL), light/dark aware, and
+designed for human review: scores are associational estimates with explicit
+caveats, near-threshold uncertainty is flagged, unsupported inputs are surfaced,
+and the fairness gap is disclosed next to every score. Additional captures
+(Arabic RTL, dark theme, mobile) are in [`assets/screenshots/`](assets/screenshots/).
 
 ## Architecture
 
 ```text
-Raw datasets → Validation → Unified schema → Preprocessing Pipeline (fit on train only)
-      → [Outlier experiment] → Model comparison (LogReg → RF → XGBoost)
-      → Cost-aware selection → Explainability (SHAP)
-      → Saved model artifact → FastAPI → React dashboard
+UCI #697 (raw CSV, local) ──► schema validation ──► 30-feature prediction point
+  (end of 1st semester; 2nd-semester columns excluded by construction)
+        │
+        ├─► stratified split (seed 42; train/test hashes verified)
+        ├─► train-only preprocessing pipeline (impute → encode → scale)
+        ├─► LogReg → Random Forest → XGBoost, cost-aware selection
+        ├─► SHAP attribution (per-model units, normalized shares)
+        └─► FastAPI (report tables + train-only predictor)
+                    │
+                    └─► React dashboard (EN/AR · RTL · light/dark)
+                         Overview · Performance · Explanations · Predict
 ```
 
-**LLM boundary (D-006):** OpenCode is the exclusive gateway for all LLM interactions
-(Plan/Build/Review/Research). The `basira` package contains no provider SDK, model name,
-endpoint, or API key. Providers and models are registered only in OpenCode configuration;
-`docs/MODEL_PROVIDERS.md` and `docs/CREDENTIALS.md` are catalogs, not configuration. Local
-inference via llama-swap is optional (lab: 5.2 GB RAM, no GPU).
-
-Full details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Cross-dataset evaluation (OULAD, CC BY 4.0) is a separate transfer protocol —
+**datasets are never merged** (D-004/D-016). Details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md),
+[`docs/METHODOLOGY.md`](docs/METHODOLOGY.md), [`docs/MODEL_SELECTION.md`](docs/MODEL_SELECTION.md).
 
 ## Quickstart
 
 ```bash
-make setup     # uv-managed Python 3.12 venv + dev dependencies
-make test      # unit, integration, leakage, API tests
-make verify    # lint + format + typecheck + docs/structure/secrets/repro/config checks + tests
+make setup      # uv-managed Python 3.12 venv + dev dependencies
+make verify     # lint + format + typecheck + structure/docs/secrets checks + full tests
 ```
 
-Optional local inference (requires an approved llama.cpp install and model):
+Full product demo:
 
 ```bash
-make swap-up   # start llama-swap with config/llama-swap/config.yaml
-make verify
+uv pip install -e ".[dev,ml,api]"   # FastAPI/uvicorn/scikit-learn/XGBoost/SHAP extras
+# Place the UCI #697 dataset CSV (DOI 10.24432/C5MC89, CC BY 4.0) at:
+#   data/raw/uci_697/data.csv       (gitignored; provenance in docs/DATASET_STRATEGY.md)
+make api          # terminal 1 → http://127.0.0.1:8000/health
+make dashboard    # terminal 2 → http://127.0.0.1:5173
 ```
+
+Read endpoints serve committed report tables, so they work without raw data;
+`POST /api/v1/predict` additionally needs the local UCI CSV and the `ml` extra.
+Executed research notebooks (EDA → modelling → evaluation → robustness/transfer →
+explainability/fairness) run via `make notebooks` (needs `.[dev,ml]` + local CSV).
 
 ## Repository layout
 
 ```text
-src/basira/        Python package (data, features, anomaly, models, evaluation, explain, api)
-tests/             unit | integration | leakage | api
-experiments/       YAML configs (runs are gitignored)
-docs/              research, architecture, methodology, governance, provider/credential catalogs
-dashboard/         React + TypeScript (Phase 4)
-scripts/           verification and bootstrap helpers
-reports/           figures, tables, gate reports
+src/basira/     Python package: data, features, pipelines, models, evaluation,
+                explain (SHAP), reporting, api
+dashboard/      React + TypeScript frontend (Vite)
+experiments/    YAML experiment configs (run outputs are gitignored)
+notebooks/      Executed narrative research workspace
+docs/           architecture, methodology, dataset strategy, decisions, ethics
+assets/         README screenshots
+tests/          unit | integration | leakage | api
+scripts/        verification checks and experiment runners
 ```
 
-## Governance
+## Limitations — stated plainly
 
-- [`AGENTS.md`](AGENTS.md) — agent rules, skills policy, LLM/provider policy, verification gates
-- [`docs/AGENT_PROTOCOL.md`](docs/AGENT_PROTOCOL.md) — autonomous loop + phase gates
-- [`docs/GIT_FLOW.md`](docs/GIT_FLOW.md) — branches, Conventional Commits, PR rules
-- [`docs/DECISIONS.md`](docs/DECISIONS.md) — D-001 … D-008
-- [`PROJECT_MEMORY.md`](PROJECT_MEMORY.md) — current state and session log
+- Small public datasets (3,630 primary rows); wide uncertainty, no institution-level
+  performance claims. The locked 726-row set is potentially compromised/uncertain (D-025).
+- The scholarship-holder recall gap is **unresolved** under every tested strategy;
+  it is disclosed in the product and blocks any advisor-facing fairness claim (D-026).
+- Transfer probabilities do not carry across datasets (zero-shot ECE 0.108), and two
+  of five harmonized OULAD mappings are low-confidence constructs.
+- The backend does not range-reject numeric inputs (frontend range warnings only);
+  unseen categorical codes are encoder-ignored but surfaced as `unsupported_features`.
+  A few legitimate full-data codes are absent from locked-train support.
+- SHAP is model attribution, not causality. Scores support human review; they must
+  never trigger automated high-stakes decisions about students.
 
 ## Documentation
 
 | Document | Contents |
 |---|---|
+| [Architecture](docs/ARCHITECTURE.md) | System design and module map |
+| [Methodology](docs/METHODOLOGY.md) | Leakage-safe pipeline, metrics, reproducibility |
+| [Dataset strategy](docs/DATASET_STRATEGY.md) | UCI #697 primary, OULAD transfer-only, provenance |
+| [Model selection](docs/MODEL_SELECTION.md) | Cost-aware escalation rule and measured outcomes |
 | [Research questions](docs/RESEARCH_QUESTIONS.md) | RQ1–RQ5 and required evidence |
-| [Dataset strategy](docs/DATASET_STRATEGY.md) | candidates, merge protocol, red flags |
-| [Methodology](docs/METHODOLOGY.md) | pipeline, metrics, explainability, reproducibility |
-| [Model selection](docs/MODEL_SELECTION.md) | cost-aware escalation rule (ML, not LLM) |
 | [Product spec](docs/PRODUCT_SPEC.md) | API endpoints and dashboard pages |
-| [Roadmap](docs/ROADMAP.md) | phases and definition of done |
-| [OpenCode setup](docs/OPENCODE_SETUP.md) | gateway config, agents, session switching |
-| [LLM providers](docs/MODEL_PROVIDERS.md) | inventory, capabilities, routing, fallbacks |
-| [Credentials](docs/CREDENTIALS.md) | env/file secrets, multi-key, rotation |
-| [Ethics](docs/ETHICS.md) | privacy, fairness, intended use |
-| [Plan margin notes](docs/PLAN_MARGIN_NOTES.md) | corrections and caveats on the plan |
-
-## Limitations
-
-- Public datasets are small; results do not imply institution-level performance.
-- SHAP describes model behavior, not causes; explanations are hypotheses for intervention.
-- The dashboard supports human review; it must not trigger automated high-stakes decisions.
-- Local LLM inference on the lab is slow and optional; cloud models are the primary path.
+| [Decisions](docs/DECISIONS.md) | D-001…D-026 — the project's decision record |
+| [Ethics](docs/ETHICS.md) | Privacy, fairness, intended use |
+| [Roadmap](docs/ROADMAP.md) | Phases and definitions of done |
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE).
+MIT — see [`LICENSE`](LICENSE). Datasets remain under their own CC BY 4.0 licenses
+with attribution in [`docs/DATASET_STRATEGY.md`](docs/DATASET_STRATEGY.md).
+
+## Creator & contact
+
+Designed and built by **Youcef**.
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/aysaoula/)
+[![Website](https://img.shields.io/badge/website-saoula.tech-2563eb?style=for-the-badge&logo=globe&logoColor=white)](https://saoula.tech/)
+
+Questions about the research, the methodology, or collaboration are welcome via
+[LinkedIn](https://www.linkedin.com/in/aysaoula/) or my [website](https://saoula.tech/).
