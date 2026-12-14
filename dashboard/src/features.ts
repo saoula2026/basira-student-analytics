@@ -14,7 +14,9 @@ export interface FeatureOption {
 }
 
 export interface FeatureSpec {
-  /** Exact UCI #697 column name expected by the API. */
+  /** Exact UCI #697 column name expected by the API. Never rename: the
+   * backend validates this exact key set (including the dataset's own
+   * semester column names); user-facing wording lives in `label`/`hint`. */
   name: string;
   label: string;
   kind: FeatureKind;
@@ -23,6 +25,15 @@ export interface FeatureSpec {
   hint?: string;
   unit?: string;
   options?: FeatureOption[];
+  /** Hard scale bound enforced on submit (e.g. grades on a 0-20 scale). */
+  min?: number;
+  max?: number;
+  /** Whole-number fields only (counts and codes). */
+  integer?: boolean;
+  /** Min/max observed in the UCI #697 dataset; outside values warn (the
+   * score would extrapolate) but are not blocked. Informational only. */
+  observedMin?: number;
+  observedMax?: number;
 }
 
 export interface FeatureGroup {
@@ -64,8 +75,9 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
   },
   {
     id: "semester",
-    title: "First-semester performance",
-    description: "Curricular units at the prediction point (end of the 1st semester).",
+    title: "Latest semester performance",
+    description:
+      "Curricular units for the completed semester you are entering. Use that semester's counts and its average grade.",
   },
   {
     id: "context",
@@ -75,10 +87,14 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
 ];
 
 /**
- * The 30 end-of-1st-semester UCI #697 features, grouped for the demo form.
+ * The 30 prediction-point UCI #697 features, grouped for the demo form.
+ * Labels use general completed-semester wording for manual entry; the
+ * `name` keys keep the dataset's exact column names the API requires.
  * Defaults are locked-train medians (numeric) / modes (categorical codes).
  * Binary meanings are the documented UCI 0/1 flags; the Gender coding is not
  * asserted because the dataset documentation is ambiguous.
+ * `observedMin/observedMax` are the full-dataset (4,424 rows) observed
+ * ranges, verified against the local UCI CSV; they drive warnings only.
  */
 export const FEATURES: FeatureSpec[] = [
   {
@@ -87,7 +103,10 @@ export const FEATURES: FeatureSpec[] = [
     kind: "categorical",
     defaultValue: 1,
     group: "background",
-    hint: "UCI code (1–6)",
+    hint: "UCI code, whole number 1–6",
+    min: 1,
+    max: 6,
+    integer: true,
   },
   {
     name: "Gender",
@@ -95,7 +114,10 @@ export const FEATURES: FeatureSpec[] = [
     kind: "categorical",
     defaultValue: 0,
     group: "background",
-    hint: "UCI code as stored; semantics not asserted",
+    hint: "UCI code as stored, 0 or 1; semantics not asserted",
+    min: 0,
+    max: 1,
+    integer: true,
   },
   {
     name: "Age at enrollment",
@@ -103,7 +125,13 @@ export const FEATURES: FeatureSpec[] = [
     kind: "numeric",
     defaultValue: 20,
     group: "background",
+    hint: "Whole years · dataset ages: 17–70",
     unit: "years",
+    min: 0,
+    max: 120,
+    integer: true,
+    observedMin: 17,
+    observedMax: 70,
   },
   {
     name: "Nacionality",
@@ -111,7 +139,9 @@ export const FEATURES: FeatureSpec[] = [
     kind: "categorical",
     defaultValue: 1,
     group: "background",
-    hint: "UCI code (column is spelled Nacionality)",
+    hint: "UCI nationality code (whole number) — enter the code, not a country name",
+    min: 1,
+    integer: true,
   },
   {
     name: "International",
@@ -143,7 +173,9 @@ export const FEATURES: FeatureSpec[] = [
     kind: "categorical",
     defaultValue: 1,
     group: "application",
-    hint: "UCI code",
+    hint: "UCI code (whole number) — enter the code",
+    min: 1,
+    integer: true,
   },
   {
     name: "Application order",
@@ -151,7 +183,10 @@ export const FEATURES: FeatureSpec[] = [
     kind: "categorical",
     defaultValue: 1,
     group: "application",
-    hint: "Preference order (UCI code)",
+    hint: "Preference order: whole number 0–9",
+    min: 0,
+    max: 9,
+    integer: true,
   },
   {
     name: "Course",
@@ -159,7 +194,9 @@ export const FEATURES: FeatureSpec[] = [
     kind: "categorical",
     defaultValue: 9500,
     group: "application",
-    hint: "UCI course code",
+    hint: "UCI course code (whole number, e.g. 9500) — enter the code, not a course name",
+    min: 1,
+    integer: true,
   },
   {
     name: "Daytime/evening attendance",
@@ -175,7 +212,9 @@ export const FEATURES: FeatureSpec[] = [
     kind: "categorical",
     defaultValue: 1,
     group: "application",
-    hint: "UCI code",
+    hint: "UCI code (whole number) — enter the code",
+    min: 1,
+    integer: true,
   },
   {
     name: "Previous qualification (grade)",
@@ -183,7 +222,11 @@ export const FEATURES: FeatureSpec[] = [
     kind: "numeric",
     defaultValue: 133.1,
     group: "application",
-    hint: "0–200 scale",
+    hint: "0–200 scale (not 0–100): a 70% result is entered as 140 · dataset range: 95–190",
+    min: 0,
+    max: 200,
+    observedMin: 95,
+    observedMax: 190,
   },
   {
     name: "Admission grade",
@@ -191,7 +234,11 @@ export const FEATURES: FeatureSpec[] = [
     kind: "numeric",
     defaultValue: 126.5,
     group: "application",
-    hint: "0–200 scale",
+    hint: "0–200 scale (not 0–100): a 63% result is entered as 126 · dataset range: 95–190",
+    min: 0,
+    max: 200,
+    observedMin: 95,
+    observedMax: 190,
   },
   {
     name: "Mother's qualification",
@@ -199,7 +246,9 @@ export const FEATURES: FeatureSpec[] = [
     kind: "categorical",
     defaultValue: 37,
     group: "family",
-    hint: "UCI code",
+    hint: "UCI code (whole number) — enter the code",
+    min: 1,
+    integer: true,
   },
   {
     name: "Father's qualification",
@@ -207,7 +256,9 @@ export const FEATURES: FeatureSpec[] = [
     kind: "categorical",
     defaultValue: 37,
     group: "family",
-    hint: "UCI code",
+    hint: "UCI code (whole number) — enter the code",
+    min: 1,
+    integer: true,
   },
   {
     name: "Mother's occupation",
@@ -215,7 +266,9 @@ export const FEATURES: FeatureSpec[] = [
     kind: "categorical",
     defaultValue: 9,
     group: "family",
-    hint: "UCI code",
+    hint: "UCI code (whole number) — enter the code",
+    min: 0,
+    integer: true,
   },
   {
     name: "Father's occupation",
@@ -223,7 +276,9 @@ export const FEATURES: FeatureSpec[] = [
     kind: "categorical",
     defaultValue: 9,
     group: "family",
-    hint: "UCI code",
+    hint: "UCI code (whole number) — enter the code",
+    min: 0,
+    integer: true,
   },
   {
     name: "Scholarship holder",
@@ -255,7 +310,11 @@ export const FEATURES: FeatureSpec[] = [
     kind: "numeric",
     defaultValue: 0,
     group: "semester",
-    hint: "1st semester",
+    hint: "Whole-number count for the semester you enter · dataset range: 0–20",
+    min: 0,
+    integer: true,
+    observedMin: 0,
+    observedMax: 20,
   },
   {
     name: "Curricular units 1st sem (enrolled)",
@@ -263,7 +322,11 @@ export const FEATURES: FeatureSpec[] = [
     kind: "numeric",
     defaultValue: 6,
     group: "semester",
-    hint: "1st semester",
+    hint: "Whole-number count for the semester you enter · dataset range: 0–26",
+    min: 0,
+    integer: true,
+    observedMin: 0,
+    observedMax: 26,
   },
   {
     name: "Curricular units 1st sem (evaluations)",
@@ -271,7 +334,11 @@ export const FEATURES: FeatureSpec[] = [
     kind: "numeric",
     defaultValue: 8,
     group: "semester",
-    hint: "1st semester count",
+    hint: "Whole-number count for the semester you enter · dataset range: 0–45",
+    min: 0,
+    integer: true,
+    observedMin: 0,
+    observedMax: 45,
   },
   {
     name: "Curricular units 1st sem (approved)",
@@ -279,7 +346,11 @@ export const FEATURES: FeatureSpec[] = [
     kind: "numeric",
     defaultValue: 5,
     group: "semester",
-    hint: "1st semester count",
+    hint: "Whole-number count for the semester you enter · dataset range: 0–26",
+    min: 0,
+    integer: true,
+    observedMin: 0,
+    observedMax: 26,
   },
   {
     name: "Curricular units 1st sem (grade)",
@@ -287,7 +358,9 @@ export const FEATURES: FeatureSpec[] = [
     kind: "numeric",
     defaultValue: 12.4,
     group: "semester",
-    hint: "1st semester, 0–20 scale",
+    hint: "0–20 scale (not 0–100): a 65% average is entered as 13 · enter 0 if no grade was recorded",
+    min: 0,
+    max: 20,
   },
   {
     name: "Curricular units 1st sem (without evaluations)",
@@ -295,7 +368,11 @@ export const FEATURES: FeatureSpec[] = [
     kind: "numeric",
     defaultValue: 0,
     group: "semester",
-    hint: "1st semester count",
+    hint: "Whole-number count for the semester you enter · dataset range: 0–12",
+    min: 0,
+    integer: true,
+    observedMin: 0,
+    observedMax: 12,
   },
   {
     name: "Unemployment rate",
@@ -303,7 +380,12 @@ export const FEATURES: FeatureSpec[] = [
     kind: "numeric",
     defaultValue: 11.1,
     group: "context",
+    hint: "Percent (0–100) · dataset range: 7.6–16.2",
     unit: "%",
+    min: 0,
+    max: 100,
+    observedMin: 7.6,
+    observedMax: 16.2,
   },
   {
     name: "Inflation rate",
@@ -311,7 +393,10 @@ export const FEATURES: FeatureSpec[] = [
     kind: "numeric",
     defaultValue: 1.4,
     group: "context",
+    hint: "Percent per year (can be negative) · dataset range: −0.8–3.7",
     unit: "%",
+    observedMin: -0.8,
+    observedMax: 3.7,
   },
   {
     name: "GDP",
@@ -319,9 +404,82 @@ export const FEATURES: FeatureSpec[] = [
     kind: "numeric",
     defaultValue: 0.32,
     group: "context",
+    hint: "Percent per year (can be negative) · dataset range: −4.06–3.51",
     unit: "%",
+    observedMin: -4.06,
+    observedMax: 3.51,
   },
 ];
+
+/**
+ * Hard validation for one manual entry: returns an error message, or null
+ * when the value is acceptable. Enforces the documented grade scales
+ * (0-20 semester grade, 0-200 previous/admission grades), non-negative
+ * whole-number counts/codes, and each field's `min`/`max` bounds. The
+ * backend performs no range checks, so this is the only guard against
+ * silently extrapolating an out-of-scale value (e.g. 100 on a 0-20 grade).
+ */
+export function validateFeatureValue(feature: FeatureSpec, rawText: string): string | null {
+  const text = rawText.trim();
+  if (text === "") {
+    return `“${feature.label}” is required — enter a number.`;
+  }
+  const value = Number(text);
+  if (!Number.isFinite(value)) {
+    return `“${feature.label}” must be a number (got “${rawText}”).`;
+  }
+  if (feature.integer && !Number.isInteger(value)) {
+    return `“${feature.label}” must be a whole number (got ${value}).`;
+  }
+  if (feature.max === 20 && value > 20) {
+    return (
+      `“${feature.label}” uses a 0–20 scale, so ${value} is out of range. ` +
+      "If your value is a percentage (0–100), convert it first: percentage ÷ 5 = grade /20."
+    );
+  }
+  if (feature.max === 200 && value > 200) {
+    return (
+      `“${feature.label}” uses a 0–200 scale, so ${value} is out of range. ` +
+      "If your value is a percentage (0–100), convert it first: percentage × 2 = grade /200."
+    );
+  }
+  if (feature.min !== undefined && value < feature.min) {
+    return `“${feature.label}” must be at least ${feature.min} (got ${value}).`;
+  }
+  if (feature.max !== undefined && value > feature.max) {
+    return `“${feature.label}” must be at most ${feature.max} (got ${value}).`;
+  }
+  return null;
+}
+
+/**
+ * Soft warning for values inside the hard bounds but outside the range
+ * observed in the dataset: the score would extrapolate beyond the data
+ * the model was trained on. Returns null when there is nothing to warn.
+ */
+export function rangeWarning(feature: FeatureSpec, rawText: string): string | null {
+  if (feature.observedMin === undefined && feature.observedMax === undefined) {
+    return null;
+  }
+  const value = Number(rawText.trim());
+  if (rawText.trim() === "" || !Number.isFinite(value)) {
+    return null;
+  }
+  const below = feature.observedMin !== undefined && value < feature.observedMin;
+  const above = feature.observedMax !== undefined && value > feature.observedMax;
+  if (!below && !above) {
+    return null;
+  }
+  const lo = feature.observedMin ?? "…";
+  const hi = feature.observedMax ?? "…";
+  if (feature.max === 200 && below) {
+    return (
+      `Below the dataset range (${lo}–${hi}). Is this a 0–100 percentage? ` +
+      "This field uses the 0–200 scale (percentage × 2)."
+    );
+  }
+  return `Outside the range seen in the dataset (${lo}–${hi}); the score may extrapolate.`;
+}
 
 export function demoProfile(): Record<string, number> {
   return Object.fromEntries(FEATURES.map((feature) => [feature.name, feature.defaultValue]));

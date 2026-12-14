@@ -1,6 +1,6 @@
 # PROJECT MEMORY — Basira
 
-_Last updated: 2026-12-14 by agent (Part 7 / P4: docs, gates, git flow & hygiene — remediation Parts 1–7 complete)._
+_Last updated: 2026-12-14 by agent (Dashboard remediation Part 1: manual-input ranges & general semester framing on `feature/p2-methodology-design`; Parts 2–4 await owner confirmation. Phase 4 gate still awaiting approval)._
 
 ## 1. Identity
 - Name: Basira (بصيرة) — Cost-Aware, Explainable Student Analytics Framework
@@ -146,6 +146,17 @@ _Last updated: 2026-12-14 by agent (Part 7 / P4: docs, gates, git flow & hygiene
   user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-14 — Dashboard remediation Part 1 of 4 (owner ultra-prompt, one part per turn):
+  manual input stays primary; `features.ts` gains hard scale bounds (semester grade 0–20,
+  previous/admission grades 0–200, non-negative integer counts/codes) + full-dataset
+  observed-range warnings (`validateFeatureValue`/`rangeWarning`); Predict shows inline
+  errors/warnings with `aria-describedby`/`aria-invalid`, submit-time role=alert validation
+  and percentage-conversion messages (backend has no range checks — verified in
+  `api/schemas.py`/`service.py`); Predict/App copy now uses general latest/completed-semester
+  framing while API `name:` keys and Overview/Explanations result wording stay accurate
+  (D-022). Guard `tests/unit/test_dashboard_predict_ranges.py` (RED first). `make verify` +
+  dashboard build evidence in the Part 1 report. Parts 2–4 NOT started — awaiting owner
+  confirmation. Pre-existing untracked root `Predict.tsx` (identical copy) left untouched.
 - 2026-12-14 — Part 7 (P4) remediation, completing Parts 1–7: reconciled ROADMAP/TASKS
   gate statuses (Phases 2/3 approved, Phase 4 awaiting), added Part 7 supersession/status
   banners to gate reports 0/2/3/4, replaced the aspirational ARCHITECTURE source tree with

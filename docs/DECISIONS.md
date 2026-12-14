@@ -442,3 +442,33 @@
   the 18 unpushed local-`develop` commits unless `develop` is fast-forward-pushed first
   (owner choice documented in the Part 7 report).
 - Revisit when: the merge completes, or the Phase 4 gate decision reopens documentation.
+
+## D-022 Dashboard manual-input ranges and general semester framing (Part 1)
+- Date: 2026-12-14
+- Status: accepted (owner-requested dashboard remediation, Part 1 of 4)
+- Context: The Predict form is the manual-entry mode, but grade fields only hinted at their
+  scales and the backend (`PredictRequest.features: dict[str, Any]`) performs no range
+  checks, so e.g. 100 on the 0-20 semester grade was silently extrapolated. The owner asked
+  for range/scale hints per input and general/final-semester framing instead of
+  first-semester wording.
+- Options considered:
+  1. Relabel the semester fields as "final semester" — rejected as a factual claim: the API
+     keys are literally `Curricular units 1st sem (...)` and the model was trained on the
+     end-of-1st-semester prediction point (D-009).
+  2. General completed-semester framing in Predict/App copy, hard bounds only where a scale
+     is documented (0-20 / 0-200 grades, non-negative whole-number counts/codes), and
+     dataset-observed ranges as non-blocking warnings (selected).
+  3. Add backend range validation — deferred: out of Part 1 (dashboard-scoped) scope; the
+     frontend guard is documented as the only current check.
+- Decision:
+  - Predict form + `features.ts` + App eyebrow/footer use "latest/completed semester"
+    wording; API `name:` keys are unchanged. Research-result copy on Overview/Explanations
+    keeps its accurate prediction-point wording.
+  - Hard validation blocks out-of-scale grades (with percentage-conversion messages),
+    non-integer counts/codes, and `min`/`max` violations on submit and inline; values
+    outside full-dataset observed ranges warn without blocking.
+- Consequences: manual entry of a later semester's record uses the same numeric scales;
+  sparse UCI codes are range-checked only as whole numbers, so an unobserved code inside
+  the numeric range still passes. Parts 2-4 (UX cleanup, RTL/dark mode, translation) are
+  separate commits on owner confirmation.
+- Revisit when: backend range validation is approved, or Parts 2-4 change the form copy.

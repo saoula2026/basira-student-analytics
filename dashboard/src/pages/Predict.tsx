@@ -8,6 +8,8 @@ import {
   PRESETS,
   demoProfile,
   presetProfile,
+  rangeWarning,
+  validateFeatureValue,
   type FeatureSpec,
 } from "../features";
 import { fmt, modelLabel, num, percent } from "../format";
@@ -73,14 +75,14 @@ export function Predict({
   async function onSubmit() {
     const features: Record<string, number> = {};
     for (const feature of FEATURES) {
-      const text = (raw[feature.name] ?? "").trim();
-      const value = Number(text);
-      if (text === "" || !Number.isFinite(value)) {
-        setError(`“${feature.label}” must be a number (got “${raw[feature.name] ?? ""}”).`);
+      const text = raw[feature.name] ?? "";
+      const validationError = validateFeatureValue(feature, text);
+      if (validationError) {
+        setError(validationError);
         setResult(null);
         return;
       }
-      features[feature.name] = value;
+      features[feature.name] = Number(text.trim());
     }
     setBusy(true);
     setError(null);
@@ -112,7 +114,7 @@ export function Predict({
         className="predict-form-panel"
         eyebrow="Profile inputs"
         title="Describe one student"
-        description="Defaults are locked-train medians and modes. Presets are illustrative edits, not real students. Editing any field clears the previous score."
+        description="Defaults are locked-train medians and modes. Presets are illustrative edits, not real students. Editing any field clears the previous score. Check each field's scale hint before scoring — grades are entered on their own scales, not as percentages."
       >
         {ready === false ? (
           <div className="notice notice-warn" role="status">
@@ -163,6 +165,7 @@ export function Predict({
         </p>
 
         <form
+          noValidate
           onSubmit={(event) => {
             event.preventDefault();
             void onSubmit();
@@ -183,45 +186,77 @@ export function Predict({
                     <small>{group.description}</small>
                   </legend>
                   <div className="form-grid">
-                    {fields.map((feature) => (
-                      <label className="field" key={feature.name}>
-                        <span className="field-label">
-                          {feature.label}
-                          {feature.unit ? (
-                            <span className="field-unit"> ({feature.unit})</span>
+                    {fields.map((feature) => {
+                      const text = raw[feature.name] ?? "";
+                      const hardError = validateFeatureValue(feature, text);
+                      const showError = hardError !== null && text.trim() !== "";
+                      const warning = showError ? null : rangeWarning(feature, text);
+                      const hintId = `${fieldId(feature)}-hint`;
+                      const errorId = `${fieldId(feature)}-error`;
+                      const warningId = `${fieldId(feature)}-warning`;
+                      const describedBy = [
+                        feature.hint ? hintId : null,
+                        showError ? errorId : null,
+                        warning ? warningId : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" ");
+                      return (
+                        <label className="field" key={feature.name}>
+                          <span className="field-label">
+                            {feature.label}
+                            {feature.unit ? (
+                              <span className="field-unit"> ({feature.unit})</span>
+                            ) : null}
+                            {feature.kind === "categorical" ? (
+                              <span className="field-code">code</span>
+                            ) : null}
+                          </span>
+                          {feature.options ? (
+                            <select
+                              id={fieldId(feature)}
+                              aria-describedby={describedBy || undefined}
+                              value={text}
+                              onChange={(event) => update(feature.name, event.target.value)}
+                            >
+                              {feature.options.map((option) => (
+                                <option key={option.value} value={String(option.value)}>
+                                  {option.label}
+                                </option>
+                              ))}
+                            </select>
+                          ) : (
+                            <input
+                              id={fieldId(feature)}
+                              type="number"
+                              inputMode="decimal"
+                              step={feature.integer ? "1" : "any"}
+                              min={feature.min}
+                              max={feature.max}
+                              aria-describedby={describedBy || undefined}
+                              aria-invalid={showError || undefined}
+                              autoComplete="off"
+                              value={text}
+                              onChange={(event) => update(feature.name, event.target.value)}
+                            />
+                          )}
+                          {feature.hint ? (
+                            <span className="field-hint" id={hintId}>
+                              {feature.hint}
+                            </span>
                           ) : null}
-                          {feature.kind === "categorical" ? (
-                            <span className="field-code">code</span>
+                          {showError ? (
+                            <span className="field-error" id={errorId}>
+                              {hardError}
+                            </span>
+                          ) : warning ? (
+                            <span className="field-warning" id={warningId}>
+                              {warning}
+                            </span>
                           ) : null}
-                        </span>
-                        {feature.options ? (
-                          <select
-                            id={fieldId(feature)}
-                            value={raw[feature.name] ?? ""}
-                            onChange={(event) => update(feature.name, event.target.value)}
-                          >
-                            {feature.options.map((option) => (
-                              <option key={option.value} value={String(option.value)}>
-                                {option.label}
-                              </option>
-                            ))}
-                          </select>
-                        ) : (
-                          <input
-                            id={fieldId(feature)}
-                            type="number"
-                            inputMode="decimal"
-                            step={feature.kind === "categorical" ? "1" : "any"}
-                            autoComplete="off"
-                            value={raw[feature.name] ?? ""}
-                            onChange={(event) => update(feature.name, event.target.value)}
-                          />
-                        )}
-                        {feature.hint ? (
-                          <span className="field-hint">{feature.hint}</span>
-                        ) : null}
-                      </label>
-                    ))}
+                        </label>
+                      );
+                    })}
                   </div>
                 </fieldset>
               );
@@ -238,7 +273,8 @@ export function Predict({
               {busy ? "Scoring…" : "Score profile"}
             </button>
             <span className="submit-hint">
-              Scores one profile at the end-of-first-semester cutoff. Nothing is stored.
+              Scores one profile from the completed-semester record you entered. Nothing is
+              stored.
             </span>
           </div>
           {error ? (

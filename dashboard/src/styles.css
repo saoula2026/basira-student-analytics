@@ -22,6 +22,7 @@
   --good-soft: #e7f7f1;
   --bad: #b42318;
   --bad-soft: #fdf0ef;
+  --warn: #92600a;
   --chart-1: #1e40af;
   --chart-2: #0b7a58;
   --chart-3: #b45309;
@@ -1099,6 +1100,24 @@ table.data-table tr.row-flagged td:first-child {
   color: var(--muted);
   font-size: 10px;
   line-height: 1.35;
+}
+
+.field-error {
+  color: var(--bad);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.field-warning {
+  color: var(--warn);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--bad);
 }
 
 .form-group:disabled,

@@ -146,7 +146,7 @@ export default function App() {
 
       <div className="shell page-shell">
         <section className="page-head" aria-labelledby="page-title">
-          <p className="eyebrow">Phase 4 · end-of-first-semester early warning</p>
+          <p className="eyebrow">Phase 4 · early warning from the completed-semester record</p>
           <h1 id="page-title">{active.title}</h1>
           <p className="page-sub">{active.description}</p>
           <div className="meta-chips">
@@ -263,7 +263,8 @@ export default function App() {
             associational, not causal, and not automated decisions.
           </p>
           <p>
-            Data: committed Phase 2–4 report tables · prediction point: end of the 1st semester ·
+            Data: committed Phase 2–4 report tables · scores use the completed-semester record
+            entered in Predict ·
             see <code>reports/</code> for the underlying evidence.
           </p>
         </footer>
