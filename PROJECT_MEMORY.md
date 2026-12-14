@@ -1,6 +1,6 @@
 # PROJECT MEMORY — Basira
 
-_Last updated: 2026-12-14 by agent (Dashboard remediation Part 4 complete: end-to-end predict contract, UCI dropdowns, optional omission, full semantic Arabic — single-pass execution on `feature/p2-methodology-design`. Phase 4 gate still awaiting approval)._
+_Last updated: 2026-12-14 by agent (V2 Stages A-H complete on `feature/p2-methodology-design`: train-only nested evaluation, no intervention adopted, additive product contract; final report `reports/v2_final_execution_report.md`. Phase 4 gate still awaiting approval)._
 
 ## 1. Identity
 - Name: Basira (بصيرة) — Cost-Aware, Explainable Student Analytics Framework
@@ -48,6 +48,14 @@ _Last updated: 2026-12-14 by agent (Dashboard remediation Part 4 complete: end-t
 - Phase 3 gate report `reports/gate_phase_3.md` written and approved by the owner's
   "continue plan" instruction (2026-12-13). Reproduce all RQs with
   `uv pip install -e ".[dev,ml]" && make phase3` (raw UCI/OULAD CSVs required locally).
+- V2 research track complete (2026-12-14, D-025): checkpoint tag `v2-checkpoint-preimpl-2026-12-14`;
+  Stages A-H executed train-only nested/cross-fitted (726-row set classified potentially
+  compromised/uncertain, never scored by V2). Diagnosis: holder gap is a ranking limitation
+  (ROC-AUC 0.83 vs 0.94, all strategies); equal-budget comparison adopts nothing over baseline
+  LR (only calibrated-RF Brier gain, rejected on cost 37.9MB vs 8.9KB). Transfer calibrated
+  honestly (zero-shot macro-F1 0.802, ECE 0.108). Robustness measured; Stage H additive
+  contract (`near_threshold`, `unsupported_features`) with bit-identical complete profiles.
+  `make verify` 297 passed. Final: `reports/v2_final_execution_report.md`.
 - Phase 4 (T-401–T-405) implementation complete: FastAPI over committed report tables +
   train-only LR predictor (`make api`), train-OOF fairness screen flagging a scholarship-holder
   recall gap (0.454 vs 0.847), React dashboard (Overview/Performance/SHAP/Predict,
@@ -146,6 +154,20 @@ _Last updated: 2026-12-14 by agent (Dashboard remediation Part 4 complete: end-t
   user-level, Python 3.12 via uv, git remote via SSH.
 
 ## 8. Session log (append newest at top)
+- 2026-12-14 — V2 full execution complete (Stages A-H + final gate, D-025, commits
+  `d9c46d6..86462bb` + final): Phase 0 checkpoint pushed (tag + branch @ `e8cfb38`);
+  strategy in `reports/v2_execution_strategy.md`. Stage C persisted row-linked OOF
+  (exact V1 reproduction) + cross-fitted Platt/threshold leakage tests. Stage D
+  diagnosed holder disparity (ranking loss; scholarship ablation gap -0.395->-0.326;
+  holder dropouts never outlier-flagged) — gate PROCEED recorded. Stage E nested
+  equal-budget comparison (13 strategies): no intervention adopted (all macro-F1
+  paired CIs cross 0; calibrated-RF Brier gain rejected on cost). Stage F formalized
+  OULAD transfer (dictionary, confidence grades, ECE 0.108 zero-shot). Stage G
+  robustness curves + all-unknown-categorical silent-p~0 hazard found. Stage H
+  additive contract (near_threshold/unsupported_features EN/AR notices; probabilities
+  bit-identical). V1 integrity verified vs checkpoint tag (append-only diffs).
+  `make verify` 297 passed; dashboard build clean; npm audit 0. Final report:
+  `reports/v2_final_execution_report.md`. Phase 4 gate approval still pending — no Phase 5.
 - 2026-12-14 — Dashboard remediation Part 4 (owner single-pass ultra execution, all pillars):
   backend contract hardened without touching weights/splits — omitted/null optional features
   (family quals/occupations + macro) filled with locked-train baselines computed in

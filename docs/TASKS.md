@@ -354,6 +354,6 @@ selection, calibration, or primary claims.
 - Acceptance: contract tests RED→GREEN; complete-profile predictions unchanged; build passes.
 
 ### T-508 Final V2 gate report (to do)
-- Phase: V2 — Status: todo (depends T-502–T-507)
+- Phase: V2 — Status: done (`reports/v2_final_execution_report.md`)
 - Goal: `reports/v2_final_execution_report.md` + V1-integrity re-verification vs checkpoint tag.
 - Acceptance: stages, configs, results/uncertainty, tests, commits, limitations, recommendations.
