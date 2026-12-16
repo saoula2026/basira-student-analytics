@@ -17,7 +17,7 @@ with a FastAPI + React decision-support dashboard (English/Arabic, RTL, light/da
 > cost-aware ML methodology that can be transferred to an institution's own data.
 > — *Basira brief, honest positioning statement*
 
-**Status:** Phases 0–5 complete. Phase 4 **APPROVED** by the owner (2026-12-14);
+**Status:** Phases 0–5 complete. Phase 4 **APPROVED** by the owner (2026-11-14);
 the V2 research track (train-only nested evaluation) and Phase 5 documentation/QA
 pass are complete. Results below always state their evaluation protocol.
 
@@ -233,7 +233,7 @@ with attribution in [`docs/DATASET_STRATEGY.md`](docs/DATASET_STRATEGY.md).
 
 ## Creator & contact
 
-Designed and built by **Youcef**.
+Designed and built by **A.Y.SAOULA**.
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/aysaoula/)
 [![Website](https://img.shields.io/badge/website-saoula.tech-2563eb?style=for-the-badge&logo=globe&logoColor=white)](https://saoula.tech/)
